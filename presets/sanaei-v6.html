@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="dark light">
+<title>Subscription</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
+<style>
+  :root {
+    --bg-1: #0a1020;
+    --bg-2: #0c1426;
+    --card: #121a2a;
+    --tile: #18213a;
+    --line: rgba(255,255,255,.08);
+    --text: #f1f5f9;
+    --muted: #8b97ab;
+    --green: #34d399;
+    --cyan: #22d3ee;
+    --amber: #f59e0b;
+    --red: #f87171;
+    --purple: #a78bfa;
+    --nav: #151d2e;
+    --nav-on: #1f3a66;
+    --glow-1: rgba(16,185,129,.10);
+    --glow-2: rgba(59,130,246,.14);
+    --orb-1: #2a3b5e;
+    --orb-2: #15203a;
+    --orb-3: #0a1222;
+    --icon-up-bg: #2d2557;
+    --icon-down-bg: #12384a;
+    color-scheme: dark;
+  }
+  :root[data-theme="light"] {
+    --bg-1: #f3f6fb;
+    --bg-2: #e9eef7;
+    --card: #ffffff;
+    --tile: #f2f5fa;
+    --line: rgba(15,23,42,.08);
+    --text: #0f172a;
+    --muted: #64748b;
+    --green: #059669;
+    --cyan: #0891b2;
+    --amber: #b45309;
+    --red: #dc2626;
+    --purple: #6d28d9;
+    --nav: #ffffff;
+    --nav-on: #dbe7fb;
+    --glow-1: rgba(16,185,129,.05);
+    --glow-2: rgba(59,130,246,.06);
+    --orb-1: #ffffff;
+    --orb-2: #dbe6f4;
+    --orb-3: #b8cbe4;
+    --icon-up-bg: #ede9fe;
+    --icon-down-bg: #cffafe;
+    color-scheme: light;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    font-family: Roboto, "Vazirmatn", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    color: var(--text);
+    background: linear-gradient(180deg, var(--bg-1), var(--bg-2));
+    min-height: 100vh;
+    min-height: 100dvh;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0 0 auto 0; height: 340px; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(420px 260px at 0% 10%, var(--glow-1), transparent 70%),
+      radial-gradient(420px 260px at 100% 0%, var(--glow-2), transparent 70%);
+  }
+  button, a { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  .num { font-variant-numeric: tabular-nums; }
+  .ltr { direction: ltr; unicode-bidi: isolate; }
+  .t { unicode-bidi: plaintext; }
+
+  .app { max-width: 440px; margin: 0 auto; padding: 16px 14px calc(110px + env(safe-area-inset-bottom, 0px)); }
+
+  /* Header */
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 56px; margin-bottom: 8px; }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .logo {
+    width: 48px; height: 48px; flex: none; border-radius: 14px;
+    background: linear-gradient(135deg, #6366f1, #22d3ee);
+    display: grid; place-items: center;
+  }
+  .logo svg { width: 24px; height: 24px; }
+  .hi { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 24px; }
+  .sub { margin: 2px 0 0; font-size: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 20px; }
+  .tools { display: flex; gap: 10px; flex: none; }
+  .btn-sq {
+    height: 42px; min-width: 42px; padding: 0 12px; border-radius: 12px;
+    background: var(--card); border: 1px solid var(--line);
+    display: grid; place-items: center; font-size: 15px; font-weight: 700;
+  }
+  .btn-sq:hover { border-color: var(--cyan); }
+  .btn-sq svg { width: 20px; height: 20px; }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 18px;
+    margin-top: 14px;
+  }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; min-height: 28px; }
+  .card-title { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 18px; font-weight: 700; }
+  .card-title svg { width: 20px; height: 20px; color: #60a5fa; flex: none; }
+
+  /* Hero */
+  .hero { text-align: center; padding: 20px 16px 16px; margin-top: 0; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 16px; border-radius: 999px;
+    background: rgba(16,185,129,.12); color: var(--green); border: 1px solid rgba(52,211,153,.35);
+    font-size: 16px; font-weight: 600;
+  }
+  .badge.off { color: var(--red); background: rgba(248,113,113,.1); border-color: rgba(248,113,113,.35); }
+  .badge .dot { width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+
+  .orb-wrap { position: relative; width: 250px; height: 250px; max-width: 100%; margin: 16px auto 18px; }
+  .orb-ring {
+    position: absolute; inset: 0; border-radius: 50%;
+    border: 2px solid rgba(34,211,238,.28);
+    box-shadow: 0 0 0 9px rgba(34,211,238,.05);
+  }
+  .orb {
+    position: absolute; top: 16px; left: 16px; width: 218px; height: 218px; border-radius: 50%; overflow: hidden;
+    background: radial-gradient(circle at 34% 26%, var(--orb-1) 0%, var(--orb-2) 45%, var(--orb-3) 80%);
+    box-shadow: inset 0 -24px 44px rgba(34,211,238,.35), inset 0 0 30px rgba(0,0,0,.45);
+    display: grid; place-items: center;
+  }
+  .orb::before {
+    content: ""; position: absolute; top: -6%; left: -4%; width: 64%; height: 56%; border-radius: 50%;
+    background: linear-gradient(160deg, rgba(255,255,255,.26), rgba(255,255,255,0) 70%);
+    transform: rotate(-22deg); pointer-events: none;
+  }
+  .orb::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 18%;
+    background: linear-gradient(0deg, rgba(34,211,238,.5), rgba(34,211,238,0)); pointer-events: none;
+  }
+  .orb-text { position: relative; z-index: 3; text-align: center; text-shadow: 0 1px 10px rgba(0,0,0,.35); }
+
+  /* Water: level moves with transform only (GPU, no layout work) */
+  .water {
+    position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 1; pointer-events: none;
+    transform: translate3d(0, 94%, 0);
+    transition: transform 1.2s cubic-bezier(.2,.7,.2,1);
+    will-change: transform;
+  }
+  .water-body {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, #1d8fc7 0%, #0b4d86 55%, #072c52 100%);
+  }
+  .wave {
+    position: absolute; left: 0; top: -18px; width: 200%; height: 36px;
+    will-change: transform;
+  }
+  .wave svg { display: block; width: 100%; height: 100%; }
+  .wave-back  { opacity: .5; animation: waveMove 6.5s linear infinite; }
+  .wave-front { animation: waveMove 4.2s linear infinite reverse; }
+  @keyframes waveMove {
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(-50%, 0, 0); }
+  }
+  .orb-gloss {
+    position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: 50%;
+    background: linear-gradient(160deg, rgba(255,255,255,.22), rgba(255,255,255,0) 42%);
+  }
+  .pct { font-size: 52px; font-weight: 800; line-height: 1; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
+  .pill {
+    display: inline-block; margin-top: 10px; padding: 4px 16px; border-radius: 999px;
+    background: rgba(255,255,255,.1); color: #cbd5e1; font-size: 15px; font-weight: 500;
+  }
+
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tile { background: var(--tile); border: 1px solid var(--line); border-radius: 18px; padding: 16px 10px; text-align: center; min-width: 0; }
+  .tile-ico { width: 40px; height: 40px; border-radius: 12px; margin: 0 auto 10px; display: grid; place-items: center; }
+  .tile-ico svg { width: 20px; height: 20px; }
+  .tile-ico.up { background: var(--icon-up-bg); color: var(--purple); }
+  .tile-ico.down { background: var(--icon-down-bg); color: var(--cyan); }
+  .tile-val { font-size: 19px; font-weight: 700; min-height: 26px; }
+  .tile-lbl { font-size: 14px; color: var(--muted); margin-top: 2px; }
+
+  .expiry {
+    margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 16px;
+    background: var(--tile); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; min-height: 78px;
+  }
+  .battery { position: relative; width: 56px; height: 28px; flex: none; border: 2.5px solid var(--amber); border-radius: 7px; padding: 3px; }
+  .battery::after { content: ""; position: absolute; right: -7px; top: 7px; width: 4px; height: 10px; background: var(--amber); border-radius: 0 2px 2px 0; }
+  .battery-fill { height: 100%; width: 0; background: var(--amber); border-radius: 3px; transition: width .6s ease; }
+  .exp-days { font-size: 18px; font-weight: 700; color: var(--amber); min-height: 24px; }
+  .exp-days.ok { color: var(--green); }
+  .exp-days.bad { color: var(--red); }
+  .exp-date { font-size: 14px; color: var(--muted); min-height: 20px; }
+
+  .notice { margin: 12px 0 0; padding: 12px 14px; border-radius: 14px; background: rgba(248,113,113,.1); color: var(--red); font-size: 14px; }
+
+  /* Section headings */
+  .sec { display: flex; align-items: center; gap: 10px; margin: 24px 4px 12px; font-size: 19px; font-weight: 700; min-height: 28px; }
+  .sec svg { width: 20px; height: 20px; color: #60a5fa; flex: none; }
+
+  /* Quick actions */
+  .quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .qa {
+    background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+    padding: 18px 6px 16px; display: flex; flex-direction: column; align-items: center; gap: 12px;
+    font-size: 15px; font-weight: 600; min-width: 0;
+  }
+  .qa:hover { border-color: rgba(34,211,238,.4); }
+  .qa-ico { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; color: #fff; }
+  .qa-ico svg { width: 24px; height: 24px; }
+  .qa-ico.qr { background: linear-gradient(135deg, #c026d3, #ec4899); }
+  .qa-ico.clash { background: linear-gradient(135deg, #059669, #34d399); }
+  .qa-ico.support { background: linear-gradient(135deg, #ea580c, #fb923c); }
+
+  /* Details */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cell { background: var(--tile); border: 1px solid var(--line); border-radius: 16px; padding: 14px; min-width: 0; min-height: 84px; }
+  .cell-lbl { font-size: 14px; color: var(--muted); }
+  .cell-val { font-size: 18px; font-weight: 700; margin-top: 6px; overflow-wrap: anywhere; }
+
+  /* Chart */
+  .chart { display: block; width: 100%; height: auto; aspect-ratio: 340 / 150; }
+  .chart .gl { stroke: var(--line); stroke-width: 1; }
+  .chart .ax { fill: var(--muted); font-size: 11px; font-family: inherit; }
+  .chart .ln { fill: none; stroke: var(--cyan); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+  .chart .ar { fill: var(--cyan); opacity: .1; }
+  .chart .dt { fill: var(--card); stroke: var(--cyan); stroke-width: 2; }
+
+  /* Configs */
+  .copy-btn {
+    height: 40px; padding: 0 16px; border-radius: 12px; background: var(--tile); border: 1px solid var(--line);
+    font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+  }
+  .copy-btn:hover { border-color: var(--cyan); }
+  .count {
+    min-width: 34px; height: 34px; padding: 0 8px; border-radius: 999px; background: #1a2b48; color: #7dd3fc;
+    display: inline-grid; place-items: center; font-size: 14px; font-weight: 700; margin-inline-start: 6px;
+  }
+  :root[data-theme="light"] .count { background: #dbeafe; color: #1d4ed8; }
+  .cfg { display: flex; align-items: center; gap: 12px; background: var(--tile); border: 1px solid var(--line); border-radius: 16px; padding: 12px; }
+  .cfg + .cfg { margin-top: 10px; }
+  .cfg-body { flex: 1; min-width: 0; }
+  .cfg-name { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cfg-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; min-width: 0; }
+  .proto { flex: none; font-size: 12px; font-weight: 700; color: var(--green); background: rgba(16,185,129,.14); padding: 2px 8px; border-radius: 6px; }
+  .link { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .ico-btn {
+    width: 44px; height: 44px; flex: none; border-radius: 12px; background: #1c2a47; border: 1px solid transparent;
+    display: grid; place-items: center; color: #93c5fd;
+  }
+  :root[data-theme="light"] .ico-btn { background: #e2e8f0; color: #1e40af; }
+  .ico-btn:hover { border-color: var(--cyan); }
+  .ico-btn svg { width: 20px; height: 20px; }
+  .empty { color: var(--muted); text-align: center; padding: 18px 0; margin: 0; }
+
+  /* Bottom nav */
+  .nav {
+    position: fixed; left: 50%; transform: translateX(-50%); z-index: 20;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    background: var(--nav); border: 1px solid var(--line); border-radius: 24px; padding: 6px;
+    display: flex; gap: 6px; box-shadow: 0 10px 28px rgba(0,0,0,.35);
+    max-width: calc(100vw - 32px);
+  }
+  .nav button {
+    height: 50px; padding: 0 20px; border: 0; border-radius: 18px; background: transparent;
+    color: var(--muted); display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; white-space: nowrap;
+  }
+  .nav button svg { width: 22px; height: 22px; flex: none; }
+  .nav button.on { background: var(--nav-on); color: var(--text); }
+
+  /* QR modal */
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
+  .modal.open { display: flex; }
+  .modal-box { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 22px; width: 100%; max-width: 310px; text-align: center; }
+  .modal-title { margin: 0 0 14px; font-weight: 700; overflow-wrap: anywhere; }
+  .qr-box { background: #fff; border-radius: 14px; padding: 12px; display: inline-block; color: #000; min-width: 234px; min-height: 234px; }
+  .qr-box svg { display: block; width: 210px; height: 210px; }
+  .modal-close { margin-top: 16px; width: 100%; height: 46px; border-radius: 14px; border: 1px solid var(--line); background: var(--tile); font-weight: 600; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 92px; transform: translate(-50%, 10px);
+    background: var(--text); color: var(--bg-1); padding: 10px 16px; border-radius: 12px;
+    font-size: 14px; font-weight: 600; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; z-index: 60;
+    max-width: calc(100vw - 32px); white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 360px) {
+    .quick { gap: 8px; }
+    .qa-ico { width: 48px; height: 48px; }
+    .orb-wrap { width: 224px; height: 224px; }
+    .orb { width: 194px; height: 194px; top: 15px; left: 15px; }
+    .pct { font-size: 44px; }
+    .copy-btn { padding: 0 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
+    .wave { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/></svg>
+      </div>
+      <div style="min-width:0">
+        <h1 class="hi t" id="hi"></h1>
+        <p class="sub t" data-i18n="sub"></p>
+      </div>
+    </div>
+    <div class="tools">
+      <button class="btn-sq" id="langBtn" type="button"></button>
+      <button class="btn-sq" id="themeBtn" type="button">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="card hero" aria-labelledby="usageLbl">
+    <span class="badge" id="badge"><span class="dot"></span><span id="badgeTxt" class="t"></span></span>
+
+    <div class="orb-wrap">
+      <div class="orb-ring" aria-hidden="true"></div>
+      <div class="orb" id="orb">
+        <div class="water" id="water" aria-hidden="true">
+          <svg width="0" height="0" style="position:absolute" focusable="false">
+            <defs>
+              <linearGradient id="wgBack" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#9ff3ff"/><stop offset="1" stop-color="#2aa9de"/>
+              </linearGradient>
+              <linearGradient id="wgFront" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#7fe6ff"/><stop offset="1" stop-color="#1a8ccf"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="water-body"></div>
+          <div class="wave wave-back">
+            <svg viewBox="0 0 2400 40" preserveAspectRatio="none">
+              <path fill="url(#wgBack)" d="M0 20 C150 6 300 34 450 20 S750 6 900 20 S1050 34 1200 20 C1350 6 1500 34 1650 20 S1950 6 2100 20 S2250 34 2400 20 V40 H0 Z"/>
+            </svg>
+          </div>
+          <div class="wave wave-front">
+            <svg viewBox="0 0 2400 40" preserveAspectRatio="none">
+              <path fill="url(#wgFront)" d="M0 20 C150 6 300 34 450 20 S750 6 900 20 S1050 34 1200 20 C1350 6 1500 34 1650 20 S1950 6 2100 20 S2250 34 2400 20 V40 H0 Z"/>
+            </svg>
+          </div>
+        </div>
+        <div class="orb-gloss" aria-hidden="true"></div>
+        <div class="orb-text">
+          <div class="pct" id="pct">0%</div>
+          <div class="pill t" id="usageLbl" data-i18n="usage"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tiles">
+      <div class="tile">
+        <div class="tile-ico up" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        </div>
+        <div class="tile-val num" id="up"></div>
+        <div class="tile-lbl t" data-i18n="sent"></div>
+      </div>
+      <div class="tile">
+        <div class="tile-ico down" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+        </div>
+        <div class="tile-val num" id="down"></div>
+        <div class="tile-lbl t" data-i18n="received"></div>
+      </div>
+    </div>
+
+    <div class="expiry">
+      <div class="battery" aria-hidden="true"><div class="battery-fill" id="battFill"></div></div>
+      <div style="min-width:0">
+        <div class="exp-days t" id="daysLeft"></div>
+        <div class="exp-date t" id="expireDate"></div>
+      </div>
+    </div>
+
+    <p class="notice t" id="notice" hidden></p>
+  </section>
+
+  <!-- Quick actions -->
+  <h2 class="sec t">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+    <span data-i18n="quick"></span>
+  </h2>
+  <div class="quick">
+    <button class="qa" type="button" id="qaQr">
+      <span class="qa-ico qr" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h1"/></svg>
+      </span>
+      <span data-i18n="qr"></span>
+    </button>
+    <button class="qa" type="button" id="qaClash">
+      <span class="qa-ico clash" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+      </span>
+      <span data-i18n="clash"></span>
+    </button>
+    <button class="qa" type="button" id="qaSupport">
+      <span class="qa-ico support" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
+      </span>
+      <span data-i18n="support"></span>
+    </button>
+  </div>
+
+  <!-- Details -->
+  <section class="card" aria-labelledby="detTitle">
+    <div class="card-head">
+      <h2 class="card-title t" id="detTitle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16v16H4zM4 9h16M9 9v11"/></svg>
+        <span data-i18n="details"></span>
+      </h2>
+    </div>
+    <div class="grid2">
+      <div class="cell"><div class="cell-lbl t" data-i18n="totalUsed"></div><div class="cell-val num" id="total"></div></div>
+      <div class="cell"><div class="cell-lbl t" data-i18n="remaining"></div><div class="cell-val num" id="remain"></div></div>
+      <div class="cell"><div class="cell-lbl t" data-i18n="limit"></div><div class="cell-val num" id="limit"></div></div>
+      <div class="cell"><div class="cell-lbl t" data-i18n="lastOnline"></div><div class="cell-val num" id="lastOnline" style="font-size:16px"></div></div>
+    </div>
+  </section>
+
+  <!-- Chart -->
+  <section class="card" aria-labelledby="chartTitle">
+    <div class="card-head">
+      <h2 class="card-title t" id="chartTitle" data-i18n="chart"></h2>
+    </div>
+    <svg class="chart" id="chart" viewBox="0 0 340 150" role="img" aria-labelledby="chartTitle"></svg>
+  </section>
+
+  <!-- Configs (Servers tab target) -->
+  <section class="card" id="configs" aria-labelledby="cfgTitle">
+    <div class="card-head">
+      <h2 class="card-title t" id="cfgTitle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/></svg>
+        <span data-i18n="configs"></span>
+      </h2>
+      <button class="copy-btn" id="copyAll" type="button">
+        <span data-i18n="copyAll"></span>
+        <span class="count num" id="cfgCount">0</span>
+      </button>
+    </div>
+    <div id="cfgList"></div>
+  </section>
+</div>
+
+<nav class="nav" aria-label="Main">
+  <button type="button" id="navServers">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/></svg>
+    <span data-i18n="servers"></span>
+  </button>
+  <button type="button" id="navDash" class="on">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+    <span data-i18n="dashboard"></span>
+  </button>
+</nav>
+
+<div class="modal" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+  <div class="modal-box">
+    <p class="modal-title" id="qrTitle"></p>
+    <div class="qr-box" id="qrBox"></div>
+    <button class="modal-close t" id="qrClose" type="button" data-i18n="close"></button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ==========================================================
+   داده‌ها: این بخش را به متغیرهای خروجی پنل Sanaei وصل کنید.
+   مقادیر فعلی همان داده‌های اسکرین‌شات هستند.
+   limitBytes = 0  → نامحدود
+   expireAt = null → بدون تاریخ انقضا
+   ========================================================== */
+const SUB = {
+  user: "HenzoVPN",
+  active: true,
+  upBytes: 5.3 * 1024 * 1024,
+  downBytes: 29 * 1024 * 1024,
+  limitBytes: 2 * 1024 * 1024 * 1024,
+  expireAt: new Date(Date.now() + 2 * 86400000),  // نمونه: دو روز دیگر
+  lastOnline: new Date(2026, 6, 10, 22, 34, 51),  // نمونه: 10/07/2026 22:34:51
+  daily: [0, 0, 0, 0, 0, 0, 35 * 1024 * 1024],    // از ۶ روز پیش تا امروز (بایت)
+  clashUrl: "https://example.com/sub/clash",
+  support: "https://t.me/your_support",
+  configs: [
+    { name: "Tunnel-Henzo-test", proto: "VLESS",
+      link: "vless://52d39766-0221-4a3b-9c11-000000000000@example.com:443?type=tcp#Tunnel-Henzo-test" }
+  ]
+};
+
+/* ---------------- Strings ---------------- */
+const STR = {
+  en: {
+    hi: "Hi {name}", sub: "Your subscription dashboard",
+    active: "Active", inactive: "Inactive", usage: "Usage",
+    sent: "Sent", received: "Received",
+    oneDay: "1 day left", daysLeft: "{n} days left", expired: "Expired", unlimited: "Unlimited",
+    expires: "Expires: {d}", noExpiry: "No expiry",
+    overLimit: "Your data is used up. Contact support to renew.",
+    quick: "Quick actions", qr: "QR", clash: "Clash", support: "Support",
+    details: "Details", totalUsed: "Total used", remaining: "Remaining", limit: "Limit",
+    lastOnline: "Last online", chart: "7-day chart",
+    servers: "Servers", dashboard: "Dashboard", configs: "Configs", copyAll: "Copy all",
+    noConfigs: "No configs available.", showQr: "Show QR", copyConfig: "Copy config",
+    close: "Close", copied: "Copied", copyFail: "Copy failed",
+    qrFail: "Could not create QR code", qrMissing: "QR library failed to load",
+    noClash: "No Clash link available", theme: "Toggle theme", langAria: "Switch language",
+    chartDays: ["6d ago", "5d ago", "4d ago", "3d ago", "2d ago", "1d ago", "Today"],
+    langBtn: "EN"
+  },
+  fa: {
+    hi: "سلام {name}", sub: "داشبورد اشتراک شما",
+    active: "فعال", inactive: "غیرفعال", usage: "مصرف",
+    sent: "ارسال", received: "دریافت",
+    oneDay: "۱ روز مانده", daysLeft: "{n} روز مانده", expired: "منقضی شده", unlimited: "نامحدود",
+    expires: "انقضا: {d}", noExpiry: "بدون انقضا",
+    overLimit: "حجم شما تمام شده است. برای تمدید با پشتیبانی تماس بگیرید.",
+    quick: "دسترسی سریع", qr: "QR", clash: "Clash", support: "پشتیبانی",
+    details: "جزئیات", totalUsed: "مجموع مصرف", remaining: "باقی‌مانده", limit: "حجم کل",
+    lastOnline: "آخرین اتصال", chart: "نمودار ۷ روزه",
+    servers: "سرورها", dashboard: "داشبورد", configs: "کانفیگ‌ها", copyAll: "کپی همه",
+    noConfigs: "کانفیگی موجود نیست.", showQr: "نمایش QR", copyConfig: "کپی کانفیگ",
+    close: "بستن", copied: "کپی شد", copyFail: "کپی انجام نشد",
+    qrFail: "ساخت QR ممکن نشد", qrMissing: "کتابخانه QR بارگذاری نشد",
+    noClash: "لینک Clash موجود نیست", theme: "تغییر تم", langAria: "تغییر زبان",
+    chartDays: ["۶ روز پیش", "۵ روز پیش", "۴ روز پیش", "۳ روز پیش", "۲ روز پیش", "۱ روز پیش", "امروز"],
+    langBtn: "FA"
+  }
+};
+
+const WATER_MIN_LEVEL = 6; // کمترین سطح آب (٪)
+
+let lang = "en";
+try {
+  const saved = localStorage.getItem("sub-lang");
+  if (saved === "en" || saved === "fa") lang = saved;
+} catch { /* storage unavailable */ }
+
+/* ---------------- Helpers ---------------- */
+const $ = (id) => document.getElementById(id);
+const t = (key, vars) => {
+  let s = (STR[lang] && STR[lang][key] !== undefined) ? STR[lang][key] : (STR.en[key] || key);
+  if (vars) for (const k in vars) s = s.replace("{" + k + "}", vars[k]);
+  return s;
+};
+const toFa = (s) => String(s).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
+const num = (x) => (lang === "fa" ? toFa(x) : String(x));
+
+function fmtBytes(b) {
+  if (!b || b <= 0) return num("0 B");
+  const units = ["B", "KB", "MB", "GB", "TB"];
+  const i = Math.min(Math.floor(Math.log(b) / Math.log(1024)), units.length - 1);
+  const n = b / Math.pow(1024, i);
+  const s = n >= 10 ? Math.round(n).toString() : n.toFixed(1);
+  return num(s + " " + units[i]);
+}
+
+const isDate = (d) => d instanceof Date && !isNaN(d.getTime());
+
+function fmtDateLong(d) {
+  try {
+    const loc = lang === "fa" ? "fa-IR-u-ca-persian" : "en-GB";
+    return new Intl.DateTimeFormat(loc, { day: "numeric", month: "long", year: "numeric" }).format(d);
+  } catch { return d.toDateString(); }
+}
+function fmtDateTime(d) {
+  try {
+    const loc = lang === "fa" ? "fa-IR-u-ca-persian" : "en-GB";
+    return new Intl.DateTimeFormat(loc, {
+      day: "2-digit", month: "2-digit", year: "numeric",
+      hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+    }).format(d);
+  } catch { return d.toLocaleString(); }
+}
+
+/* nice axis top: rounds up to 1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10 × 10^n */
+function niceTop(v) {
+  if (v <= 0) return 1024 * 1024;
+  const e = Math.pow(10, Math.floor(Math.log10(v)));
+  for (const m of [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) {
+    if (m * e >= v) return m * e;
+  }
+  return 10 * e;
+}
+
+let toastTimer = null;
+function toast(msg) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 1600);
+}
+
+async function copyText(text) {
+  let ok = false;
+  try {
+    await navigator.clipboard.writeText(text);
+    ok = true;
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "0";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { ok = document.execCommand("copy"); } catch { ok = false; }
+    ta.remove();
+  }
+  toast(ok ? t("copied") : t("copyFail"));
+}
+
+/* ---------------- Build static DOM once ---------------- */
+function buildConfigs() {
+  const list = $("cfgList");
+  list.textContent = "";
+  if (!SUB.configs.length) {
+    const p = document.createElement("p");
+    p.className = "empty t";
+    p.textContent = t("noConfigs");
+    list.appendChild(p);
+    return;
+  }
+  SUB.configs.forEach((c) => {
+    const row = document.createElement("div");
+    row.className = "cfg";
+
+    const body = document.createElement("div");
+    body.className = "cfg-body";
+    const name = document.createElement("div");
+    name.className = "cfg-name";
+    name.textContent = c.name;
+    const line = document.createElement("div");
+    line.className = "cfg-row";
+    const proto = document.createElement("span");
+    proto.className = "proto";
+    proto.textContent = c.proto;
+    const link = document.createElement("span");
+    link.className = "link ltr";
+    link.textContent = c.link;
+    line.append(proto, link);
+    body.append(name, line);
+
+    const qrBtn = document.createElement("button");
+    qrBtn.type = "button";
+    qrBtn.className = "ico-btn";
+    qrBtn.setAttribute("data-aria", "showQr");
+    qrBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>';
+    qrBtn.addEventListener("click", () => openQR(c.link, c.name));
+
+    const cpBtn = document.createElement("button");
+    cpBtn.type = "button";
+    cpBtn.className = "ico-btn";
+    cpBtn.setAttribute("data-aria", "copyConfig");
+    cpBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+    cpBtn.addEventListener("click", () => copyText(c.link));
+
+    row.append(qrBtn, body, cpBtn);
+    list.appendChild(row);
+  });
+}
+
+/* ---------------- Update (text only, no DOM rebuild) ---------------- */
+function renderStatic() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = "ltr"; // جهت ثابت: پرش صفحه هنگام تغییر زبان نداریم
+  document.title = SUB.user;
+
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  document.querySelectorAll("[data-aria]").forEach((el) => {
+    const key = el.dataset.aria;
+    el.setAttribute("aria-label", t(key));
+    el.title = t(key);
+  });
+
+  $("hi").textContent = t("hi", { name: SUB.user });
+  $("langBtn").textContent = t("langBtn");
+  $("langBtn").setAttribute("aria-label", t("langAria"));
+  $("langBtn").title = t("langAria");
+  $("themeBtn").setAttribute("aria-label", t("theme"));
+  $("themeBtn").title = t("theme");
+  $("navServers").querySelector("span").textContent = t("servers");
+  $("navDash").querySelector("span").textContent = t("dashboard");
+  $("qaClash").querySelector("span:last-child").textContent = t("clash");
+  $("cfgCount").textContent = num(SUB.configs.length);
+}
+
+function renderValues() {
+  const used = SUB.upBytes + SUB.downBytes;
+  const hasLimit = SUB.limitBytes > 0;
+  const pct = hasLimit ? Math.min(100, used / SUB.limitBytes * 100) : 0;
+  const pctRound = Math.round(pct);
+
+  const badge = $("badge");
+  badge.classList.toggle("off", !SUB.active);
+  $("badgeTxt").textContent = SUB.active ? t("active") : t("inactive");
+
+  $("pct").textContent = num(pctRound) + (lang === "fa" ? "٪" : "%");
+  // سطح آب متناسب با مصرف است؛ حداقل ۶٪ تا موج همیشه دیده شود
+  const level = Math.max(WATER_MIN_LEVEL, Math.min(100, pct));
+  $("water").style.transform = "translate3d(0, " + (100 - level) + "%, 0)";
+  $("orb").setAttribute("role", "img");
+  $("orb").setAttribute("aria-label", t("usage") + " " + pctRound + "%");
+
+  $("up").textContent = fmtBytes(SUB.upBytes);
+  $("down").textContent = fmtBytes(SUB.downBytes);
+
+  // Expiry
+  const dl = $("daysLeft");
+  dl.className = "exp-days t";
+  const batt = $("battFill");
+  if (isDate(SUB.expireAt)) {
+    const days = Math.ceil((SUB.expireAt - Date.now()) / 86400000);
+    if (days > 3) {
+      dl.textContent = t("daysLeft", { n: num(days) });
+      dl.classList.add("ok");
+    } else if (days > 1) {
+      dl.textContent = t("daysLeft", { n: num(days) });
+    } else if (days === 1) {
+      dl.textContent = t("oneDay");
+    } else {
+      dl.textContent = t("expired");
+      dl.classList.add("bad");
+    }
+    batt.style.width = Math.max(0, Math.min(100, days / 30 * 100)) + "%";
+    $("expireDate").textContent = t("expires", { d: fmtDateLong(SUB.expireAt) });
+  } else {
+    dl.textContent = t("noExpiry");
+    dl.classList.add("ok");
+    batt.style.width = "100%";
+    $("expireDate").textContent = "";
+  }
+
+  // Limit notice
+  const notice = $("notice");
+  if (hasLimit && used >= SUB.limitBytes) {
+    notice.textContent = t("overLimit");
+    notice.hidden = false;
+  } else {
+    notice.hidden = true;
+  }
+
+  // Details
+  $("total").textContent = fmtBytes(used);
+  $("remain").textContent = hasLimit ? fmtBytes(Math.max(0, SUB.limitBytes - used)) : t("unlimited");
+  $("limit").textContent = hasLimit ? fmtBytes(SUB.limitBytes) : t("unlimited");
+  $("lastOnline").textContent = isDate(SUB.lastOnline) ? fmtDateTime(SUB.lastOnline) : "-";
+
+  renderChart();
+}
+
+function renderChart() {
+  const svg = $("chart");
+  const W = 340, H = 150, padL = 46, padR = 10, padT = 10, padB = 24;
+  const data = SUB.daily.length ? SUB.daily : [0];
+  const top = niceTop(Math.max(...data) * 1.1);
+  const x = (i) => padL + (i * (W - padL - padR)) / Math.max(1, data.length - 1);
+  const y = (v) => padT + (H - padT - padB) * (1 - v / top);
+
+  let out = "";
+  for (let k = 0; k <= 3; k++) {
+    const val = top * k / 3;
+    const yy = y(val).toFixed(1);
+    out += `<line class="gl" x1="${padL}" x2="${W - padR}" y1="${yy}" y2="${yy}"/>`;
+    out += `<text class="ax" x="${padL - 6}" y="${(+yy + 4).toFixed(1)}" text-anchor="end">${fmtBytes(val)}</text>`;
+  }
+
+  const pts = data.map((v, i) => [x(i), y(v)]);
+  const line = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+  const last = x(data.length - 1).toFixed(1);
+  const first = x(0).toFixed(1);
+  const area = line + ` L${last} ${H - padB} L${first} ${H - padB} Z`;
+  const dots = pts.map((p) => `<circle class="dt" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.2"/>`).join("");
+
+  const labels = STR[lang].chartDays;
+  let xl = "";
+  for (let i = 0; i < data.length; i++) {
+    const anchor = i === 0 ? "start" : (i === data.length - 1 ? "end" : "middle");
+    xl += `<text class="ax" x="${x(i).toFixed(1)}" y="${H - 6}" text-anchor="${anchor}">${labels[i] || ""}</text>`;
+  }
+
+  svg.innerHTML = out + `<path class="ar" d="${area}"/><path class="ln" d="${line}"/>` + dots + xl;
+}
+
+function renderAll() {
+  renderStatic();
+  renderValues();
+  setThemeIcon();
+}
+
+/* ---------------- Language switch: keep scroll position, no layout reflow of containers ---------------- */
+function setLang(next) {
+  if (next === lang) return;
+  const y = window.scrollY;
+  lang = next;
+  try { localStorage.setItem("sub-lang", lang); } catch { /* ignore */ }
+  renderAll();
+  window.scrollTo(0, y);
+}
+
+/* ---------------- QR ---------------- */
+function openQR(text, title) {
+  const box = $("qrBox");
+  box.textContent = "";
+  if (typeof qrcode === "function") {
+    try {
+      const qr = qrcode(0, "M");
+      qr.addData(text);
+      qr.make();
+      box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0 });
+    } catch {
+      box.textContent = t("qrFail");
+    }
+  } else {
+    box.textContent = t("qrMissing");
+  }
+  $("qrTitle").textContent = title || "";
+  $("qrModal").classList.add("open");
+}
+function closeQR() { $("qrModal").classList.remove("open"); }
+
+/* ---------------- Theme ---------------- */
+const SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+const MOON = '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+function setThemeIcon() {
+  $("themeIcon").innerHTML = document.documentElement.dataset.theme === "dark" ? SUN : MOON;
+}
+
+/* ---------------- Events ---------------- */
+$("langBtn").addEventListener("click", () => setLang(lang === "en" ? "fa" : "en"));
+$("themeBtn").addEventListener("click", () => {
+  const r = document.documentElement;
+  r.dataset.theme = r.dataset.theme === "dark" ? "light" : "dark";
+  setThemeIcon();
+});
+$("qrClose").addEventListener("click", closeQR);
+$("qrModal").addEventListener("click", (e) => { if (e.target.id === "qrModal") closeQR(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeQR(); });
+
+$("qaQr").addEventListener("click", () => {
+  if (SUB.configs.length) openQR(SUB.configs[0].link, SUB.configs[0].name);
+  else toast(t("noConfigs"));
+});
+$("qaClash").addEventListener("click", () => {
+  if (SUB.clashUrl) copyText(SUB.clashUrl);
+  else toast(t("noClash"));
+});
+$("qaSupport").addEventListener("click", () => {
+  if (SUB.support) window.open(SUB.support, "_blank", "noopener");
+});
+$("copyAll").addEventListener("click", () => copyText(SUB.configs.map((c) => c.link).join("\n")));
+
+const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function scrollToEl(el) {
+  el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+}
+function setNav(which) {
+  $("navDash").classList.toggle("on", which === "dash");
+  $("navServers").classList.toggle("on", which === "servers");
+}
+$("navDash").addEventListener("click", () => {
+  setNav("dash");
+  window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+});
+$("navServers").addEventListener("click", () => {
+  setNav("servers");
+  scrollToEl($("configs"));
+});
+
+/* ---------------- Init ---------------- */
+buildConfigs();
+renderAll();
+</script>
+</body>
+</html>

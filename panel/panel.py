@@ -69,6 +69,13 @@ def plans_html(cfg):
     return '\n'.join(out)
 
 def build(cfg):
+    if cfg.get('raw'):
+        raw = os.path.join(tpl_dir(), active_tpl(), 'raw.html')
+        if os.path.exists(raw):
+            body = open(raw).read()
+            os.makedirs(THEME_DIR, exist_ok=True)
+            open(os.path.join(THEME_DIR, 'sub.html'), 'w').write(body)
+            return len(body.encode())
     imgs = {}
     for code, fa in CODES.items():
         arr = []
@@ -220,6 +227,15 @@ class H(BaseHTTPRequestHandler):
                         'font_scale': 100, 'section_gap': 14, 'custom_css': ADAMAK_CSS})
                     json.dump(base, open(tpl_cfg_path(name), 'w'), ensure_ascii=False, indent=1)
                     set_active(name); build(load_cfg())
+                elif act == 'preset_v6':
+                    name = name or 'sanaei-v6'
+                    os.makedirs(os.path.join(tpl_dir(), name), exist_ok=True)
+                    import shutil
+                    shutil.copy2(os.path.join(APP, 'presets', 'sanaei-v6.html'),
+                                 os.path.join(tpl_dir(), name, 'raw.html'))
+                    base = dict(DEFAULT); base['raw'] = True
+                    json.dump(base, open(tpl_cfg_path(name), 'w'), ensure_ascii=False, indent=1)
+                    set_active(name); build(load_cfg())
                 elif act == 'activate' and os.path.isdir(os.path.join(tpl_dir(), name)):
                     set_active(name); build(load_cfg())
                 elif act == 'delete' and name and name != active_tpl() and name != 'default':
@@ -242,7 +258,7 @@ class H(BaseHTTPRequestHandler):
                 shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
                 tf.extractall(tmp)
                 root = os.path.join(tmp, os.listdir(tmp)[0])
-                for item in ['panel', 'src', 'images', 'build.py', 'install.sh', 'README.md']:
+                for item in ['panel', 'src', 'images', 'presets', 'build.py', 'install.sh', 'README.md']:
                     srcp = os.path.join(root, item); dst = os.path.join(APP, item)
                     if os.path.isdir(srcp):
                         shutil.rmtree(dst, ignore_errors=True); shutil.copytree(srcp, dst)
