@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Sanaei Template + mini panel — one-command install
-#   curl -fsSL https://raw.githubusercontent.com/Esbyd/sanaei-template/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/Esbyd/SubCraft/main/install.sh | bash
 set -e
-APP=/opt/sanaei-template
+APP=/opt/SubCraft
 THEME=/etc/x-ui/sub_templates/epn
 echo "==> downloading template..."
 mkdir -p "$APP" "$THEME"
-curl -fsSL https://github.com/Esbyd/sanaei-template/archive/refs/heads/main.tar.gz | tar xz -C "$APP" --strip-components=1
+curl -fsSL https://github.com/Esbyd/SubCraft/archive/refs/heads/main.tar.gz | tar xz -C "$APP" --strip-components=1
 TOKEN=$(head -c 18 /dev/urandom | base64 | tr -d '/+=' | head -c 24)
 cat > /etc/systemd/system/sanaei-panel.service <<UNIT
 [Unit]

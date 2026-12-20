@@ -38,10 +38,10 @@ python3 build.py
 روی سرور (روت) فقط همین یک دستور:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Esbyd/sanaei-template/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Esbyd/SubCraft/main/install.sh | bash
 ```
 
-نصب‌کننده تمپلیت را در `/opt/sanaei-template` می‌گذارد، سرویس پنل را با systemd بالا می‌آورد
+نصب‌کننده تمپلیت را در `/opt/SubCraft` می‌گذارد، سرویس پنل را با systemd بالا می‌آورد
 و در پایان آدرس پنل و توکن را چاپ می‌کند، مثل `http://IP:8899/?token=...`.
 
 از داخل پنل می‌توانید کل تمپلیت را دستکاری کنید: لینک ربات و کانال، رنگ‌های اصلی،
