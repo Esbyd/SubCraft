@@ -180,6 +180,15 @@ details ol{margin:10px 18px 2px;line-height:2.1;font-size:14px;color:var(--muted
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 __CUSTOM_CSS__
 
+
+.tabs{position:sticky;top:10px;z-index:7;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;
+padding:6px;border-radius:18px;background:rgba(7,30,44,.82);border:1px solid rgba(46,230,168,.25);
+backdrop-filter:blur(14px);margin-bottom:18px}
+.tabs button{border:0;background:transparent;color:#cfe9e2;font-family:inherit;font-weight:900;
+font-size:15px;padding:13px 6px;border-radius:13px;cursor:pointer;transition:.25s;position:relative}
+.tabs button.active{background:linear-gradient(120deg,#f59e0b,#6366f1);color:#fff;box-shadow:0 10px 24px rgba(99,102,241,.4)}
+.tabs .badge{background:#f59e0b;color:#2a1503;border-radius:999px;padding:1px 9px;font-size:12px;margin-inline-start:5px}
+.tabs button.active .badge{background:#fff;color:#4338ca}
 </style>
 </head>
 <body>
@@ -194,6 +203,11 @@ __CUSTOM_CSS__
   </div>
 
   
+  <nav class="tabs" id="mainTabs">
+    <button data-tab="sub" class="active">اشتراک</button>
+    <button data-tab="apps">اپلیکیشن‌ها</button>
+    <button data-tab="configs">کانفیگ‌ها<span class="badge" id="tabCfgCount">{{ len .links }}</span></button>
+  </nav>
   <div class="card warn" id="warnBox"><b id="warnTitle">⚠️ اشتراک شما رو به اتمام است</b><div id="warnText" style="margin-top:6px"></div><a class="btn" href="__BOT_URL__" target="_blank">تمدید از ربات</a></div>
   
   <div class="card" id="countryCard">
@@ -611,6 +625,22 @@ document.querySelectorAll('.cfg').forEach(function(el){
   draw();
 })();
 
+
+// tabs: subscription / apps / configs
+(function(){
+  var MAP={sub:['usage','chart','plans'],apps:['sublink','tutorial'],configs:['configs']};
+  var btns=document.querySelectorAll('#mainTabs button');
+  function show(tab){
+    btns.forEach(function(b){b.classList.toggle('active',b.dataset.tab===tab)});
+    document.querySelectorAll('[data-sec]').forEach(function(sec){
+      sec.style.display=MAP[tab].indexOf(sec.dataset.sec)>=0?'':'none';});
+    var cc=document.getElementById('countryCard');
+    if(cc&&tab!=='configs')cc.classList.remove('show');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  btns.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.tab)})});
+  show('sub');
+})();
 </script>
 </body>
 </html>
