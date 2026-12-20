@@ -1,0 +1,57 @@
+{
+ "bot_url": "https://t.me/EPN0bot",
+ "channel_url": "https://t.me/EPNChanel",
+ "accent1": "#2ee6a8",
+ "accent2": "#38bdf8",
+ "custom_css": "",
+ "section_order": [
+  "usage",
+  "sublink",
+  "configs",
+  "plans",
+  "tutorial"
+ ],
+ "font_scale": 100,
+ "card_radius": 26,
+ "section_gap": 18,
+ "bg_opacity": 100,
+ "section_styles": {},
+ "hidden_sections": [],
+ "plans": [
+  {
+   "name": "🌍 مولتی لوکیشن ۱۰ گیگ",
+   "desc": "۳۰ روزه — ۱۲ لوکیشن محبوب",
+   "price": "۸۰٬۰۰۰ تومان",
+   "btn": "خرید",
+   "pop": false
+  },
+  {
+   "name": "🌍 مولتی لوکیشن ۳۰ گیگ",
+   "desc": "۳۰ روزه — ۱۲ لوکیشن محبوب",
+   "price": "۲۱۰٬۰۰۰ تومان",
+   "btn": "خرید",
+   "pop": true
+  },
+  {
+   "name": "🌍 مولتی لوکیشن ۵۰ گیگ",
+   "desc": "۳۰ روزه — ۱۲ لوکیشن محبوب",
+   "price": "۳۲۵٬۰۰۰ تومان",
+   "btn": "خرید",
+   "pop": false
+  },
+  {
+   "name": "کشوری ۱۰ گیگ",
+   "desc": "۳۰ روزه — ۲۵ کشور محبوب",
+   "price": "۷۰٬۰۰۰ تومان",
+   "btn": "خرید",
+   "pop": false
+  },
+  {
+   "name": "🤝 نمایندگی فروش",
+   "desc": "حجم را گیگی ۳٬۵۰۰ بخرید و با ربات خودتان بفروشید",
+   "price": "",
+   "btn": "درخواست",
+   "pop": false
+  }
+ ]
+}
