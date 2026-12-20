@@ -1,0 +1,1722 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-mode="live">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05030a">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MyVPN">
+<meta name="description" content="وضعیت اشتراک، اپ پیشنهادی و هشدار حجم و زمان">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23140f1e'/%3E%3Cpath d='M12 3.4l2.5 5.1 5.6.8-4.1 4 1 5.6L12 16.2l-5 2.7 1-5.6-4.1-4 5.6-.8z' fill='%23f4d27c'/%3E%3C/svg%3E">
+<title>MyVPN</title>
+<style>:root{--ink:#f8f4ff;--dim:#c0b7d4;--dim2:#a49ac0;--gold:#ecca78;--teal:#49e5d2;--ok:#5ce39a;--warn:#f9c552;--bad:#ff7d90;--r-lg:22px;--r-md:16px;--r-sm:12px;--e-out:cubic-bezier(.22,1,.36,1);--e-soft:cubic-bezier(.24,.9,.3,1);--e-glide:linear(0,.09,.2,.34,.48,.62,.74,.84,.91,.96,.99,1);--e-smooth:linear(0,.12,.26,.42,.58,.72,.84,.93,.98,1);--e-rise:linear(0,.2,.45,.68,.85,.95,1);--t-1:160ms;--t-2:300ms;--t-3:520ms;--t-4:760ms;--sh-2:0 20px 44px -20px rgba(0,0,0,.92),0 2px 8px -2px rgba(0,0,0,.5);--sh-3:0 40px 80px -34px rgba(0,0,0,.96);--glass-bg:linear-gradient(157deg,rgba(255,255,255,.155),rgba(255,255,255,.052) 46%,rgba(255,255,255,.018));--rim:linear-gradient(150deg,rgba(255,255,255,.62),rgba(255,255,255,.06) 32%,rgba(255,255,255,.04) 68%,rgba(255,255,255,.38));--blur:blur(28px) saturate(185%);--navH:74px;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;padding:0}html{scroll-behavior:smooth;overflow-x:clip;scrollbar-gutter:stable;scrollbar-color:rgba(255,255,255,.22) transparent;overscroll-behavior-y:none}body{background:#04030a;color:var(--ink);font-family:Tahoma,"Segoe UI",Vazirmatn,system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.75;min-height:100vh;overflow-x:clip;padding:16px 14px calc(var(--navH) + 18px);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-feature-settings:"ss01"}b,time,.num-in{font-variant-numeric:tabular-nums}.bg{position:fixed;inset:0;z-index:-3;overflow:hidden;pointer-events:none;contain:strict}.bg i{position:absolute;border-radius:50%;filter:blur(68px);opacity:.55;will-change:transform}.bg .b1{width:54vw;height:54vw;max-width:340px;max-height:340px;top:-8%;right:-12%;background:radial-gradient(circle at 42% 40%,#d0922f,#7a4d12 58%,transparent 72%);animation:float1 19s var(--e-out) infinite alternate}.bg .b2{width:48vw;height:48vw;max-width:300px;max-height:300px;top:32%;left:-16%;background:radial-gradient(circle at 50% 50%,#1f9c92,#0c4a47 58%,transparent 72%);animation:float2 23s var(--e-out) infinite alternate-reverse}.bg .b3{width:46vw;height:46vw;max-width:290px;max-height:290px;bottom:-10%;right:4%;background:radial-gradient(circle at 50% 50%,#5233a0,#241347 62%,transparent 74%);animation:float3 27s var(--e-out) infinite alternate}@keyframes float1{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-22px,30px,0) scale(1.16)}}@keyframes float2{from{transform:translate3d(0,0,0) scale(1.06)}to{transform:translate3d(26px,-24px,0) scale(.94)}}@keyframes float3{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-16px,-30px,0) scale(1.12)}}.bg::after{content:"";position:absolute;inset:0;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}.wrap{max-width:520px;margin:0 auto;position:relative;overflow-x:clip;padding-bottom:0}.glass{position:relative;background:var(--glass-bg);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border-radius:var(--r-lg);box-shadow:var(--sh-2);isolation:isolate}.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:3;background:var(--rim);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.9}.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;background:radial-gradient(260px 190px at var(--mx,50%) var(--my,-30%),rgba(255,255,255,.2),transparent 72%);opacity:0;transition:opacity var(--t-2) var(--e-out)}@media (hover:hover){.glass:hover::after{opacity:1}}.glass.sweep{z-index:0}.glass.sweep>.sweepband{content:"";position:absolute;inset:-2px;z-index:2;pointer-events:none;border-radius:inherit;background:linear-gradient(112deg,transparent 38%,rgba(255,255,255,.22) 48%,rgba(255,255,255,.05) 55%,transparent 64%);transform:translate3d(-130%,0,0);animation:sweep 1.05s var(--e-out) .12s 1 both}@keyframes sweep{to{transform:translate3d(130%,0,0)}}@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass,.icoBtn{background:#16111f}.nav{background:linear-gradient(158deg,#251b31,#16111f)}}@media (prefers-reduced-transparency:reduce){.glass,.nav,.icoBtn,.ind{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.glass{background:#141020}.nav{background:linear-gradient(158deg,#20182c,#16111f)}}html.lite .glass,html.lite .nav,html.lite .icoBtn{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}html.lite .glass{background:rgba(23,18,32,.95)}html.lite .nav{background:rgba(25,20,35,.98)!important}html.lite .bg i{animation:none;opacity:.3}html.lite .glass::after,html.lite .sweepband{display:none!important}html.lite .glow{display:none}:focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:10px}.nav button:focus-visible{outline-offset:-3px;border-radius:22px}.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}header{display:flex;align-items:center;gap:11px;margin:2px 2px 16px}.logo{width:42px;height:42px;border-radius:14px;flex:0 0 auto;display:grid;place-items:center;position:relative;overflow:hidden;background:linear-gradient(150deg,rgba(255,255,255,.15),rgba(255,255,255,.045));border:1px solid rgba(236,202,120,.34);box-shadow:0 10px 26px -14px rgba(236,202,120,.8),inset 0 1px 0 rgba(255,255,255,.34);transition:transform 300ms var(--e-soft)}.logo::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.34),transparent 46%,transparent 64%,rgba(255,255,255,.14))}.logo .vip{width:25px;height:25px;display:block;position:relative;z-index:2;filter:drop-shadow(0 3px 7px rgba(236,202,120,.5))}header:active .logo{transform:scale(.95)}.brand{min-width:0;max-width:min(58vw,260px)}.brand b{display:block;font-size:14.5px;letter-spacing:.15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.brand span{display:block;font-size:11px;color:var(--dim2);margin-top:-1px}.spacer{flex:1}.icoBtn{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;cursor:pointer;color:var(--dim);background:var(--glass-bg);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:0;box-shadow:var(--sh-2),inset 0 1px 0 rgba(255,255,255,.24);position:relative;transition:transform 260ms var(--e-smooth),color var(--t-2)}.icoBtn:active{transform:scale(.96)}.icoBtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.icoBtn.on{color:var(--gold)}.icoBtn.on::after{content:"";position:absolute;top:9px;left:12px;width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);animation:ping 2.6s var(--e-out) infinite}@keyframes ping{0%,78%,100%{transform:scale(1);opacity:1}86%{transform:scale(1.5);opacity:.6}94%{transform:scale(1);opacity:1}}.card{padding:16px;margin-bottom:12px;overflow:hidden}.card>*{position:relative;z-index:4}.glow{position:absolute;inset:-30% -10%;z-index:-1;pointer-events:none;background:radial-gradient(58% 48% at 18% 6%,rgba(73,229,210,.16),transparent 64%),radial-gradient(46% 40% at 92% 96%,rgba(236,202,120,.09),transparent 68%);filter:blur(16px);opacity:.8;animation:breathe 9s ease-in-out infinite alternate;will-change:transform}@keyframes breathe{from{opacity:.55;transform:scale(.97)}to{opacity:.95;transform:scale(1.04)}}.ttl{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:13px;flex-wrap:wrap}.ttl h2{white-space:nowrap}.ttl h2{margin:0;font-size:13px;font-weight:700;letter-spacing:.2px}.ttl span{font-size:10.5px;color:var(--dim2)}.rev{opacity:0;transform:translate3d(0,16px,0) scale(.986)}.rev.in{opacity:1;transform:none;transition:opacity var(--t-3) var(--e-out),transform var(--t-4) var(--e-glide);transition-delay:calc(var(--i,0) * 70ms)}.hero{display:block;position:relative;padding:18px 18px 16px}.heroTop{display:flex;align-items:center;margin-bottom:16px}.hero .pill{margin:0;font-size:11px;font-weight:700;letter-spacing:.1px;display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 11px;border-radius:99px;background:rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);color:var(--dim)}.hero .pill::before{content:"";width:6px;height:6px;border-radius:50%;flex:0 0 auto;background:currentColor;box-shadow:0 0 8px currentColor}.hero .pill.t-ok{color:var(--ok);background:rgba(73,229,210,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 0 1px rgba(73,229,210,.24)}.hero .pill.t-warn{color:var(--warn);background:rgba(236,202,120,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 0 1px rgba(236,202,120,.24)}.hero .pill.t-bad{color:var(--bad);background:rgba(255,120,140,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 0 1px rgba(255,120,140,.24)}.heroBig{line-height:1}.heroBig .num{display:inline-flex;align-items:baseline;gap:7px;direction:ltr;unicode-bidi:isolate}.heroBig b{font-size:36px;font-weight:700;letter-spacing:-1.2px;font-variant-numeric:tabular-nums;line-height:1.06}.heroBig i{font-style:normal;font-size:13px;font-weight:600;color:var(--dim);letter-spacing:.2px}.heroLbl{font-size:11px;color:var(--dim2);margin:5px 0 16px}.heroBar{display:block}.heroPct{font-size:10.5px;color:var(--dim2);margin-top:9px}@media (max-width:360px){.hero{padding:16px 15px 14px}.heroBig b{font-size:32px;letter-spacing:-.9px}.specRow{font-size:11px}}.track{height:9px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.55),inset 0 -1px 0 rgba(255,255,255,.05)}.track i{display:block;height:100%;width:0;border-radius:99px;position:relative;background:linear-gradient(270deg,var(--teal),#2ec2b3);box-shadow:0 0 16px rgba(73,229,210,.55);transition:width .7s var(--e-soft)}.track i.noanim{transition:none}.track i::after{content:"";position:absolute;inset:0;border-radius:99px;opacity:.5;background:linear-gradient(270deg,transparent,rgba(255,255,255,.34),transparent)}@keyframes shimmer{0%{transform:translateX(-100%)}55%,100%{transform:translateX(160%)}}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.cell{padding:11px 12px;border-radius:var(--r-md);position:relative;overflow:hidden;background:rgba(255,255,255,.055);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(0,0,0,.2);transition:transform var(--t-2) var(--e-glide),background var(--t-2)}.cell:active{transform:scale(.98);background:rgba(255,255,255,.08)}.cell span{display:block;font-size:10.5px;color:var(--dim2);margin-bottom:2px}.cell b{font-size:14px}.cell b small{font-size:10.5px;color:var(--dim2);font-weight:400;margin-inline-start:2px}.cell.warn b{color:var(--warn)}.cell.ok b{color:var(--ok)}.cell.bad b{color:var(--bad)}.cell small.stale{display:inline-block;margin-top:3px;font-size:10px;color:var(--warn);background:rgba(236,202,120,.12);border-radius:7px;padding:0 6px;line-height:1.7}.plot{display:flex;align-items:flex-start;gap:8px}.plotMain{flex:1 1 auto;min-width:0;position:relative}.bars{position:relative;display:flex;align-items:flex-end;gap:3px;height:96px;direction:ltr}.bars::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:rgba(255,255,255,.17)}.bars .gl{position:absolute;left:0;right:0;height:1px;background:rgba(255,255,255,.075);pointer-events:none}.bars i{flex:1;position:relative;z-index:1;min-height:3px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,rgba(126,236,224,.90),rgba(73,229,210,.28));transform-origin:bottom;animation:barIn .5s var(--e-glide) both}.bars i.pk{background:linear-gradient(180deg,rgba(168,248,238,.98),rgba(73,229,210,.42))}.bars i.now{background:linear-gradient(180deg,#9df8ec,rgba(73,229,210,.55));box-shadow:0 0 12px -3px rgba(73,229,210,.7)}.bars i.na{background:rgba(255,255,255,.14);border-radius:2px}@keyframes barIn{from{transform:scaleY(.04);opacity:.2}to{transform:scaleY(1);opacity:1}}.bars .avg{position:absolute;left:0;right:0;height:0;border-top:1px dashed rgba(255,255,255,.30);z-index:0;pointer-events:none}.bars .avg .avgLbl{position:absolute;left:0;top:-16px;font-size:10px;font-weight:400;line-height:15px;color:var(--dim2);background:rgba(6,5,14,.84);padding:0 4px;border-radius:5px}.scale{flex:0 0 auto;height:96px;display:flex;flex-direction:column;justify-content:space-between;font-size:10px;line-height:1;color:var(--dim2);direction:ltr;text-align:left;letter-spacing:-.2px}.scale span{white-space:nowrap}.scale[hidden]{display:none!important}.axis{display:grid;gap:3px;font-size:10px;color:var(--dim2);margin-top:10px;direction:ltr}.axis span{position:relative;padding-top:8px;white-space:nowrap;line-height:1.5;text-align:center}.axis span::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:1px;height:6px;background:rgba(255,255,255,.22)}.axis span.now{color:var(--teal);font-weight:700}.axis span.now::before{width:2px;height:8px;background:var(--teal);box-shadow:0 0 8px var(--teal)}.axis[hidden],.bars[hidden]{display:none!important}.chartNote{font-size:10.5px;color:var(--dim2);margin-top:8px;text-align:center}#chartHint{color:var(--warn);font-weight:700}#chartHint.is-empty{color:var(--dim2);font-weight:400}.empty{font-size:11.5px;color:var(--dim2);line-height:1.9;padding:10px 0}.bars.ghost{height:52px}.bars i.gh{background:rgba(255,255,255,.08);animation:none;border-radius:3px;height:9px!important}.app{display:flex;align-items:center;gap:11px;padding:11px;border-radius:var(--r-md);margin-bottom:9px;position:relative;overflow:hidden;background:rgba(255,255,255,.05);box-shadow:inset 0 1px 0 rgba(255,255,255,.13),inset 0 -1px 0 rgba(0,0,0,.22);transition:transform var(--t-2) var(--e-glide),background var(--t-2)}.app:active{transform:scale(.982);background:rgba(255,255,255,.075)}.app .ic{width:42px;height:42px;border-radius:13px;flex:0 0 auto;display:grid;place-items:center;font-size:18px;font-weight:700;color:#fff;position:relative;overflow:hidden;background:linear-gradient(150deg,rgba(255,255,255,.22),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}.app .ic.has-img{background:none;border:0;box-shadow:none;overflow:visible}.app .ic.has-img img,.app .ic.has-img svg{width:42px;height:42px;border-radius:13px;display:block;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 8px 18px -8px rgba(0,0,0,.9)}.app .nm{flex:1;min-width:0}.app .nm b{display:block;font-size:13.5px}.app .nm span{display:block;font-size:10.5px;color:var(--dim2);line-height:1.65;margin-top:1px}.badge{font-size:10px;padding:1px 6px;border-radius:6px;margin-inline-start:5px;vertical-align:1px;background:rgba(73,229,210,.16);color:var(--teal);border:1px solid rgba(73,229,210,.34);font-weight:700}.badge.warn{background:rgba(249,197,82,.14);color:var(--warn);border-color:rgba(249,197,82,.36)}.mini{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;color:var(--teal);text-decoration:none;margin-top:6px;padding:3px 9px;border-radius:99px;border:1px solid rgba(73,229,210,.30);background:rgba(73,229,210,.07);transition:opacity var(--t-1)}.mini:active{opacity:.65}.get{font-size:11px;font-weight:700;padding:11px 14px;border-radius:var(--r-sm);cursor:pointer;font-family:inherit;border:1px solid rgba(255,255,255,.22);color:#191005;min-height:42px;position:relative;overflow:hidden;background:linear-gradient(158deg,#f9e2a6,#c98a2e);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 10px 22px -12px rgba(236,202,120,.95);transition:transform var(--t-1) var(--e-glide),box-shadow var(--t-2)}.get::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);transform:translateX(-120%);transition:transform .55s var(--e-out)}.get:active{transform:scale(.97);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 4px 12px -8px rgba(236,202,120,.9)}@media (hover:hover){.get:hover::after{transform:translateX(120%)}}.nav button svg{transition:transform 300ms var(--e-smooth),opacity 220ms var(--e-out)}.nav button:active svg{transform:scale(.94);opacity:.82}.app .badge{transition:transform 200ms var(--e-rise)}@media (hover:hover){.app:hover .badge{transform:scale(1.06)}}.hint{font-size:11px;color:var(--dim2);line-height:1.95;margin-top:4px}.foot{font-size:10.5px;color:var(--dim2);text-align:center;margin-top:12px;padding-top:11px;border-top:1px dashed rgba(255,255,255,.1)}.swRow{display:flex;align-items:center;gap:11px;padding:11px 0;border-top:1px solid rgba(255,255,255,.075)}.swRow.first{border-top:0;padding-top:2px}.swRow .t{flex:1;font-size:12.5px;line-height:1.6}.swRow .t small{display:block;font-size:10px;color:var(--dim2);margin-top:1px}.sw{width:48px;height:28px;border-radius:99px;position:relative;flex:0 0 auto;cursor:pointer;border:0;background:rgba(0,0,0,.45);box-shadow:inset 0 1px 3px rgba(0,0,0,.75),inset 0 -1px 0 rgba(255,255,255,.08);transition:background var(--t-2) var(--e-out),box-shadow var(--t-2)}.sw::after{content:"";position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:linear-gradient(160deg,#fff,#d3cbe4);box-shadow:0 3px 8px rgba(0,0,0,.6),inset 0 -1px 1px rgba(0,0,0,.18);transition:transform var(--t-3) var(--e-glide),width var(--t-2) var(--e-out)}.sw:active::after{width:26px}.sw[aria-checked="true"]{background:linear-gradient(90deg,#25ab9c,#49e5d2);box-shadow:inset 0 1px 2px rgba(0,0,0,.42),0 0 20px -4px rgba(73,229,210,.8)}.sw[aria-checked="true"]::after{transform:translateX(-20px)}.sw[aria-checked="true"]:active::after{transform:translateX(-24px);width:26px}.sw[aria-disabled="true"]{opacity:.4;cursor:not-allowed}.num-in{width:66px;text-align:center;font-family:inherit;font-size:12px;color:var(--ink);background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.13);border-radius:11px;padding:8px 4px;min-height:42px;box-shadow:inset 0 1px 2px rgba(0,0,0,.6);transition:border-color var(--t-2),box-shadow var(--t-2)}.num-in:focus{outline:none;border-color:rgba(73,229,210,.6);box-shadow:0 0 0 3px rgba(73,229,210,.18),inset 0 1px 2px rgba(0,0,0,.6)}.num-in[aria-invalid="true"]{border-color:var(--bad);box-shadow:0 0 0 3px rgba(255,125,144,.18)}.unit{font-size:11px;color:var(--dim2)}.swRow.has-num{flex-wrap:wrap}.numCtl{flex:1 1 100%;min-width:0;display:flex;align-items:center;gap:7px;margin-top:10px}.step{width:42px;min-height:42px;flex:0 0 auto;border-radius:12px;cursor:pointer;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.055);color:var(--ink);font:700 18px/1 inherit;font-family:inherit;transition:background var(--t-2),transform var(--t-1) var(--e-glide)}.step:active{transform:scale(.93)}@media (hover:hover){.step:hover{background:rgba(255,255,255,.13)}}.numBox{flex:1 1 auto;display:flex;align-items:center;gap:3px;min-width:0;min-height:42px;padding:0 11px;background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.13);border-radius:12px;box-shadow:inset 0 1px 2px rgba(0,0,0,.6);transition:border-color var(--t-2),box-shadow var(--t-2)}.numBox:focus-within{border-color:rgba(73,229,210,.6);box-shadow:0 0 0 3px rgba(73,229,210,.16),inset 0 1px 2px rgba(0,0,0,.6)}.numBox .num-in{width:auto;flex:1;min-width:0;min-height:40px;border:0;background:none;box-shadow:none;font-size:15px;font-weight:700;padding:0;text-align:center}.numBox .num-in:focus{box-shadow:none;border-color:transparent}.numBox .unit{font-size:12px;font-weight:700;color:var(--dim2);flex:0 0 auto}.rulesBox{margin-top:2px}.ruleRow{display:flex;align-items:center;gap:9px;padding:8px 0;border-top:1px solid rgba(255,255,255,.06);font-size:12px}.ruleRow:first-child{border-top:0}.ruleRow .rl{color:var(--dim2);min-width:34px}.ruleRow b{flex:1;font-weight:700;font-variant-numeric:tabular-nums}.ruleRow .rs{font-size:10px;font-weight:700;color:var(--dim2);border:1px solid rgba(255,255,255,.14);border-radius:99px;padding:2px 9px;flex:0 0 auto}.ruleRow .rs.ok{color:var(--teal);border-color:rgba(73,229,210,.38);background:rgba(73,229,210,.09)}.ruleEmpty{font-size:11.5px;color:var(--dim2);padding-top:2px}.swRow.is-off .numCtl{pointer-events:none}.swRow.is-off .numCtl .step{opacity:.32}.swRow.is-off .numCtl .numBox{border-style:dashed;background:rgba(0,0,0,.22)}.swRow.is-off .numCtl .numBox .num-in{color:var(--dim)}.v6chip{display:none;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;border:0;font:inherit;font-size:11px;font-weight:700;color:var(--dim);cursor:pointer;background:rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}.v6chip.show{display:inline-flex}.v6chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor;flex:0 0 auto}.v6chip.yes{color:var(--ok);background:rgba(92,227,154,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 0 1px rgba(92,227,154,.26)}.v6chip.no{color:var(--warn);background:rgba(249,197,82,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 0 1px rgba(249,197,82,.26)}.v6chip.bad{color:var(--bad);background:rgba(255,125,144,.15);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 0 1px rgba(255,125,144,.3)}.swRow{transition:opacity .2s,filter .2s}.swRow.master-off{opacity:.42;filter:saturate(.35);pointer-events:none}.btnRow{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:4px}.btnRow .get{width:100%;justify-content:center;padding:12px}.get.sec{background:linear-gradient(158deg,rgba(255,255,255,.13),rgba(255,255,255,.05));color:var(--ink);border-color:rgba(255,255,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}.get.sec::after{display:none}.get.sec:disabled{opacity:.45;cursor:not-allowed}.banner{border-radius:18px;padding:0 14px;font-size:12px;line-height:1.9;color:#ffe9bf;overflow:hidden;background:linear-gradient(158deg,rgba(249,197,82,.24),rgba(249,197,82,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 14px 30px -22px rgba(249,197,82,.8);max-height:0;opacity:0;margin:0;transform:translate3d(0,-6px,0);transition:max-height .45s var(--e-out),opacity var(--t-2) var(--e-out),transform var(--t-3) var(--e-glide),margin var(--t-3)}.banner.show{max-height:170px;opacity:1;transform:none;padding:12px 14px;margin-bottom:12px}.banner b{color:var(--warn)}.banner.info{background:linear-gradient(158deg,rgba(73,229,210,.18),rgba(73,229,210,.06));color:#cbf7f0}.banner.info b{color:var(--teal)}.banner.ok{background:linear-gradient(158deg,rgba(73,229,210,.22),rgba(73,229,210,.07));color:#d8fff8;border:1px solid rgba(73,229,210,.28)}.note{border-radius:var(--r-md);padding:12px 14px;font-size:12.5px;line-height:1.9;color:#f7e9cb;white-space:pre-line;overflow-wrap:anywhere;max-height:260px;overflow-y:auto;background:linear-gradient(158deg,rgba(236,202,120,.14),rgba(236,202,120,.05));box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}.note-title{font-size:16.5px;font-weight:800;line-height:1.65;color:#9df7ea;letter-spacing:-.2px;margin:0 0 10px;padding:0 0 8px;border-bottom:1px solid rgba(255,255,255,.10)}.note-body{font-size:12.5px;line-height:1.95;color:#efe2c8}.note-row{display:flex;gap:6px;flex-wrap:wrap;align-items:baseline;padding:5px 0;border-top:1px dashed rgba(255,255,255,.07)}.note-row:first-child{border-top:0;padding-top:0}.note-row b{font-weight:700;color:#fff;opacity:.95}.note-row span{opacity:.8}.alBox.show{max-height:340px;overflow-y:auto;padding:13px 15px 12px;overscroll-behavior:contain}.alHead{display:flex;align-items:center;gap:7px;margin-bottom:9px}.alHead h4{margin:0;font-size:11px;font-weight:700;color:var(--dim2);letter-spacing:.2px}.alCnt{font-size:10px;font-weight:700;padding:1px 7px;border-radius:99px;color:var(--dim);background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}.alLive{font-size:12px;line-height:1.85}.alLive b{color:var(--warn)}.alBox.bad .alLive b{color:var(--bad)}.alHist{list-style:none;margin:10px 0 0;padding:10px 0 0;display:grid;gap:8px;border-top:1px solid rgba(255,255,255,.1)}.alHist li{display:flex;align-items:baseline;gap:8px;font-size:11px;color:var(--dim2);line-height:1.7}.alHist .d{flex:0 0 auto;width:5px;height:5px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 3px rgba(249,197,82,.14);transform:translateY(-2px)}.alHist li.ok .d{background:var(--ok);box-shadow:0 0 0 3px rgba(92,227,154,.14)}.alHist li.bad .d{background:var(--bad);box-shadow:0 0 0 3px rgba(255,125,144,.16)}.alHist .tx{flex:1 1 auto;min-width:0}.alHist time{flex:0 0 auto;font-size:10px;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}.alEmpty{margin-top:9px;font-size:11px;color:var(--dim);line-height:1.8}.nav{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);width:calc(100% - 28px);max-width:496px;z-index:90;padding:7px;border-radius:29px;display:flex;background:radial-gradient(140% 130% at 50% -32%,rgba(73,229,210,.16),rgba(73,229,210,0) 62%),linear-gradient(158deg,rgba(255,255,255,.26),rgba(255,255,255,.075) 46%,rgba(255,255,255,.042));backdrop-filter:blur(44px) saturate(232%) brightness(1.06);-webkit-backdrop-filter:blur(44px) saturate(232%) brightness(1.06);box-shadow:0 34px 66px -26px rgba(0,0,0,.96),0 10px 26px -16px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.09),inset 0 14px 28px -22px rgba(255,255,255,.6)}.nav::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;background:var(--rim);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:1}.nav::after{content:"";position:absolute;left:1px;right:1px;top:1px;height:44%;pointer-events:none;border-radius:inherit;opacity:.5;background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.07) 58%,transparent);-webkit-mask:linear-gradient(#000,transparent 92%);mask:linear-gradient(#000,transparent 92%)}.ind{position:absolute;top:7px;bottom:7px;border-radius:22px;pointer-events:none;background:linear-gradient(160deg,rgba(255,255,255,.46),rgba(255,255,255,.14) 58%,rgba(255,255,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -1px 0 rgba(255,255,255,.22),inset 0 -12px 20px -14px rgba(0,0,0,.55),0 10px 26px -12px rgba(0,0,0,.92),0 0 0 1px rgba(255,255,255,.1);transition:right .46s var(--e-soft),width .46s var(--e-soft)}.nav button{flex:1;position:relative;z-index:1;border:0;background:transparent;cursor:pointer;font-family:inherit;color:var(--dim2);padding:7px 0 5px;border-radius:21px;min-height:56px;display:flex;flex-direction:column;align-items:center;gap:3px;transition:color var(--t-2) var(--e-out)}.nav button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;transition:transform 300ms var(--e-smooth),opacity 220ms var(--e-out)}.nav button span{font-size:10px;font-weight:700;transition:opacity var(--t-2)}.nav button[aria-selected="true"]{color:var(--ink)}.nav button:active svg{transform:scale(.86)}.pane[hidden]{display:none}.pane.tin>*{animation:tin .42s var(--e-soft) both}.pane.tin>*:nth-child(2){animation-delay:.03s}.pane.tin>*:nth-child(3){animation-delay:.06s}.pane.tin>*:nth-child(n+4){animation-delay:.09s}@keyframes tin{from{opacity:0;transform:translateX(var(--tx,0))}}@media (prefers-reduced-motion:reduce){.pane.tin>*{animation:none}}.state{display:block;text-align:center;font-size:10px;color:var(--dim2);letter-spacing:.3px;margin:10px 0 14px}.toast{position:fixed;left:50%;bottom:calc(var(--navH) + 32px);transform:translate(-50%,16px) scale(.97);max-width:440px;width:calc(100% - 44px);z-index:95;padding:12px 16px;border-radius:17px;font-size:12px;line-height:1.8;color:var(--ink);text-align:center;background:linear-gradient(158deg,rgba(40,34,57,.97),rgba(24,20,36,.97));box-shadow:var(--sh-3),inset 0 1px 0 rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.13);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;pointer-events:none;transition:opacity var(--t-2) var(--e-out),transform var(--t-3) var(--e-glide)}.toast.show{opacity:1;transform:translate(-50%,0) scale(1)}.skel{color:transparent!important;border-radius:7px;position:relative;overflow:hidden;background:rgba(255,255,255,.085);min-width:2.4em}.skel::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);transform:translateX(-100%);animation:shimmer 1.4s linear infinite}@keyframes countPulse{0%{transform:scale(1)}40%{transform:scale(1.032);filter:brightness(1.12)}100%{transform:scale(1)}}@keyframes skelPulse{0%,100%{background:rgba(255,255,255,.07)}50%{background:rgba(255,255,255,.135)}}@keyframes cellIn{from{opacity:0;transform:translate3d(0,10px,0) scale(.985)}to{opacity:1;transform:none}}@keyframes errShake{0%,100%{transform:translate(-50%,0)}18%{transform:translate(calc(-50% - 6px),0)}38%{transform:translate(calc(-50% + 5px),0)}58%{transform:translate(calc(-50% - 3px),0)}78%{transform:translate(calc(-50% + 2px),0)}}@keyframes iconBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}#remainBig.pulse{animation:countPulse 640ms var(--e-soft) both}.skel{animation:skelPulse 1.5s ease-in-out infinite}.grid>.cell{animation:cellIn 420ms var(--e-out) both}.grid>.cell:nth-child(1){animation-delay:20ms}.grid>.cell:nth-child(2){animation-delay:60ms}.grid>.cell:nth-child(3){animation-delay:100ms}.grid>.cell:nth-child(4){animation-delay:140ms}.grid>.cell:nth-child(5){animation-delay:180ms}.grid>.cell:nth-child(6){animation-delay:220ms}.grid>.cell:nth-child(n+7){animation-delay:260ms}.toast.err{animation:errShake 420ms var(--e-out) both;border-color:rgba(255,120,140,.4)}@media (hover:hover){.app:hover .ic{animation:iconBob 700ms var(--e-soft) both}}@media (prefers-reduced-motion:reduce){#remainBig.pulse,.skel,.grid>.cell,.toast.err,.app:hover .ic{animation:none!important}}@media (max-width:420px){:root{--blur:blur(20px) saturate(175%)}.nav{backdrop-filter:blur(28px) saturate(200%);-webkit-backdrop-filter:blur(28px) saturate(200%)}.nav::after{opacity:.4}}html.idle .bg i,html.idle .glow{animation-play-state:paused}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.rev{opacity:1!important;transform:none!important}.glow,.sweepband{display:none!important}}html{max-width:100%}html,body{overscroll-behavior-x:none}body{padding-block:calc(12px + var(--sat)) calc(var(--navH) + 18px + var(--sab));padding-inline:calc(14px + var(--sal)) calc(14px + var(--sar));scroll-padding-bottom:calc(var(--navH) + 18px + var(--sab))}.wrap{width:100%}.nav{bottom:calc(10px + var(--sab))}.navFade{position:fixed;left:0;right:0;bottom:0;height:calc(var(--navH) + var(--sab) + 26px);z-index:88;pointer-events:none;background:linear-gradient(180deg,rgba(4,3,10,0) 0%,rgba(4,3,10,.72) 42%,rgba(4,3,10,.97) 72%)}.toast{bottom:calc(var(--navH) + var(--sab) + 30px)}.scrim{position:fixed;left:0;right:0;top:0;height:calc(var(--sat) + 18px);z-index:85;pointer-events:none;background:linear-gradient(180deg,rgba(4,3,10,.98),rgba(4,3,10,.72) 58%,rgba(4,3,10,0))}header{padding-top:2px;position:relative;z-index:60}.spec{display:grid;gap:7px;margin-top:15px;padding-top:13px;border-top:1px solid rgba(255,255,255,.075)}.specRow{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:12px;line-height:1.65;min-height:20px}.specRow>span{color:var(--dim2);font-size:11.5px;flex:0 0 auto}.specRow>b{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;unicode-bidi:isolate;text-align:end;display:inline-flex;align-items:baseline;gap:3px;justify-content:flex-end;min-width:0}.specRow>b small{font-size:10px;font-weight:600;color:var(--dim2);margin-inline-start:1px}.specRow>b .joiner{font-size:10.5px;font-weight:400;color:var(--dim2);margin:0 2px}.hero{--hero-pb:18px}.hero{padding-bottom:calc(var(--hero-pb))}.spec{margin-bottom:-2px}.heroBig .num.unl b{font-size:26px;letter-spacing:0;font-weight:700}.heroBig .num.unl i{display:none}.cell b{font-variant-numeric:tabular-nums;unicode-bidi:isolate}.cell b[dir=ltr]{direction:ltr}.track{height:10px}.heroPct{display:flex;justify-content:space-between;gap:8px;font-size:10.5px}body{letter-spacing:.1px}.card{margin-bottom:14px}.hero{border-radius:26px;box-shadow:var(--sh-3),inset 0 1px 0 rgba(255,255,255,.16)}.heroBig b{background:linear-gradient(180deg,#fff,#d9d2ea 78%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-1.4px}.heroBig i{font-size:12px;font-weight:700;letter-spacing:.4px;padding:2px 7px;border-radius:7px;background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.13);color:var(--dim)}.heroBig .num.unl i{display:none}.ttl h2{font-size:13.5px;display:flex;align-items:center;gap:7px}.ttl h2::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--teal);box-shadow:0 0 9px var(--teal);flex:0 0 auto;opacity:.95}.cell{padding:12px 13px}.cell span{font-size:11px;letter-spacing:.15px}.cell b{font-size:15px;letter-spacing:0}.app .nm b{font-size:14px}.nav button[aria-selected="true"] span{font-weight:800}:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:10px}::selection{background:rgba(73,229,210,.28);color:#fff}@media (max-width:360px){.hero{border-radius:22px}.card{margin-bottom:12px}.cell{padding:11px 11px}.cell b{font-size:14px}}</style>
+</head>
+<body>
+<h1 class="sr">وضعیت اشتراک — پنل کاربر</h1>
+<div class="bg" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+<div class="scrim" aria-hidden="true"></div>
+<div class="navFade" aria-hidden="true"></div>
+<main class="wrap">
+<header>
+<span class="logo" aria-hidden="true">
+<svg class="vip" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+<path d="M12.00 2.85 L14.26 8.89 L20.70 9.17 L15.66 13.19 L17.38 19.40 L12.00 15.85 L6.62 19.40 L8.34 13.19 L3.30 9.17 L9.74 8.89 Z" fill="#f4d27c" stroke="#8a5a14" stroke-width=".55" stroke-linejoin="round"/>
+<path d="M12.00 2.85 L14.26 8.89 L20.70 9.17 L15.66 13.19 L17.38 19.40 L12.00 12.00 Z" fill="#c98c2c" opacity=".88"/>
+<path d="M12.00 2.85 L9.74 8.89 L3.30 9.17 L8.34 13.19 L6.62 19.40 L12.00 15.85 L12.00 12.00 Z" fill="#fff3c8" opacity=".5"/>
+<circle cx="19.5" cy="4.35" r="1.02" fill="#fff8dd"/>
+<circle cx="21.1" cy="7.05" r=".58" fill="#fff8dd" opacity=".72"/>
+</svg>
+</span>
+<div class="brand">
+<b id="subName" title="نام اشتراک">اشتراک من</b>
+<span id="todayLbl">امروز</span>
+</div>
+<div class="spacer"></div>
+<button class="v6chip" id="v6chip" type="button" title="وضعیت IPv6 در این اتصال"><span id="v6txt">IPv6</span></button>
+<button class="icoBtn" id="bellTop" type="button" aria-label="هشدار حجم و زمان">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg>
+</button>
+</header>
+
+<div class="banner" id="offlineBox" role="status"><b>آفلاین.</b> <span id="offlineTxt">آخرین دادهٔ ذخیره‌شده نمایش داده می‌شود.</span></div>
+<div class="banner" id="alertBox" role="status" aria-live="polite"></div>
+
+<section class="pane on" id="pane-home" role="tabpanel" aria-labelledby="tab-home" tabindex="-1">
+<div class="glass card hero">
+<div class="heroTop">
+<h2 id="headLine" class="pill">در حال خواندن…</h2>
+</div>
+<div class="heroBig">
+<span class="num" dir="ltr"><b id="remainBig">—</b><i id="remainUnit">GB</i></span>
+</div>
+<div class="heroLbl">حجم باقی‌مانده</div>
+<div class="heroBar">
+<div class="track" role="progressbar" aria-label="حجم باقی‌ماندهٔ اشتراک" aria-valuemin="0" aria-valuemax="100"
+aria-valuenow="0" id="track"><i id="trackFill"></i></div>
+<div class="heroPct" id="subLine">—</div>
+</div>
+<div class="spec">
+<div class="specRow"><span>مصرف‌شده</span><b id="usedLine">—</b></div>
+<div class="specRow"><span>اعتبار</span><b id="expLine">—</b></div>
+</div>
+</div>
+<div class="glass card">
+<div class="grid">
+<div class="cell"><span>وضعیت اتصال</span><b id="cOnline">—</b></div>
+<div class="cell"><span>آخرین اتصال</span><b id="cLast">—</b></div>
+<div class="cell" title="جمع مصرف در بازهٔ نمودار"><span>جمع ۲۴ ساعت</span><b id="cDaily" dir="ltr">—</b></div>
+<div class="cell" title="بر پایهٔ مصرف ۲۴ ساعت اخیر"><span>تخمین اتمام</span><b id="cForecast">—</b></div>
+</div>
+</div>
+<div class="glass card">
+<div class="ttl"><h2>مصرف ساعتی</h2><span id="chartHint">—</span></div>
+<div class="plot">
+<div class="plotMain">
+<div class="bars" id="bars" aria-hidden="true"></div>
+<div class="axis" id="chartAxis"></div>
+</div>
+<div class="scale" id="chartScale" aria-hidden="true" hidden></div>
+</div>
+<div class="empty" id="chartEmpty" hidden></div>
+<div class="chartNote" id="chartNote" hidden></div>
+<p class="sr" id="chartSr"></p>
+</div>
+
+<section class="glass card" id="annCard" hidden>
+<div class="ttl"><h2>پیام مدیر</h2></div>
+<div class="note" id="annText"></div>
+</section>
+</section>
+
+<section class="pane" id="pane-app" role="tabpanel" aria-labelledby="tab-app" tabindex="-1" hidden>
+<div class="glass card">
+<div class="ttl"><h2>اپ پیشنهادی</h2><span id="osLabel">—</span></div>
+<div id="appList"></div>
+<div class="hint" id="setupHint">—</div>
+<div class="foot">لینک چاپ نمی‌شود؛ فقط با کلیک تو به اپ می‌رود.</div>
+</div>
+</section>
+
+<section class="pane" id="pane-alert" role="tabpanel" aria-labelledby="tab-alert" tabindex="-1" hidden>
+<div class="glass card">
+<div class="ttl"><h2>هشدارها</h2><span id="pushState">—</span></div>
+<div class="banner info" id="pushWhy" role="status"></div>
+<div class="swRow first">
+<div class="t" id="lblMain">روشن‌کردن نوتیف<small>یک بار اجازه بده؛ هشدارها خودکار می‌آیند</small></div>
+<button class="sw" id="swMain" type="button" role="switch" aria-checked="false" aria-labelledby="lblMain"></button>
+</div>
+<div class="swRow has-num" id="rowData">
+<div class="t" id="lblData">هشدار حجم<small>وقتی حجم باقی‌مانده به این درصد یا کمتر رسید، یک بار خبر می‌دهد</small></div>
+<button class="sw" id="swData" type="button" role="switch" aria-checked="true" aria-labelledby="lblData"></button>
+<div class="numCtl" role="group" aria-label="آستانهٔ درصد حجم">
+<button class="step" type="button" data-step="numData" data-dir="-1" aria-label="کم‌کردن درصد">−</button>
+<label class="numBox">
+<input class="num-in" id="numData" value="۲۰" inputmode="numeric" aria-labelledby="lblData" aria-describedby="numDataErr">
+<span class="unit">٪</span>
+</label>
+<button class="step" type="button" data-step="numData" data-dir="1" aria-label="زیادکردن درصد">+</button>
+</div>
+</div>
+<div class="swRow has-num" id="rowDays">
+<div class="t" id="lblDays">هشدار زمان<small>این چند روز مانده به پایان، یک بار یادآوری می‌کند</small></div>
+<button class="sw" id="swDays" type="button" role="switch" aria-checked="true" aria-labelledby="lblDays"></button>
+<div class="numCtl" role="group" aria-label="آستانهٔ روزهای مانده">
+<button class="step" type="button" data-step="numDays" data-dir="-1" aria-label="کم‌کردن روز">−</button>
+<label class="numBox">
+<input class="num-in" id="numDays" value="۳" inputmode="numeric" aria-labelledby="lblDays">
+<span class="unit">روز</span>
+</label>
+<button class="step" type="button" data-step="numDays" data-dir="1" aria-label="زیادکردن روز">+</button>
+</div>
+</div>
+<div class="swRow" id="rowEnd">
+<div class="t" id="lblEnd">هشدار پایان<small>حجم تمام شد یا اشتراک منقضی شد؟ یک بار خبر می‌دهد</small></div>
+<button class="sw" id="swEnd" type="button" role="switch" aria-checked="true" aria-labelledby="lblEnd"></button>
+</div>
+<span class="sr" id="numDataErr" aria-live="polite"></span>
+<div class="btnRow">
+<button class="get" id="btnTest" type="button">پیش‌نمایش هشدار</button>
+<button class="get sec" id="btnPushTest" type="button">نوتیف آزمایشی</button>
+</div>
+<details style="margin-top:8px">
+<summary style="cursor:pointer;font-size:11.5px;color:var(--teal);list-style:none">آیفون: چرا نوتیف نمی‌آید؟</summary>
+<div class="hint">
+<b style="color:var(--ink)">iOS ۱۶٫۴ یا بالاتر</b> و صفحه باید از Safari به صفحهٔ اصلی اضافه شده باشد.
+در تب معمولی Safari، کروم آیفون و وب‌ویو تلگرام/اینستاگرام هیچ نوتیفی نمی‌رسد — محدودیت اپل است.
+</div>
+</details>
+</div>
+<div class="glass card" id="installCard">
+<div class="ttl"><h2>افزودن به صفحهٔ اصلی</h2><span id="installState">—</span></div>
+<div class="hint" style="margin:0" id="installHint">—</div>
+</div>
+<div class="glass card">
+<div class="ttl"><h2>قواعد فعال</h2></div>
+<div class="rulesBox" id="rulesBox">—</div>
+</div>
+</div>
+</section>
+<span class="state" id="footState">نمونهٔ نمایشی</span>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<nav class="nav" id="nav" role="tablist" aria-label="بخش‌های پنل">
+<div class="ind" id="ind" aria-hidden="true"></div>
+<button id="tab-home" role="tab" aria-selected="true" aria-controls="pane-home" data-p="home" tabindex="0">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
+<span>وضعیت</span>
+</button>
+<button id="tab-app" role="tab" aria-selected="false" aria-controls="pane-app" data-p="app" tabindex="-1">
+<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3.2"/><path d="M10 18.2h4"/></svg>
+<span>اپ</span>
+</button>
+<button id="tab-alert" role="tab" aria-selected="false" aria-controls="pane-alert" data-p="alert" tabindex="-1">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg>
+<span>هشدار</span>
+</button>
+</nav>
+<noscript><p style="text-align:center;color:#b3a9c9;font-size:12px">برای دیدن وضعیت اشتراک، جاوااسکریپت را روشن کن.</p></noscript>
+
+<script id="logic"> 
+var LOGIC=(function(){
+'use strict';
+var JMONTH=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+var FA='۰۱۲۳۴۵۶۷۸۹';
+function detectPlatform(ua,platform,maxTouch){
+ua=ua||'';
+var iPadLike=(platform==='MacIntel'&&(maxTouch||0)>1);
+if(/iPad|iPhone|iPod/i.test(ua)||iPadLike)return 'ios';
+if(/Android/i.test(ua))return 'android';            
+if(/Windows NT/i.test(ua))return 'windows';
+if(/Macintosh|Mac OS X/i.test(ua))return 'macos';
+if(/Linux|X11|CrOS/i.test(ua))return 'linux';
+return 'unknown';
+}
+var CLIENTS={
+ios:[
+{name:'Streisand',icon:'streisand',note:'ساده‌ترین گزینه برای آیفون',btn:'نصب',
+url:'https://apps.apple.com/app/streisand/id6450534064',
+open:{type:'copy'}},                        
+{name:'Happ',icon:'happ',note:'امکانات بیشتر برای آیفون',btn:'نصب',
+url:'https://apps.apple.com/us/app/happ-proxy-utility/id6504287215',
+open:{type:'scheme',tpl:'happ://add/{url}'}}
+],
+android:[
+{name:'PattNG',icon:'pattng',note:'فورکی از v2rayNG',btn:'دریافت',
+url:'https://github.com/patterniha/PattNG/releases',
+open:{type:'scheme',tpl:'v2rayng://install-sub?url={url}&name={name}'}},
+{name:'Happ',icon:'happ',note:'زیبا و ساده',btn:'دریافت',
+url:'https://github.com/Happ-proxy/happ-android/releases',
+open:{type:'scheme',tpl:'happ://add/{url}'}}
+],
+windows:[
+{name:'PattN',icon:'pattn',note:'کامل‌ترین گزینه برای ویندوز',btn:'دریافت',
+url:'https://github.com/patterniha/PattN/releases/latest',open:{type:'copy'}},
+{name:'Happ',icon:'happ',note:'نصب ساده روی ویندوز',btn:'دریافت',
+url:'https://github.com/Happ-proxy/happ-desktop/releases/latest',
+open:{type:'scheme',tpl:'happ://add/{url}'}}
+],
+linux:[
+{name:'PattN',icon:'pattn',note:'گزینهٔ سبک برای لینوکس',btn:'دریافت',
+url:'https://github.com/patterniha/PattN/releases/latest',open:{type:'copy'}},
+{name:'Happ',icon:'happ',note:'نصب آسان روی لینوکس',btn:'دریافت',
+url:'https://github.com/Happ-proxy/happ-desktop/releases/latest',
+open:{type:'scheme',tpl:'happ://add/{url}'}}
+],
+macos:[
+{name:'PattN',icon:'pattn',note:'بهینه برای مک‌های جدید',btn:'دریافت',
+url:'https://github.com/patterniha/PattN/releases/latest',open:{type:'copy'}},
+{name:'Happ',icon:'happ',note:'نسخهٔ همه‌کارهٔ مک',btn:'دریافت',
+url:'https://github.com/Happ-proxy/happ-desktop/releases/latest',
+open:{type:'scheme',tpl:'happ://add/{url}'}}
+]
+};
+function clientsFor(p){return CLIENTS[p]||CLIENTS.windows;}
+function buildDeepLink(c,sub,name){
+if(!c||!c.open||c.open.type!=='scheme'||!sub)return null;
+return c.open.tpl.replace('{url}',encodeURIComponent(sub))
+.replace('{name}',encodeURIComponent(name||'sub'));
+}
+function subLinkFrom(href){
+try{var u=new URL(href);return u.origin+u.pathname}
+catch(e){return String(href||'').split(/[?#]/)[0]}
+}
+function platformLabel(p){
+return {ios:'تشخیص خودکار: آیفون / آیپد',android:'تشخیص خودکار: اندروید',
+windows:'تشخیص خودکار: ویندوز',linux:'تشخیص خودکار: لینوکس',
+macos:'تشخیص خودکار: مک'}[p]||'سیستم شناسایی نشد';
+}
+function installHint(p){
+if(p==='ios')return 'در Safari: دکمهٔ Share را بزن، بعد Add to Home Screen. بدون این، نوتیف نمی‌آید.';
+if(p==='android')return 'در Chrome: منوی ⋮ را بزن، بعد «Install app».';
+return 'در دسکتاپ این صفحه فقط یک سایت است؛ برای نوتیف باید از گوشی و آیکون نصب‌شده باز شود.';
+}
+function setupHint(p){
+if(p==='ios')return 'در اپ: Add subscription را بزن و لینک را بچسبان.';
+if(p==='macos')return 'در PattN یا Happ: Import from clipboard.';
+if(p==='android')return 'لیست خالی بود؟ یک بار Update را بزن.';
+return 'در PattN یا Happ: Import from clipboard.';
+}
+function faNum(x){return String(x).replace(/[0-9]/g,function(d){return FA[+d]});}
+function toJalali(gy,gm,gd){
+var gdm=[0,31,59,90,120,151,181,212,243,273,304,334];
+var jy=(gy<=1600)?0:979; gy-=(gy<=1600)?621:1600;
+var gy2=(gm>2)?gy+1:gy;
+var days=(365*gy)+Math.floor((gy2+3)/4)-Math.floor((gy2+99)/100)+Math.floor((gy2+399)/400)-80+gd+gdm[gm-1];
+jy+=33*Math.floor(days/12053); days%=12053;
+jy+=4*Math.floor(days/1461);  days%=1461;
+if(days>365){jy+=Math.floor((days-1)/365); days=(days-1)%365;}
+var jm=(days<186)?1+Math.floor(days/31):7+Math.floor((days-186)/30);
+var jd=1+((days<186)?(days%31):((days-186)%30));
+return [jy,jm,jd];
+}
+function tzParts(d,tz){
+tz=tz||'Asia/Tehran';
+try{
+var p=new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',
+hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(d),o={};
+p.forEach(function(x){o[x.type]=x.value});
+return {y:+o.year,m:+o.month,d:+o.day,h:(+o.hour)%24,mi:+o.minute};
+}catch(e){return {y:d.getFullYear(),m:d.getMonth()+1,d:d.getDate(),h:d.getHours(),mi:d.getMinutes()}}
+}
+function jalali(d,tz){
+var t=tzParts(d,tz),j=toJalali(t.y,t.m,t.d);
+return {y:j[0],m:j[1],d:j[2],h:t.h,mi:t.mi,
+label:faNum(j[2])+' '+JMONTH[j[1]-1]+' '+faNum(j[0])};
+}
+function hhmm(d,tz){
+var t=tzParts(d,tz);
+return faNum(('0'+t.h).slice(-2))+':'+faNum(('0'+t.mi).slice(-2));
+}
+function numNorm(v){
+return String(v)
+.replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)})
+.replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)})
+.replace(/[٫،]/g,'.').replace(/[٬\u060C]/g,'');
+}
+function parseBytes(v){
+if(v==null)return null;
+if(typeof v==='number')return isFinite(v)?v:null;
+var s=numNorm(v).trim();
+if(!s||s==='—')return null;
+var m=s.match(/^([\d.,]+)\s*([KMGT]?)(?:i?B)?$/i);
+if(!m)return null;
+var n=parseFloat(m[1].replace(/,/g,''));
+if(!isFinite(n))return null;
+var mul={'':1,'K':1024,'M':1048576,'G':1073741824,'T':1099511627776}[(m[2]||'').toUpperCase()];
+return Math.round(n*mul);
+}
+function humanBytes(b,latin){
+if(b==null||!isFinite(b))return {v:'—',u:''};
+if(b<=0)return latin?{v:'0',u:'B'}:{v:'۰',u:'B'};
+var u=['B','KB','MB','GB','TB'],i=0,n=b;
+while(n>=1024&&i<u.length-1){n/=1024;i++;}
+var s=(i===0)?String(Math.round(n)):(n>=100?n.toFixed(0):n>=10?n.toFixed(1):n.toFixed(2));
+if(s.indexOf('.')>-1)s=s.replace(/\.?0+$/,'');    
+return latin?{v:s,u:u[i]}:{v:faNum(s).replace('.','٫'),u:u[i]};
+}
+var ONLINE_WIN=60*1000;
+function normalizeInfo(j,nowMs){
+j=j||{};
+var total=parseBytes(j.total),used=parseBytes(j.used),remain=parseBytes(j.remained);
+if(remain==null&&total!=null&&used!=null)remain=Math.max(0,total-used);
+if(used==null&&total!=null&&remain!=null)used=Math.max(0,total-remain);
+var usedPct=(total&&total>0&&used!=null)?Math.min(100,Math.max(0,used/total*100)):null;
+var remainPct=(total&&total>0&&remain!=null)?Math.min(100,Math.max(0,remain/total*100)):null;
+var exp=(j.expire==null||j.expire==='')?null:Number(j.expire);
+if(exp!=null&&!isFinite(exp))exp=null;
+var last=Number(j.lastOnline);
+var nowRef=(typeof nowMs==='number'&&isFinite(nowMs))?nowMs:Date.now();
+var lastMs=(isFinite(last)&&last>0)?last:null;
+var ageMs=lastMs==null?null:nowRef-lastMs;
+var localOnline=lastMs!=null&&ageMs>=-60000&&ageMs<ONLINE_WIN;
+var pj=j.isOnline;
+var panelOn=(typeof pj==='boolean')?pj:(pj==='true'?true:(pj==='false'?false:null));
+return {
+username:(j.emails&&j.emails[0])||j.username||'',
+enabled:j.enabled!==false,
+totalB:total,usedB:used,remainB:remain,usedPct:usedPct,remainPct:remainPct,
+expireTs:exp,
+lastOnlineMs:lastMs,
+lastOnlineAgeMs:ageMs,
+isOnline:(panelOn===false)?false:(localOnline||(panelOn===true&&lastMs==null)),
+isOnlineLocal:localOnline,
+isOnlineFromPanel:panelOn,
+announce:typeof j.announce==='string'?j.announce.trim():'',
+hourly:Array.isArray(j.hourly)?j.hourly:null
+};
+}
+function daysLeft(expireTs,nowMs){
+if(expireTs==null||expireTs<=0)return null;
+return Math.ceil((expireTs*1000-nowMs)/86400000);
+}
+function statusOf(m,nowMs){
+if(!m.enabled)return {key:'disabled',label:'غیرفعال',tone:'bad'};
+if(m.expireTs!=null&&m.expireTs<0)return {key:'on_hold',label:'در انتظار اولین اتصال',tone:'warn'};
+if(m.totalB&&m.usedB!=null&&m.totalB>0&&m.usedB>=m.totalB)return {key:'limited',label:'حجم تمام شده',tone:'bad'};
+var d=daysLeft(m.expireTs,nowMs);
+if(d!=null&&d<=0)return {key:'expired',label:'منقضی شده',tone:'bad'};
+return {key:'active',label:'فعال',tone:'ok'};
+}
+function sumHourly(hourly){
+if(!Array.isArray(hourly)||!hourly.length)return null;
+var sum=0,any=false;
+for(var i=0;i<hourly.length;i++){var v=Number(hourly[i]);if(isFinite(v)&&v>0){sum+=v;any=true}}
+return any?sum:0;
+}
+function forecast(m,hourly){
+var mb=sumHourly(hourly);
+if(mb==null)return {days:null,mbPerDay:null,reason:'nochart'};
+if(mb<=0)return {days:null,mbPerDay:0,reason:'nousage'};
+if(!m||m.remainB==null||m.remainB<=0)return {days:null,mbPerDay:mb,reason:'noremain'};
+return {days:m.remainB/(mb*1048576),mbPerDay:mb,reason:null};
+}
+var ONLINE_GRACE=20*1000;       
+function presence(m,nowMs){
+if(!m)return {key:'unknown',label:'—',tone:'warn',ageMs:null};
+var nowRef=(typeof nowMs==='number'&&isFinite(nowMs))?nowMs:Date.now();
+var age=(m.lastOnlineMs==null)?null:nowRef-m.lastOnlineMs;
+var beat=(age!=null&&age>=-60000&&age<ONLINE_GRACE);         
+var src=(m.isOnlineFromPanel===undefined)?null:m.isOnlineFromPanel;
+if(beat)return {key:'online',label:'آنلاین',tone:'ok',ageMs:age};
+if(src===true&&age==null)return {key:'online',label:'آنلاین',tone:'ok',ageMs:null};
+if(age!=null&&age>=-60000&&age<ONLINE_WIN)
+return {key:'online',label:'آنلاین',tone:'ok',ageMs:age};
+if(m.lastOnlineMs!=null)return {key:'offline',label:'آفلاین',tone:'',ageMs:age};
+return {key:'never',label:'آفلاین',tone:'',ageMs:null};
+}
+function clampPrefs(p){
+p=p||{};
+var pct=Math.round(Number(p.dataPct));if(!isFinite(pct))pct=20;if(pct<1)pct=1;if(pct>95)pct=95;
+var dl=Math.round(Number(p.daysLeft));if(!isFinite(dl))dl=3;if(dl<1)dl=1;if(dl>60)dl=60;
+return {on:!!p.on,set:!!p.set,data:p.data!==false,days:p.days!==false,end:p.end!==false,dataPct:pct,daysLeft:dl};
+}
+function evalAlerts(m,prefs,nowMs){
+var out=[],p=clampPrefs(prefs);
+if(!p.on)return out;
+var st=statusOf(m,nowMs);
+if(st.key==='limited'||st.key==='expired'){
+if(p.end)out.push({key:'end',tone:'bad',value:null});
+return out;
+}
+if(p.data&&m.remainPct!=null&&m.remainPct<=p.dataPct)
+out.push({key:'dataLow',tone:'warn',value:m.remainPct});
+var d=daysLeft(m.expireTs,nowMs);
+if(p.days&&d!=null&&d<=p.daysLeft)out.push({key:'timeLow',tone:'warn',value:d});
+return out;
+}
+function alertLogNext(log,list,nowMs,max){
+var DAY=86400000,KEYS=['dataLow','timeLow','end'];max=max||8;
+var out=(Array.isArray(log)?log:[]).filter(function(e){
+return e&&typeof e.k==='string'&&isFinite(e.t)
+}).map(function(e){return {k:e.k,v:(e.v==null?null:e.v),t:+e.t}});
+var act={};(list||[]).forEach(function(x){if(x&&x.key)act[x.key]=x});
+function lastIdx(k){for(var i=out.length-1;i>=0;i--)if(out[i].k===k)return i;return -1}
+KEYS.forEach(function(k){
+if(act[k])return;
+var i=lastIdx(k);if(i<0)return;
+var ci=lastIdx('clear:'+k);if(ci>i)return;
+out.push({k:'clear:'+k,v:null,t:nowMs});
+});
+KEYS.forEach(function(k){
+if(!act[k])return;
+var i=lastIdx(k),ci=lastIdx('clear:'+k);
+var fresh=(i<0||ci>i),stale=(i>=0&&(nowMs-out[i].t)>=DAY);
+if(fresh||stale)out.push({k:k,v:(act[k].value==null?null:act[k].value),t:nowMs});
+});
+out.sort(function(x,y){return x.t-y.t});
+return out.slice(-max);
+}
+function ago(ms,nowMs){
+if(ms==null)return null;
+var s=Math.max(0,Math.floor((nowMs-ms)/1000));
+if(s<60)return {n:s,u:'ثانیه',key:'s'};
+if(s<3600)return {n:Math.floor(s/60),u:'دقیقه',key:'m'};
+if(s<86400)return {n:Math.floor(s/3600),u:'ساعت',key:'h'};
+return {n:Math.floor(s/86400),u:'روز',key:'d'};
+}
+return {detectPlatform:detectPlatform,clientsFor:clientsFor,buildDeepLink:buildDeepLink,subLinkFrom:subLinkFrom,platformLabel:platformLabel,
+installHint:installHint,setupHint:setupHint,CLIENTS:CLIENTS,faNum:faNum,toJalali:toJalali,tzParts:tzParts,jalali:jalali,hhmm:hhmm,
+parseBytes:parseBytes,humanBytes:humanBytes,normalizeInfo:normalizeInfo,
+daysLeft:daysLeft,statusOf:statusOf,presence:presence,sumHourly:sumHourly,forecast:forecast,ONLINE_WIN:ONLINE_WIN,clampPrefs:clampPrefs,evalAlerts:evalAlerts,ago:ago,alertLogNext:alertLogNext,
+MONTHS:JMONTH};
+})();
+ </script>
+
+<script>(function(){
+'use strict';
+var doc=document.documentElement;
+var noEngine=(typeof matchMedia!=='function');                  
+var RM=!noEngine&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var LITE=doc.classList.contains('lite');
+var reduce=(RM||LITE||noEngine);
+var fine=(!noEngine&&matchMedia('(hover:hover) and (pointer:fine)').matches);
+var FA='۰۱۲۳۴۵۶۷۸۹';
+function toLatin(s){return String(s).replace(/[۰-۹]/g,function(d){return FA.indexOf(d)}).replace('٫','.')}
+function fmt(v){return (Math.abs(v)>=100?Math.round(v):Math.round(v*10)/10).toString()}
+var M={reduce:reduce,fine:fine};
+M.vibrate=function(ms){
+try{if(!reduce&&navigator.vibrate)navigator.vibrate(ms||6)}catch(e){}
+};
+M.setNumber=function(id,txt,unit,unitId){
+var el=document.getElementById(id);if(!el)return;
+var uEl=unitId?document.getElementById(unitId):null;
+if(uEl&&unit)uEl.textContent=unit;
+var tail=(unit&&!uEl)?' '+unit:'';
+if(reduce){el.textContent=(typeof txt==='number'?fmt(txt):String(txt))+tail;el.dataset.v=toLatin(txt);return}
+var target=parseFloat(toLatin(txt));
+el.dataset.anim=String((parseInt(el.dataset.anim||'0',10)||0)+1);    
+if(!isFinite(target)){el.textContent=txt+tail;return}
+var from=parseFloat(el.dataset.v||'0')||0;
+if(from===target){el.textContent=fmt(target)+tail;return}
+el.dataset.v=target;
+el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');
+var t0=0,dur=880;
+var myAnim=el.dataset.anim;
+requestAnimationFrame(function step(t){
+if(el.dataset.anim!==myAnim)return;         
+if(!t0)t0=t;
+var k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);
+el.textContent=fmt(from+(target-from)*e)+tail;
+if(k<1)requestAnimationFrame(step);
+});
+};
+function deco(){
+var hero=document.querySelector('#pane-home .card');
+if(hero&&!hero.querySelector('.glow')){
+var g=document.createElement('div');g.className='glow';g.setAttribute('aria-hidden','true');
+hero.insertBefore(g,hero.firstChild);
+}
+if(!reduce){
+var cards=document.querySelectorAll('.card');
+for(var i=0;i<cards.length&&i<4;i++){
+if(!cards[i].querySelector('.sweepband')){
+var b=document.createElement('span');b.className='sweepband';b.setAttribute('aria-hidden','true');
+cards[i].classList.add('sweep');cards[i].appendChild(b);
+}
+}
+}
+}
+function reveal(){
+var el=document.querySelectorAll('.pane.on .card');
+Array.prototype.forEach.call(el,function(c,i){
+if(!c.classList.contains('rev')){
+c.classList.add('rev');
+c.style.setProperty('--i',String(i));
+}
+});
+if(reduce){
+Array.prototype.forEach.call(el,function(c){c.classList.add('in')});
+return;
+}
+var io=('IntersectionObserver'in window)?new IntersectionObserver(function(rows){
+rows.forEach(function(r){
+if(r.isIntersecting){r.target.classList.add('in');io.unobserve(r.target)}
+});
+},{rootMargin:'0px 0px -8% 0px'})
+:null;
+Array.prototype.forEach.call(el,function(c){
+if(io)io.observe(c);else setTimeout(function(){c.classList.add('in')},60);
+});
+}
+function tilt(){
+if(reduce||!fine)return;
+var hero=document.querySelector('#pane-home .card');
+if(!hero)return;
+var raf=null,px=0,py=0;
+hero.addEventListener('pointermove',function(e){
+px=e.clientX;py=e.clientY;
+if(raf)return;
+raf=requestAnimationFrame(function(){
+raf=null;
+var r=hero.getBoundingClientRect();
+var dx=(px-r.left)/r.width-.5,dy=(py-r.top)/r.height-.5;
+hero.style.transform='perspective(900px) rotateX('+(-dy*3.2)+'deg) rotateY('+(dx*3.2)+'deg) translateZ(0)';
+hero.style.transition='transform 90ms linear';
+});
+},{passive:true});
+hero.addEventListener('pointerleave',function(){
+hero.style.transition='transform '+(M.reduce?0:520)+'ms cubic-bezier(.24,.9,.3,1)';
+hero.style.transform='';
+});
+}
+function magnetic(){
+var nav=document.getElementById('nav'),ind=document.getElementById('ind');
+if(!nav||!ind||reduce||!fine)return;
+nav.addEventListener('pointermove',function(e){
+var r=ind.getBoundingClientRect();
+var dx=e.clientX-(r.left+r.width/2);
+var pull=Math.max(-4,Math.min(4,dx*0.16));
+ind.style.transform='translateX('+pull+'px)';
+},{passive:true});
+nav.addEventListener('pointerleave',function(){ind.style.transform=''},{passive:true});
+}
+function parallax(){
+if(reduce)return;
+var bg=document.querySelector('.bg'),raf=null;
+if(!bg)return;
+window.addEventListener('scroll',function(){
+if(raf)return;
+raf=requestAnimationFrame(function(){
+raf=null;
+bg.style.transform='translate3d(0,'+Math.min(60,window.scrollY*0.08)+'px,0)';
+});
+},{passive:true});
+}
+function pressFeedback(){
+document.addEventListener('pointerdown',function(e){
+var t=e.target.closest&&e.target.closest('.get,.app,.cell,.icoBtn,.nav button');
+if(!t)return;
+M.vibrate(4);
+},{passive:true});
+}
+function idleWatch(){
+function sync(){doc.classList.toggle('idle',!!document.hidden)}
+document.addEventListener('visibilitychange',sync,{passive:true});
+sync();
+}
+function boot(){
+deco();reveal();tilt();magnetic();parallax();pressFeedback();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){idleWatch();boot()});else{idleWatch();boot()}
+window.MOTION=M;
+})();</script>
+<script>(function(){
+'use strict';
+var L=LOGIC;
+var $=function(id){return document.getElementById(id)};
+var now=function(){return Date.now()};
+var LS={get:function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+var PREFS=Object.assign({on:false,data:true,days:true,end:true,dataPct:20,daysLeft:3},LS.get('sub.prefs.v1',{}));
+PREFS=L.clampPrefs(PREFS);
+var DEMO={
+emails:['کاربر نمونه'],enabled:true,used:'16.50GB',remained:'33.50GB',total:'50.00GB',
+expire:Math.floor(new Date(2027,0,16,12,0).getTime()/1000),
+lastOnline:now()-5*1000,isOnline:true,    
+announce:'این متن نمونه است؛ در حالت دمو فقط برای دیدن ظاهر کارت می‌آید.\nروی سرور، همین جا پیام واقعی مدیر از پنل نمایش داده می‌شود.',
+hourly:[4,3,2,2,1,2,3,6,12,18,22,25,19,14,10,8,12,26,41,33,20,12,7,4],demo:true
+};
+var MODE=document.documentElement.getAttribute('data-mode')||'demo';
+var IS_DEMO=(MODE!=='live')||location.protocol==='file:'||/[?&#]demo/.test(location.href);
+var LITE=(function(){
+try{
+if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-transparency:reduce)').matches)return 'reduce-transparency';
+var dm=navigator.deviceMemory,hc=navigator.hardwareConcurrency,an=/Android/i.test(navigator.userAgent);
+if(dm&&dm<=2)return 'low-memory';
+if(an&&hc&&hc<=4)return 'low-cores';
+}catch(e){}
+return false;
+})();
+if(LITE)document.documentElement.classList.add('lite');
+var nav=$('nav'),ind=$('ind'),tabs=[].slice.call(nav.querySelectorAll('[role=tab]'));
+function paneOf(p){return $('pane-'+p)}
+function moveInd(){
+var act=nav.querySelector('[role=tab][aria-selected=true]');if(!act)return;
+var pb=nav.getBoundingClientRect(),rb=act.getBoundingClientRect();
+ind.style.width=rb.width+'px';ind.style.right=(pb.right-rb.right)+'px';
+}
+var PANE_FIRST=true;
+function volNode(v,u){
+var w=document.createElement('bdi');w.setAttribute('dir','ltr');
+w.appendChild(document.createTextNode(v));
+if(u){var sm=document.createElement('small');sm.textContent=u;w.appendChild(document.createTextNode(' '));w.appendChild(sm)}
+return w;
+}
+function slideIn(p,dir){
+if(PANE_FIRST){PANE_FIRST=false;return}    
+var pane=paneOf(p);if(!pane)return;
+Array.prototype.forEach.call(document.querySelectorAll('.pane.tin'),function(x){x.classList.remove('tin')});
+var rtl=document.documentElement.getAttribute('dir')==='rtl';
+pane.style.setProperty('--tx',(dir*(rtl?-1:1)*28)+'px');
+pane.classList.remove('tin');void pane.offsetWidth;pane.classList.add('tin');
+}
+function selectTab(p,focus){
+var idx=tabs.map(function(t){return t.getAttribute('data-p')}).indexOf(p);
+var cur=tabs.map(function(t){return t.getAttribute('aria-selected')==='true'}).indexOf(true);
+var dir=(cur>-1&&idx>-1&&idx<cur)?-1:1;
+var apply=function(){
+tabs.forEach(function(t){
+var on=t.getAttribute('data-p')===p;
+t.setAttribute('aria-selected',on?'true':'false');
+t.tabIndex=on?0:-1;
+paneOf(t.getAttribute('data-p')).hidden=!on;
+paneOf(t.getAttribute('data-p')).classList.toggle('on',on);
+});
+moveInd();
+if(focus)tabs.filter(function(t){return t.getAttribute('data-p')===p})[0].focus();
+if(history.replaceState)history.replaceState(null,'','#'+p);
+slideIn(p,dir);
+};
+var done=function(){
+if(window.MOTION)window.MOTION.vibrate(4);
+document.dispatchEvent(new Event('vpn:tabchange'));
+};
+if(window.scrollY>4){
+var root=document.documentElement,sc=root.style.scrollBehavior;
+root.style.scrollBehavior='auto';
+try{window.scrollTo({top:0,left:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}
+root.style.scrollBehavior=sc;
+}
+apply();
+if(window.MOTION&&window.MOTION.reduce)return;
+done();
+}
+nav.addEventListener('click',function(e){
+var b=e.target.closest('[role=tab]');if(b)selectTab(b.getAttribute('data-p'));
+});
+nav.addEventListener('keydown',function(e){
+var i=tabs.indexOf(document.activeElement);if(i<0)return;
+var k=e.key,next=null;
+if(k==='ArrowLeft')next=(i+1)%tabs.length;        
+else if(k==='ArrowRight')next=(i-1+tabs.length)%tabs.length;
+else if(k==='Home')next=0;else if(k==='End')next=tabs.length-1;
+if(next!=null){e.preventDefault();selectTab(tabs[next].getAttribute('data-p'),true)}
+});
+window.addEventListener('resize',moveInd);
+window.addEventListener('hashchange',function(){
+var p=(location.hash||'').replace('#','');
+if(/^(home|app|alert)$/.test(p))selectTab(p);
+});
+var API=(function(){
+var base=location.href.split('#')[0];
+return base+(base.indexOf('?')>-1?'&':'?')+'format=info';
+})();
+function fetchInfo(){
+var tries=0,MAX=3;
+function once(){
+tries++;
+var ctl=new AbortController(),to=setTimeout(function(){ctl.abort()},12000);
+return fetch(API,{signal:ctl.signal,cache:'no-store',credentials:'same-origin'})
+.then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+.finally(function(){clearTimeout(to)})
+.catch(function(err){
+if(tries<MAX)return new Promise(function(res){setTimeout(res,500*tries)}).then(once);
+throw err;
+});
+}
+return once();
+}
+function setText(id,txt){var el=$(id);if(el&&el.textContent!==txt)el.textContent=txt;}
+var SRC={mode:'—',at:null},CURM=null;    
+function paintPresence(m,meta,t){
+if(!m)return;
+meta=meta||{mode:SRC.mode,at:SRC.at};
+var pr=L.presence(m,t);
+if(meta&&(meta.mode==='cache'||meta.mode==='unknown'))
+pr={key:'stale',label:'نامشخص',tone:'warn',ageMs:pr.ageMs};
+var nm=String(m.username||'').trim();
+setText('subName',nm||'اشتراک من');
+var snEl=$('subName');
+if(snEl)snEl.setAttribute('title',nm||'اشتراک من');
+setText('cOnline',pr.label);
+var prCell=$('cOnline')?$('cOnline').parentNode:null;
+if(prCell){
+prCell.classList.remove('ok','warn','bad');
+if(pr.tone)prCell.classList.add(pr.tone);
+var stale=$('onlineStale');
+if(meta.mode==='cache'){
+if(!stale){stale=document.createElement('small');stale.id='onlineStale';stale.className='stale';stale.textContent='دادهٔ کهنه';prCell.appendChild(stale)}
+prCell.setAttribute('title','آخرین دادهٔ موفق پنل؛ ممکن است وضعیت عوض شده باشد')
+}else{
+if(stale&&stale.parentNode)stale.parentNode.removeChild(stale);
+prCell.setAttribute('title',pr.key==='online'
+?'آنلاین · علامت زندهٔ پنل (هر چند ثانیه تازه می‌شود)'
+:(pr.key==='stale'?'وضعیت نامشخص · دادهٔ روی صفحه تازه نیست'
+:(pr.key==='never'?'آفلاین · هنوز اتصالی ثبت نشده':'آفلاین · اتصال VPN بسته است')))
+}
+}
+var ag=L.ago(m.lastOnlineMs,t);
+var online=(pr.key==='online');
+setText('cLast',online?'اکنون':(ag?L.faNum(ag.n)+' '+ag.u+' پیش':'—'));
+var clCell=$('cLast')?$('cLast').parentNode:null;
+if(clCell)clCell.setAttribute('title',online
+?'پنل همین حالا این اشتراک را زنده می‌بیند'
+:(ag?'آخرین فعالیت '+L.faNum(ag.n)+' '+ag.u+' پیش بود':'هنوز اتصالی از این اشتراک ثبت نشده'));
+}
+function render(info,meta){
+Array.prototype.forEach.call(document.querySelectorAll('.skel'),function(el){el.classList.remove('skel')});
+var m=L.normalizeInfo(info),t=now(),st=L.statusOf(m,t),d=L.daysLeft(m.expireTs,t);
+CURM=m;
+var exp=m.expireTs&&m.expireTs>0?new Date(m.expireTs*1000):null;
+var remPct=(m.remainPct!=null)?m.remainPct:((m.usedPct!=null)?100-m.usedPct:null);
+var trk=$('track'),tf=$('trackFill');
+if(remPct!=null){
+var wPct=Math.max(2,Math.min(100,remPct));
+if(!trk.dataset.init){
+tf.classList.add('noanim');           
+tf.style.width=wPct+'%';
+void tf.offsetWidth;
+requestAnimationFrame(function(){tf.classList.remove('noanim')});
+trk.dataset.init='1';
+}else{
+tf.style.width=wPct+'%';
+}
+trk.setAttribute('aria-valuenow',Math.round(remPct));
+trk.setAttribute('aria-valuetext',L.faNum(Math.round(remPct))+'٪ باقی‌مانده');
+trk.setAttribute('aria-label','حجم باقی‌ماندهٔ اشتراک');
+}
+var rem=L.humanBytes(m.remainB,true);
+var unlimited=(m.totalB==null||m.totalB===0);
+var numWrap=document.querySelector('.heroBig .num');
+var trkEl=$('track');
+if(numWrap)numWrap.classList.toggle('unl',unlimited);
+if(trkEl&&trkEl.parentNode)trkEl.parentNode.style.display=unlimited?'none':'';
+if(unlimited){
+if(window.MOTION&&window.MOTION.setNumber)window.MOTION.setNumber('remainBig','نامحدود','','remainUnit');
+else{setText('remainBig','نامحدود');setText('remainUnit','')}
+setText('remainUnit','');
+}else if(window.MOTION&&window.MOTION.setNumber)window.MOTION.setNumber('remainBig',rem.v,rem.u,'remainUnit');
+else{setText('remainBig',rem.v);setText('remainUnit',rem.u||'')}
+setText('headLine',st.label);
+var hl=$('headLine');
+if(hl){hl.classList.remove('t-ok','t-warn','t-bad');hl.classList.add('t-'+st.tone)}
+setText('subLine',unlimited?'حجم نامحدود':(remPct==null?'—':L.faNum(Math.round(remPct))+'٪ باقی‌مانده'));
+var ub=L.humanBytes(m.usedB,true),tb=L.humanBytes(m.totalB,true);
+var ul=$('usedLine');
+if(ul){
+ul.innerHTML='';
+if(m.usedB==null){ul.textContent='—'}
+else{
+ul.appendChild(volNode(ub.v,ub.u));
+if(m.totalB){
+var av=document.createElement('span');av.textContent=' از ';av.className='joiner';ul.appendChild(av);
+ul.appendChild(volNode(tb.v,tb.u));
+}
+}
+}
+var expTxt=exp?L.jalali(exp).label
+:(m.expireTs===0?'بدون تاریخ انقضا':(m.expireTs<0?'شروع از اولین اتصال':'—'));
+var dTxt=(d==null)?'':' · '+(Math.max(0,d)===0?'امروز آخرین روز':L.faNum(Math.max(0,d))+' روز مانده');
+setText('expLine',expTxt+dTxt);
+paintPresence(m,meta,t);
+var mb=L.sumHourly(m.hourly);
+var cdEl=$('cDaily');
+if(cdEl){
+cdEl.innerHTML='';
+if(mb==null){cdEl.textContent='—';cdEl.parentNode.removeAttribute('title')}
+else{
+var hb=L.humanBytes(mb*1048576,true);
+cdEl.appendChild(volNode(hb.v,hb.u));
+cdEl.parentNode.setAttribute('title','جمع مصرف ثبت‌شده در ۲۴ ساعت گذشته');
+}
+}
+var fc=L.forecast(m,m.hourly),cfEl=$('cForecast');
+if(cfEl){
+cfEl.innerHTML='';
+var cfCell=cfEl.parentNode;
+cfCell.classList.remove('warn','ok','bad');
+if(fc.days==null&&(m.totalB==null||m.totalB===0)){
+cfEl.textContent='بی‌پایان';
+cfCell.setAttribute('title','حجم این اشتراک نامحدود است؛ تخمین اتمام معنا ندارد');
+}else if(fc.days==null){
+cfEl.textContent='—';
+cfCell.setAttribute('title',fc.reason==='nochart'?'پنل تاریخچهٔ ساعتی نمی‌دهد'
+:fc.reason==='nousage'?'در ۲۴ ساعت اخیر مصرفی ثبت نشده'
+:'حجم باقی‌مانده نامعلوم است');
+}else{
+var fd=Math.round(fc.days);
+if(fd>=365){cfEl.textContent='بیش از یک سال'}
+else{
+cfEl.append(document.createTextNode(L.faNum(Math.max(0,fd))+' '));
+var u2=document.createElement('small');u2.textContent='روز';cfEl.appendChild(u2);
+}
+cfCell.setAttribute('title','با همین مصرف، حجم تا حدود '+L.faNum(Math.max(0,fd))+' روز دیگر تمام می‌شود');
+if(d!=null&&fc.days<d)cfCell.classList.add('warn');
+}
+}
+function paintAnnounce(text){
+var box=$('annText'); if(!box) return;
+box.textContent='';
+var lines=String(text||'').split(/\r?\n/);
+var title='';
+while(lines.length&&!title.trim()){title=lines.shift()||''}
+var rest=lines.map(function(l){return l.trim()}).filter(function(l){return l.length});
+if(!title.trim()) return;
+var h=document.createElement('div');h.className='note-title';h.textContent=title.trim();box.appendChild(h);
+if(!rest.length) return;
+var wrap=document.createElement('div');wrap.className='note-body';
+rest.forEach(function(line){
+var row=document.createElement('div');row.className='note-row';
+var i=line.indexOf(':');
+if(i>0&&i<line.length-1){
+var b=document.createElement('b');b.textContent=line.slice(0,i+1).trim();
+var sp=document.createElement('span');sp.textContent=line.slice(i+1).trim();
+row.appendChild(b);row.appendChild(sp);
+}else{
+var t=document.createElement('span');t.textContent=line;row.appendChild(t);
+}
+wrap.appendChild(row);
+});
+box.appendChild(wrap);
+}
+var ann=$('annCard');
+if(ann){
+if(m.announce){ann.hidden=false;paintAnnounce(m.announce)}
+else{ann.hidden=true;var _an=$('annText');if(_an)_an.textContent=''}
+}
+paintChart(m);
+applyAlerts(m,t);
+renderRules(m,t);
+SRC.mode=meta.mode;SRC.at=meta.at||t;
+setText('footState',meta.mode==='live'
+?'دادهٔ زنده · '+L.hhmm(new Date(meta.at||t))+' · تازه‌سازی هر دقیقه'
+:meta.mode==='cache'
+?'آفلاین · آخرین دادهٔ '+L.hhmm(new Date(meta.at||t))
+:meta.mode==='unknown'
+?'وضعیت در دسترس نیست · اتصال به پنل برقرار نشد'
+:'نمونهٔ نمایشی · بدون درخواست شبکه');
+requestHistory();
+}
+var HIST={at:0,data:null,state:'idle',painted:null},HCACHE='sub.hist.v1';
+function histSubId(){
+var seg=String(location.pathname||'').replace(/\/+$/,'').split('/').pop()||'';
+return /^[A-Za-z0-9_-]{6,40}$/.test(seg)?seg:'';
+}
+function histCache(){var c=LS.get(HCACHE,null);
+return (c&&c.hours&&c.hours.length===24&&c.samples>=2)?c:null}
+function histCacheSave(j){LS.set(HCACHE,{hours:j.hours,known:j.known||null,samples:j.samples,
+total:j.total,perHour:j.perHour,at:Date.now()})}
+function requestHistory(){
+var sid=histSubId(),t=Date.now();
+if(!HIST.data){var _c=histCache();
+if(_c&&(t-(_c.at||0)<600000)){HIST.data=_c;HIST.state='ok';applyHistory(_c);return}}
+var wait=(HIST.state==='error'||HIST.state==='stale')?15000:60000;
+if(!sid||(HIST.at&&t-HIST.at<wait))return;
+HIST.at=t;
+if(HIST.state!=='ok'){HIST.state='loading';paintChart(CURM)}
+fetch('/push/history?sub='+encodeURIComponent(sid)+'&h=24',{cache:'no-store',credentials:'omit'})
+.then(function(r){return r.ok?r.json():null})
+.then(function(j){
+if(!j||!j.ok||!Array.isArray(j.hours))throw 0;
+HIST.data=j;HIST.state=j.samples>=2?'ok':'pending';
+if(j.samples>=2)histCacheSave(j);
+applyHistory(j);
+})
+.catch(function(){HIST.state=HIST.data?'stale':'error';applyHistory(HIST.data)});
+}
+function applyHistory(j){
+if(j){HIST.data=j;HIST.painted=null}
+var m=CURM||L.normalizeInfo(lastModel||{}),src=HIST.data||histCache();
+paintChart(m,src);paintDaily(m,src);
+}
+function histBars(j){return (j&&j.hours)?j.hours.map(function(b){
+var v=Number(b)/1048576;return isFinite(v)&&v>0?Math.round(v*100)/100:0}):[]}
+function paintChart(m,src){
+m=m||{};var ph=Array.isArray(m.hourly)?m.hourly:[];
+if(ph.length){drawChart(ph);return}
+if(src===undefined)src=HIST.data||histCache();
+var b=histBars(src);
+if(src&&src.samples>=2&&b.some(function(x){return x>0})){
+var k='h'+(src.at||0)+':'+b.join(',');
+if(HIST.painted!==k){HIST.painted=k;drawChart(b,src.known)}
+return;
+}
+chartMsg(HIST.state,src);
+}
+function paintDaily(m,j){
+if(!j)return;
+var cd=$('cDaily');
+if(cd){
+cd.innerHTML='';
+if(j.total>0){
+var hb=L.humanBytes(j.total,true);cd.appendChild(volNode(hb.v,hb.u));
+var kn=(j.known||[]).filter(function(x){return x!==false}).length;
+cd.parentNode.setAttribute('title',kn&&kn<24
+?'جمع مصرف ثبت‌شده در '+L.faNum(kn)+' ساعت دارای نمونه از ۲۴ ساعت اخیر'
+:'جمع مصرف اندازه‌گیری‌شده در ۲۴ ساعت اخیر');
+}else{cd.textContent='—';cd.parentNode.removeAttribute('title')}
+}
+if(Array.isArray(m&&m.hourly)&&m.hourly.length)return;    
+var cf=$('cForecast');if(!cf)return;
+var cell=cf.parentNode;cell.classList.remove('warn','ok','bad');cf.innerHTML='';
+if(m.totalB==null||m.totalB===0){
+cf.textContent='بی‌پایان';
+cell.setAttribute('title','حجم این اشتراک نامحدود است؛ تخمین اتمام معنا ندارد');
+}else if(m.remainB!=null&&j.perHour>0){
+var fd=Math.round(m.remainB/(j.perHour*24));     
+if(fd>=365){cf.textContent='بیش از یک سال'}
+else{
+cf.appendChild(document.createTextNode(L.faNum(Math.max(0,fd))+' '));
+var sm=document.createElement('small');sm.textContent='روز';cf.appendChild(sm);
+}
+cell.setAttribute('title','با نرخ اندازه‌گیری‌شدهٔ ۲۴ ساعت اخیر، حجم تا حدود '+L.faNum(Math.max(0,fd))+' روز دیگر تمام می‌شود');
+}else{
+cf.textContent='—';
+cell.setAttribute('title','برای تخمین، مصرف در ۲۴ ساعت اخیر باید بیش از صفر باشد');
+}
+}
+function chartMsg(st,src){
+var host=$('bars'),em=$('chartEmpty'),ax=$('chartAxis'),sr=$('chartSr'),hint=$('chartHint'),note=$('chartNote');
+if(!host||!em)return;
+var msg=st==='loading'?'در حال خواندن نمودار…'
+:(st==='error'||st==='stale')?'نمودار فعلاً در دسترس نیست؛ خودش دوباره تلاش می‌کند.'
+:st==='pending'?((src&&src.samples===1)?'در حال ساخت تاریخچه — اولین ستون‌ها به‌زودی.'
+:'هنوز نمونه‌ای ثبت نشده — هر ۱۵ دقیقه یک ستون اضافه می‌شود.')
+:'تاریخچه در پنل ثبت نمی‌شود؛ از این پس هر ۱۵ دقیقه همین‌جا نمودار می‌شود.';
+host.hidden=false;host.className='bars ghost';host.innerHTML='';
+for(var i=0;i<24;i++){var g=document.createElement('i');g.className='gh';host.appendChild(g)}
+ax.hidden=!(st==='loading'||st==='pending');
+var sc1=$('chartScale');if(sc1)sc1.hidden=true;
+em.hidden=false;em.textContent=msg;
+setText('chartHint','—');if(hint)hint.classList.add('is-empty');if(note)note.hidden=true;
+if(sr)sr.textContent='نمودار مصرف ساعتی: '+msg;
+}
+function paintAxis(axis,n,t){
+if(!axis)return;
+axis.innerHTML='';
+if(!(n>1)){axis.hidden=true;return}
+axis.hidden=false;
+axis.style.gridTemplateColumns='repeat('+n+',1fr)';
+var step=n>=12?Math.round(n/4):Math.max(1,Math.round(n/2));
+var pick={},i;
+for(i=n-1;i>=0;i-=step)pick[i]=1;
+pick[0]=1;pick[n-1]=1;
+Object.keys(pick).map(Number).sort(function(a,b){return a-b}).forEach(function(k){
+var sp=document.createElement('span'),ago=n-1-k;
+if(ago){sp.textContent=L.hhmm(new Date(t-ago*3600000))}
+else{sp.textContent='الان';sp.className='now'}
+sp.dir='ltr';                       
+sp.style.gridColumn=String(k+1);
+axis.appendChild(sp);
+});
+}
+var MAXSTEPS=[1,1.5,2,2.5,3,4,5,6,8,10];
+function safeMax(v){
+if(!(v>0))return 1;
+var p=Math.pow(10,Math.floor(Math.log(v)/Math.LN10)),f=v/p;
+for(var i=0;i<MAXSTEPS.length;i++)if(f<MAXSTEPS[i]-1e-9)return MAXSTEPS[i]*p;
+return 10*p;
+}
+function drawChart(hourly,known){
+var host=$('bars'),empty=$('chartEmpty'),axis=$('chartAxis'),sr=$('chartSr'),hint=$('chartHint'),note=$('chartNote');
+host.innerHTML='';host.className='bars';
+var arr=Array.isArray(hourly)?hourly.map(Number).filter(function(v){return isFinite(v)&&v>=0}):[];
+var sum=arr.reduce(function(a,b){return a+b},0),max=arr.length?Math.max.apply(null,arr):0;
+if(!arr.length||max<=0){
+host.hidden=true;axis.hidden=true;empty.hidden=false;
+var sc0=$('chartScale');if(sc0)sc0.hidden=true;
+empty.textContent=arr.length?'در این بازه مصرفی ثبت نشده.'
+:'تاریخچه در پنل ثبت نمی‌شود؛ از این پس هر ۱۵ دقیقه همین‌جا نمودار می‌شود.';
+if(note)note.hidden=true;
+setText('chartHint','—');if(hint)hint.classList.add('is-empty');
+if(sr)sr.textContent='نمودار مصرف در دسترس نیست.';
+return;
+}
+host.hidden=false;axis.hidden=false;empty.hidden=true;
+if(hint)hint.classList.remove('is-empty');
+[0,50,100].forEach(function(p){
+var gl=document.createElement('span');gl.className='gl';
+gl.style.bottom=p===100?'calc(100% - 1px)':(p+'%');
+host.appendChild(gl);
+});
+var top=safeMax(max);
+var frag=document.createDocumentFragment(),unknown=0,last=arr.length-1;
+arr.forEach(function(x,i){
+var b=document.createElement('i'),ago=last-i;       
+var when=ago?L.faNum(ago)+' ساعت پیش':'ساعت جاری';
+if(known&&known[i]===false){
+b.className='na';b.style.height='5px';unknown++;b.title=when+' — بدون نمونه';
+}else{
+b.style.height=(5+Math.round(x/top*88))+'px';
+b.style.animationDelay=(i*14)+'ms';
+if(x===max&&x>0)b.className='pk';else if(!ago)b.className='now';
+var hv=L.humanBytes(Math.round(x*1048576),true);
+b.title=when+' — '+(x>0?hv.v+' '+hv.u:'بدون مصرف');
+}
+frag.appendChild(b);
+});
+var avg=sum/arr.length;
+if(avg>0){
+var av=document.createElement('span');av.className='avg';
+av.style.bottom=(5+Math.round(avg/top*88))+'px';
+var al=document.createElement('span');al.className='avgLbl';al.textContent='میانگین';
+av.appendChild(al);frag.appendChild(av);
+}
+host.appendChild(frag);
+var pb=L.humanBytes(max*1048576,true);    
+var sc=$('chartScale');
+if(sc){
+sc.innerHTML='';sc.hidden=false;
+[top,top/2,0].forEach(function(v){
+var sp=document.createElement('span'),hb=L.humanBytes(Math.round(v*1048576),true);
+sp.textContent=(v===0?'۰':hb.v+(hb.u?' '+hb.u:''));
+sc.appendChild(sp);
+});
+}
+paintAxis(axis,arr.length,now());
+var sb=L.humanBytes(sum*1048576,true),ab=L.humanBytes(Math.round(avg*1048576),true);
+if(hint){
+hint.innerHTML='';hint.appendChild(document.createTextNode('اوج '));
+hint.appendChild(volNode(pb.v,pb.u));
+if(note){
+if(unknown){note.hidden=false;note.textContent='ثبت‌شده: '+L.faNum(arr.length-unknown)+' از '+L.faNum(arr.length)+' ساعت'}
+else note.hidden=true;
+}
+}
+if(sr)sr.textContent='نمودار مصرف ساعتی در '+L.faNum(arr.length)+' بازه؛ اوج '+pb.v+' '+pb.u+
+'، جمع '+sb.v+' '+sb.u+'، میانگین '+ab.v+' '+ab.u+'; میلهٔ روشن بالاترین بازه است.';
+}
+var ALERT_TXT={
+dataLow:function(v){return '<b>حجم اشتراک کم است.</b><br>کمتر از '+L.faNum(Math.round(v))+'٪ باقی مانده — اگر تمدید لازم داری، الان پیام بده.'},
+timeLow:function(v){return '<b>زمان اشتراک کم است.</b><br>'+L.faNum(Math.max(0,v))+' روز مانده تا پایان دوره.'},
+end:function(){return '<b>اشتراک به پایان رسیده.</b><br>برای ادامهٔ استفاده تمدید کن.'}
+};
+var AL_HIST={
+dataLow:function(v){return 'حجم باقی‌مانده به '+L.faNum(Math.round(v))+'٪ رسید'},
+timeLow:function(v){return L.faNum(Math.max(0,v))+' روز تا پایان دوره'},
+end:function(){return 'اشتراک به پایان رسید'},
+'clear:dataLow':function(){return 'هشدار حجم برطرف شد'},
+'clear:timeLow':function(){return 'هشدار زمان برطرف شد'},
+'clear:end':function(){return 'اشتراک دوباره فعال شد'}
+};
+var ALOG='sub.alerts.log.v1';
+var alLog=(function(){var v=LS.get(ALOG,[]);return Array.isArray(v)?v:[]})();
+function histTxt(e){var f=AL_HIST[e.k];return f?f(e.v):'—'}
+function histWhen(ts,t){
+var age=t-ts;
+if(age>=0&&age<60000)return 'همین حالا';
+if(age>=0&&age<172800000){var a=L.ago(ts,t);return L.faNum(a.n)+' '+a.u+' پیش'}
+return L.jalali(new Date(ts)).label;
+}
+function el(tag,cls,txt){var n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n}
+function applyAlerts(m,t){
+var list=L.evalAlerts(m,PREFS,t),box=$('alertBox');
+if(PREFS.on){
+var nxt=L.alertLogNext(alLog,list,t,8);
+if(JSON.stringify(nxt)!==JSON.stringify(alLog)){alLog=nxt;LS.set(ALOG,nxt)}
+}
+var view=alLog.slice(-4).reverse();
+if(list[0]&&view.length&&view[0].k===list[0].key)view=view.slice(1);
+applyAlertBox(m,t,list,view.slice(0,3),box,false,alLog.length);
+}
+function applyAlertBox(m,t,list,hist,box,preview,total){
+var live=list[0]||null;
+if(!live&&!hist.length){box.classList.remove('show','bad');box.innerHTML='';box.style.background='';return}
+box.className='banner alBox show'+(live&&live.tone==='bad'?' bad':'');
+box.style.background=(live&&live.tone==='bad')
+?'linear-gradient(158deg,rgba(251,113,133,.22),rgba(251,113,133,.07))':'';
+box.innerHTML='';
+var head=el('div','alHead');
+head.appendChild(el('h4',null,preview?'اعلان‌ها · پیش‌نمایش':'اعلان‌ها'));
+head.appendChild(el('span','alCnt',L.faNum(total||hist.length||1)));
+box.appendChild(head);
+if(live){
+var lv=el('div','alLive');
+lv.innerHTML=ALERT_TXT[live.key](live.value);
+box.appendChild(lv);
+}else{
+var calm=el('div','alLive');
+calm.textContent=PREFS.on?'هیچ هشدار فعالی نیست.':'هشدارها خاموش است؛ تاریخچه دست‌نخورده مانده.';
+box.appendChild(calm);
+}
+if(hist.length){
+var ul=el('ul','alHist');
+hist.forEach(function(e){
+var cls=e.k==='end'?'bad':(e.k.indexOf('clear:')===0?'ok':'');
+var li=el('li',cls);
+li.appendChild(el('span','d'));
+li.appendChild(el('span','tx',histTxt(e)));
+var tm=el('time',null,histWhen(e.t,t));
+tm.setAttribute('datetime',new Date(e.t).toISOString());
+li.appendChild(tm);
+ul.appendChild(li);
+});
+box.appendChild(ul);
+}else if(live){
+box.appendChild(el('div','alEmpty','اعلان قدیمی‌تری ثبت نشده — از این پس هر هشدار با تاریخ همین‌جا می‌ماند.'));
+}
+}
+function renderRules(m,t){
+var box=$('rulesBox');
+if(!box)return;
+box.innerHTML='';
+function row(label,val,on){
+var r=document.createElement('div');r.className='ruleRow';
+var a=document.createElement('span');a.className='rl';a.textContent=label;
+var b=document.createElement('b');b.textContent=val;
+var i=document.createElement('i');i.className='rs'+(on?' ok':'');i.textContent=on?'روشن':'خاموش';
+r.appendChild(a);r.appendChild(b);r.appendChild(i);box.appendChild(r);
+}
+if(!PREFS.on){
+var e=document.createElement('div');e.className='ruleEmpty';e.textContent='نوتیف خاموش است.';box.appendChild(e);return;
+}
+var d=L.daysLeft(m.expireTs,t);
+row('حجم',(m.remainPct==null?'نامعلوم':L.faNum(Math.round(m.remainPct))+'٪')+' · آستانهٔ هشدار '+L.faNum(PREFS.dataPct)+'٪',!!PREFS.data);
+row('زمان',d==null?'بدون تاریخ پایان':L.faNum(d)+' روز · آستانهٔ هشدار '+L.faNum(PREFS.daysLeft)+' روز',!!PREFS.days);
+row('پایان','آخرین روز',!!PREFS.end);
+}
+function rerender(){if(lastModel)render(lastModel,{mode:SRC.mode||'demo',at:SRC.at||now()})}
+function paintSwitches(){
+var map={main:PREFS.on,data:PREFS.data,days:PREFS.days,end:PREFS.end};
+Object.keys(map).forEach(function(k){
+var el=$('sw'+k.charAt(0).toUpperCase()+k.slice(1));
+el.setAttribute('aria-checked',map[k]?'true':'false');
+if(k!=='main')el.setAttribute('aria-disabled',PREFS.on?'false':'true');
+var row=$('row'+k.charAt(0).toUpperCase()+k.slice(1));
+if(row){
+row.classList.toggle('is-off',!(PREFS.on&&map[k]));
+if(k!=='main')row.classList.toggle('master-off',!PREFS.on);
+}
+});
+var nd=$('numData'),ny=$('numDays');
+if(nd)nd.value=L.faNum(PREFS.dataPct);
+if(ny)ny.value=L.faNum(PREFS.daysLeft);
+$('bellTop').classList.toggle('on',PREFS.on);
+setText('pushState',PREFS.on?(PUSHST.pushed===true?'روشن · ثبت شد':(PUSHST.pushed===false?'روشن · ثبت نشد':'روشن')):'خاموش');
+$('pushState').style.color=PREFS.on?'var(--teal)':'var(--dim2)';
+}
+function savePrefs(){PREFS=L.clampPrefs(PREFS);LS.set('sub.prefs.v1',PREFS);paintSwitches();
+try{pwaCtx();}catch(e){}
+if(typeof PUSHNET!=='undefined'&&PUSHNET.sub){clearTimeout(PUSHNET.timer);
+PUSHNET.timer=setTimeout(function(){if(PUSHNET.sub)pwaSave(PUSHNET.sub,false).catch(function(){});},900);}}
+['main','data','days','end'].forEach(function(k){
+$('sw'+k.charAt(0).toUpperCase()+k.slice(1)).addEventListener('click',function(){
+if(k!=='main'&&!PREFS.on)return;
+var key=(k==='main')?'on':k;       
+PREFS[key]=!PREFS[key];
+if(k==='main'){
+PREFS.set=true;                  
+savePrefs();
+if(PREFS.on)askPush();else pwaOff();    
+}else savePrefs();
+rerender();
+});
+});
+function readNum(id,min,max,def){
+var el=$(id),v=parseInt(String(el.value).replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)}),10);
+var bad=!isFinite(v)||v<min||v>max;
+el.setAttribute('aria-invalid',bad?'true':'false');
+if(bad){el.value=L.faNum(def);setText('numDataErr','بازهٔ مجاز '+L.faNum(min)+' تا '+L.faNum(max)+' است.')}
+else setText('numDataErr','');
+return bad?def:Math.min(max,Math.max(min,v));
+}
+function numVal(id,def){
+var v=parseInt(String($(id).value).replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)}),10);
+return isFinite(v)?v:def;
+}
+function stepNum(id,dir,min,max,key){
+var v=Math.min(max,Math.max(min,numVal(id,key==='dataPct'?20:3)+dir));
+$(id).value=L.faNum(v);
+$(id).setAttribute('aria-invalid','false');
+setText('numDataErr','');
+PREFS[key]=v;savePrefs();rerender();
+}
+$('numData').addEventListener('change',function(){PREFS.dataPct=readNum('numData',1,95,20);$('numData').value=L.faNum(PREFS.dataPct);savePrefs();rerender()});
+$('numDays').addEventListener('change',function(){PREFS.daysLeft=readNum('numDays',1,60,3);$('numDays').value=L.faNum(PREFS.daysLeft);savePrefs();rerender()});
+Array.prototype.forEach.call(document.querySelectorAll('[data-step]'),function(b){
+b.addEventListener('click',function(){
+var id=b.getAttribute('data-step'),dir=parseInt(b.getAttribute('data-dir'),10)||1;
+if(id==='numData')stepNum('numData',dir,1,95,'dataPct');
+else stepNum('numDays',dir,1,60,'daysLeft');
+});
+});
+var PUSHST=(function(){
+var plat=L.detectPlatform(navigator.userAgent,navigator.platform,navigator.maxTouchPoints);
+var ios=(plat==='ios');
+var standalone=navigator.standalone===true||(typeof matchMedia!=='undefined'&&matchMedia('(display-mode: standalone)').matches);
+var supported=('serviceWorker' in navigator)&&('PushManager' in window)&&('Notification' in window);
+return {platform:plat,ios:ios,standalone:standalone,supported:supported,
+perm:('Notification' in window)?Notification.permission:'denied'};
+})();
+function pushReason(){
+if(PUSHST.ios&&!PUSHST.standalone)return 'در آیفون فقط بعد از «افزودن به صفحهٔ اصلی» (در Safari: Share، بعد Add to Home Screen) و باز کردن از همان آیکون کار می‌کند.';
+if(!PUSHST.supported)return 'این مرورگر پوش را پشتیبانی نمی‌کند.';
+if(PUSHST.perm==='denied')return 'اجازهٔ نوتیف رد شده و از داخل صفحه قابل برگشت نیست: در تنظیمات مرورگر، بخش نوتیف، اجازه را روشن کن.';
+return '';
+}
+var PUSHNET={reg:null,sub:null,busy:false,timer:0};
+function b64uEnc(u8){var s='';for(var i=0;i<u8.length;i++)s+=String.fromCharCode(u8[i]);
+return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function b64uDec(str){str=String(str).replace(/-/g,'+').replace(/_/g,'/');while(str.length%4)str+='=';
+var raw=atob(str),u=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)u[i]=raw.charCodeAt(i);return u;}
+function pushBox(txt,tone){var b=$('pushWhy');if(!b)return;
+if(!txt){b.className='banner info';b.textContent='';return;}
+b.className='banner '+(tone==='ok'?'ok':'info')+' show';b.textContent=txt;}
+function pushMark(ok,txt){PUSHST.pushed=!!ok;
+setText('pushState',ok?'روشن · ثبت شد':(PREFS.on?'روشن · ثبت نشد':'خاموش'));
+$('pushState').style.color=ok?'var(--teal)':(PREFS.on?'#f0a':'var(--dim2)');
+pushBox(txt||'',ok?'ok':'info');}
+function pwaHttp(){return location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';}
+function pwaManifest(){
+if(document.querySelector('link[rel="manifest"]'))return;
+var u=location.pathname+location.search;
+var l=document.createElement('link');l.rel='manifest';
+l.href='/push/manifest?u='+encodeURIComponent(u);document.head.appendChild(l);
+var ic=document.createElement('link');ic.rel='apple-touch-icon';ic.sizes='180x180';ic.href='/push/icon-180.png?v=3';var ic2=document.createElement('link');ic2.rel='apple-touch-icon';ic2.sizes='192x192';ic2.href='/push/icon-192.png?v=3';
+document.head.appendChild(ic);
+}
+function pwaBlock(){
+var w=pwaHttp()?pushReason():'این صفحه روی http باز شده؛ نوتیف فقط روی https کار می‌کند.';
+if(w&&!PUSHST.supported)w+=' هشدارها همچنان داخل همین صفحه نمایش داده می‌شوند.';
+return w;
+}
+function pwaReg(){
+return navigator.serviceWorker.register('/sw.js',{scope:'/'}).then(function(r){PUSHNET.reg=r;return r;});
+}
+function pwaSubId(){
+var seg=location.pathname.replace(/\/+$/,'').split('/');
+var last=seg[seg.length-1]||'';
+return /^[A-Za-z0-9_-]{4,64}$/.test(last)?last:'';
+}
+function pwaCtx(key){
+var c={page:location.pathname+location.search,subId:pwaSubId(),key:key||(PUSHNET.key||''),on:!!PREFS.on,
+dataPct:PREFS.dataPct,daysLeft:PREFS.daysLeft,
+flags:{data:!!PREFS.data,days:!!PREFS.days,end:!!PREFS.end}};
+try{if(navigator.serviceWorker&&navigator.serviceWorker.ready){
+navigator.serviceWorker.ready.then(function(r){
+var t=r.active||navigator.serviceWorker.controller;
+if(t)t.postMessage({type:'pushctx',ctx:c});
+}).catch(function(){});}}catch(e){}
+return c;
+}
+function pwaSave(sub,withTest){
+var j=sub.toJSON(),c=pwaCtx(PUSHNET.key);
+return fetch('/push/sub',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({endpoint:j.endpoint,keys:{p256dh:j.keys.p256dh,auth:j.keys.auth},
+ua:navigator.userAgent.slice(0,180),subId:c.subId,dataPct:c.dataPct,daysLeft:c.daysLeft,
+flags:c.flags,page:c.page,test:!!withTest})})
+.then(function(r){return r.json().catch(function(){return{};}).then(function(o){
+if(!r.ok||!o.ok)throw new Error(o.error||('ثبت اشتراک نشد ('+r.status+')'));return o;})});
+}
+var STEP_TIMEOUT={perm:120000,reg:15000,ready:15000,key:12000,sub:25000,save:20000};
+function withTimeout(p,ms,label){
+return new Promise(function(res,rej){
+var done=false,t=setTimeout(function(){done=true;
+rej(new Error('گام «'+label+'» بیش از '+Math.round(ms/1000)+' ثانیه پاسخ نداد'));},ms);
+Promise.resolve(p).then(function(v){if(!done){clearTimeout(t);res(v);}},
+function(e){if(!done){clearTimeout(t);rej(e);}});
+});
+}
+function pwaStep(txt){pushBox('در حال فعال‌سازی… '+txt,'info');}
+function pwaSameKey(a,b){
+try{
+var x=new Uint8Array(a||[]),y=b||new Uint8Array(0);
+if(x.length!==y.length)return false;
+for(var i=0;i<x.length;i++)if(x[i]!==y[i])return false;
+return true;
+}catch(e){return false;}
+}
+function pwaWarm(){
+if(!PUSHST.supported||!window.isSecureContext)return;
+try{pwaReg().catch(function(){});}catch(e){}
+if(!PUSHNET.key){
+var _pk=LS.get('push.key.v1',null);
+if(_pk&&_pk.k&&(Date.now()-(_pk.at||0)<604800000)){PUSHNET.key=_pk.k;return}
+fetch('/push/key',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;})
+.then(function(k){if(k&&k.key){PUSHNET.key=k.key;try{LS.set('push.key.v1',{k:k.key,at:Date.now()})}catch(e){}}}).catch(function(){});
+}
+}
+function pwaEnable(){
+var now=Date.now();
+if(PUSHNET.busy){
+if(now-(PUSHNET.busyAt||0)<45000){
+pushBox('همین حالا در حال فعال‌سازی است؛ چند ثانیه صبر کن. اگر بیشتر از ۴۵ ثانیه ماند، سوییچ را خاموش و روشن کن.','info');
+return;
+}
+}
+PUSHNET.busy=true;PUSHNET.busyAt=now;
+var bad=pwaBlock();
+if(bad){PREFS.on=false;savePrefs();pushMark(false,bad);PUSHNET.busy=false;return;}
+var fail=function(e){
+PUSHNET.sub=null;PREFS.on=false;savePrefs();
+var msg=(e&&e.name?e.name+': ':'')+((e&&e.message)||'فعال‌سازی نشد');
+pushMark(false,msg.slice(0,200)+' — اگر تکرار شد، برنامه را کامل ببند و از آیکون صفحهٔ اصلی باز کن.');
+};
+try{
+var perm=('Notification' in window)?Notification.permission:'denied';
+var first;
+if(perm==='granted'){first=Promise.resolve('granted');}
+else{
+pwaStep('(اجازهٔ نوتیف)');
+first=withTimeout(Notification.requestPermission(),STEP_TIMEOUT.perm,'اجازهٔ نوتیف');
+}
+first.then(function(p){
+PUSHST.perm=p;
+if(p!=='granted')throw new Error('اجازهٔ نوتیف داده نشد: در تنظیمات مرورگر، بخش نوتیف، اجازه را روشن کن.');
+pwaStep('(سرویس‌ورکر)');
+return withTimeout(pwaReg(),STEP_TIMEOUT.reg,'ثبت سرویس‌ورکر');
+})
+.then(function(reg){
+PUSHNET.reg=reg;
+pwaStep('(آماده‌شدن سرویس‌ورکر)');
+return withTimeout(navigator.serviceWorker.ready,STEP_TIMEOUT.ready,'فعال‌شدن سرویس‌ورکر')
+.then(function(ready){if(ready)PUSHNET.reg=ready;return PUSHNET.reg;});
+})
+.then(function(reg){
+pwaStep('(کلید سرور)');
+if(PUSHNET.key)return PUSHNET.key;
+return withTimeout(fetch('/push/key',{cache:'no-store'}).then(function(r){
+if(!r.ok)throw new Error('کلید سرور خوانده نشد ('+r.status+')');
+return r.json();
+}).then(function(k){
+if(!k||!k.key)throw new Error('کلید سرور خالی است');
+return k.key;
+}),STEP_TIMEOUT.key,'گرفتن کلید سرور');
+})
+.then(function(key){
+PUSHNET.key=key;pwaStep('(ثبت اشتراک)');
+var u8=b64uDec(key);
+return withTimeout(PUSHNET.reg.pushManager.getSubscription(),10000,'خواندن اشتراک قبلی')
+.then(function(old){
+if(!old)return null;
+if(pwaSameKey(old.options&&old.options.applicationServerKey,u8))return old;
+return withTimeout(old.unsubscribe(),10000,'پاک‌کردن اشتراک قدیمی')
+.catch(function(){return null;}).then(function(){return null;});
+})
+.then(function(old){
+if(old)return old;
+return withTimeout(PUSHNET.reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8}),
+STEP_TIMEOUT.sub,'ثبت اشتراک پوش');
+});
+})
+.then(function(sub){
+if(!sub||!sub.endpoint)throw new Error('مرورگر اشتراک نداد (endpoint خالی)');
+PUSHNET.sub=sub;pwaStep('(ثبت روی سرور)');
+return withTimeout(pwaSave(sub,true),STEP_TIMEOUT.save,'ثبت روی سرور');
+})
+.then(function(o){
+if(o.test&&!(o.test>=200&&o.test<300))pushMark(true,'ثبت شد، ولی ارسال آزمایشی '+o.test+' برگشت. یک بار خاموش/روشن کن.');
+else pushMark(true,'نوتیف روی این دستگاه فعال شد و یک پیام آزمایشی فرستاده شد. اگر ندیدی: نوتیف مرورگر یا حالت تمرکز را چک کن.');
+})
+.catch(fail)
+.then(function(){PUSHNET.busy=false;PUSHNET.busyAt=0;});
+}catch(e){PUSHNET.busy=false;PUSHNET.busyAt=0;fail(e);}
+}
+function pwaOff(){
+function go(sub){
+var ep='';
+try{ep=sub?sub.endpoint:'';}catch(e){}
+var kill;
+try{kill=sub?Promise.resolve(sub.unsubscribe()):Promise.resolve(false);}
+catch(e){kill=Promise.resolve(false);}
+return kill.catch(function(){return false;}).then(function(){
+PUSHNET.sub=null;PUSHST.pushed=false;
+try{pwaCtx();}catch(e){}           
+pushMark(false,ep?'نوتیف این دستگاه خاموش شد.':'');
+try{rerender();}catch(e){}
+if(!ep)return null;
+return fetch('/push/off',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({endpoint:ep})}).catch(function(){});
+}).catch(function(){});
+}
+if(PUSHNET.sub)return go(PUSHNET.sub);
+if(!('serviceWorker' in navigator))return Promise.resolve();
+return navigator.serviceWorker.getRegistration('/').then(function(r){
+if(!r)return null;
+PUSHNET.reg=r;
+return r.pushManager.getSubscription().then(go);
+}).catch(function(){});
+}
+function pwaTest(){
+if(!PREFS.on){pushMark(false,'اول سوییچ «روشن‌کردن نوتیف» را بزن؛ بعد این دکمه آزمایش می‌کند.');return;}
+if(!PUSHNET.sub){pwaSync().then(function(sub){if(!sub)pushMark(false,'این دستگاه ثبت نشده؛ سوییچ را یک بار خاموش و روشن کن.');});return;}
+pushBox('در حال ارسال نوتیف آزمایشی…','info');
+fetch('/push/test',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({endpoint:PUSHNET.sub.endpoint})})
+.then(function(r){return r.json().catch(function(){return{};});})
+.then(function(o){
+if(o.ok)return pushBox('پیام آزمایشی فرستاده شد؛ اگر نیامد نوتیف‌های همین سایت را در تنظیمات چک کن.','ok');
+if(o.dead){PUSHNET.sub=null;PREFS.on=false;savePrefs();
+return pushBox('اشتراک این دستگاه باطل شده بود. سوییچ را یک بار روشن کن تا از نو ثبت شود.','info');}
+pushBox('ارسال نشد: '+(o.error||('کد '+o.status))+' — یک بار سوییچ را خاموش/روشن کن.','info');})
+.catch(function(){pushBox('ارسال نشد؛ اتصال اینترنت را چک کن.','info');});
+}
+function askPush(){
+if(PUSHNET.busy)return;
+if(PREFS.on)pwaEnable();else pwaOff();
+}
+$('btnPushTest').addEventListener('click',pwaTest);
+function pwaSync(){
+if(!('serviceWorker' in navigator)||!window.isSecureContext)return Promise.resolve();
+return navigator.serviceWorker.getRegistration('/').then(function(r){
+if(!r)return null;
+PUSHNET.reg=r;
+return r.pushManager.getSubscription().then(function(sub){
+PUSHNET.sub=sub||null;
+if(sub){
+PUSHST.pushed=true;
+if(!PREFS.on&&PREFS.set){
+pwaOff();
+return null;
+}
+if(!PREFS.on){PREFS.on=true;savePrefs();}    
+pushMark(true,'نوتیف روی این دستگاه فعال است.');
+}else if(PREFS.on){pushMark(false,'این دستگاه ثبت نشده؛ سوییچ را یک بار خاموش و روشن کن.');}
+return sub;
+});
+}).catch(function(){return null;});
+}
+try{pwaManifest();}catch(e){}
+try{
+if('serviceWorker' in navigator && window.isSecureContext){
+navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(function(){});
+}
+}catch(e){}
+if(PUSHST.supported&&window.isSecureContext){
+pwaWarm();
+pwaSync();
+document.addEventListener('visibilitychange',function(){
+if(document.visibilityState==='visible'&&!PUSHNET.busy)pwaSync();
+});
+}
+setText('installState',PUSHST.standalone?'نصب‌شده'
+:(PUSHST.platform==='ios'||PUSHST.platform==='android')?'هنوز نصب نشده':'—');
+var PATT_LOGO={type:'img',src:'data:image/webp;base64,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'};
+var ICONS={
+streisand:{type:'img',src:'data:image/webp;base64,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'},
+happ:{type:'img',src:'data:image/webp;base64,UklGRuQFAABXRUJQVlA4INgFAABwHwCdASpgAGAAPkkejESioaEUem6cKASEtIALRfV67iPsme1Wcg+1X3/8qvy759+AF6s/Ub9mc4C6oeND67f5n1Q/s7+WfP08SfcE/kX9F/6P9T9cr/l/xPob/N/9F/5P8H8Cv6rf7rsRihTRz53vKnfwYctHpmyPxZPois+bROdRD00UmLG8BVbdKy2kiYnrIVKW2P80COMhmP9Ecng8qPshCfoouwGQ/ji5gqkrSLkIIbgJ1AQC/LsM246Bo3SfCvDITJM0UsLk9FPFwCaOPGmtfLti4GR1pg/7fCuIRsE71lEL89P4o2ju8UajmAzhLFGfm/DXVE3PoWsQF0LgqmEXQAD+/T8ai2qOogVPJ7DBsAIO4yU+hcd02GdPYS4HNSSvLHWq8uCtnoz05wGNhLN9MZ+s3f3OHm/H4crJs8cnmd4gwt0AbwFJxXWqgWW7C+iMjeh+WCXeob0EcJHxWsaHlh6mwDWN0KYGWZFXmYwLQJ/9oKfWNDKtLJbreVILWYdfPoplRo1FogD06PKz45gqcFtmYIWgOIVcjudZ8KIS8rCSG5rE3bcQi/vfRQb/okAmCXZGp4FP6gKMb583kT43GWtXUT2syqucZxEpveYpIaXJwE07JOhGudlF1HRCrL4jUkvWUxtqaCq1Cu3p9TiAPPU3+aL8rxb2rL4xROyFu/zTf8TR7Z5B8q+s5igqMrnqs/DdmPoM2v+HrsVAJDRBhBehtucOQQ/cacc1/eCZ/qrx0o+l8r5QlvPYDYjY8uB80q3EXPPZNkgav2Jly2hi5yOe6HtfuieDUhAdluXzQNuliiZOlr+xO39UHqPWftchiuLtCaHw8DusYfjj0bs+FkpvwKCfOVHh89IiNkpVkokjp1nhi2uMHcw6bcHkAVTaafx48DzEI8yBw6eJP22QFjC3X/Ps3AwOs5CLuzZrcZESUzBrFJ2fInE1vMqf58jTNSpjIiNdrRSAYD/DmDOJIHX8izkN/q23hQQTHxvoPb5s6ZBjvBDDx86xvuDkvdwgbhewGq39dgmHYh6Q3DXEkpJzCtCXN+dFtlZ/99/iDQuxmctiQWOX+tBOnBmZ5cxdrPY7x5MGvGeqX1u/ULJ63VUg4pm+eJWoOS0z5B2kxvzi7r0qU2FrELqUMEnrUhspaumdD3RHG33h4zX+MQwvT3TALkN0kDoiFx/05sjrww32zo8MJm2VpibeZvhxoRH+mQklmeQxNOeCiVeDpf1G6/NPurW0iUvt80uhk7SCaV0B0xbk1O96RfbfQ5c5sAfJC+i8FlRV0WMXFwBu0VbFIpw6Z04nA/rs3iCI0AnkgJnSokjrgdT8nH2nR782ZjBq3hbrzn7Kf4QE4JPolAWojeld49bLTid+KYzowTlJWOfHYeylDAb58dwkmfr0Sm6WQShPWKAPWJltkF9HufF1f2coU4atzXDl3KyDC6uv9v8QCZy2zQjy3TKuNUMGofk24e94Pw1pLp5EE04pgRcY3UyE55Yfhm2WCvpKWRF5/BXTfMT1Gz2PL8JS9W+jz1m7GcxN3q+9frpsPW588hx5XGjsOtKE2WZ6/h2uBKP1GNi0HP9wB+oIEfRjP471PX4Dag4VHepiCEuLpKg4njBXBrkdecBMfJCz/Uttv7j2nByxm5r/hsNQyuQobwBSSxuXBCRohfhxw/fK5mTdp6YxHKDCaTEwO30neSFEEza49WbuhhXaP888bU7ebqHEz0zgDXUBm5zh9cfG54P0gqe5QUDjUYoS3edz4QRJN4aM0FmXOFol8+Zg/6rfokW/4VdxNMYVhW+ySCcSegKOU5YymuOEMEXvISukysob+j71JovEbUqsFvqVISo1dUmkvCJI0ZqQ8FU4eUrhb7Ji7gQOn7BsRFZ+at+e8hTBKIsyxGAXAXuk9feoh0O9ctKYa3v7l562/fAUCdEL9xf63VFlqnr828y8QVd2eYW4rZW0/R4e7V1h6udlq9+w2eeyHA0is4AAAA=='},
+pattng:PATT_LOGO,
+pattn:PATT_LOGO           
+};
+function iconNode(key){
+var box=document.createElement('div');box.className='ic';box.setAttribute('aria-hidden','true');
+var spec=ICONS[key];
+if(!spec){box.textContent=(key||'?').charAt(0).toUpperCase();return box}
+box.className='ic has-img';
+if(spec.type==='img'){
+var img=document.createElement('img');img.src=spec.src;img.alt='';img.width=42;img.height=42;
+img.decoding='async';box.appendChild(img);
+}else{
+box.innerHTML=spec.svg;    
+}
+return box;
+}
+var SUBLINK=null;    
+function userName(){try{return (lastModel&&L.normalizeInfo(lastModel).username)||'sub'}catch(e){return 'sub'}}
+function toast(msg,kind){
+var t=$('toast');if(!t)return;
+t.textContent=msg;t.classList.toggle('err',kind==='err');
+t.classList.remove('show');void t.offsetWidth;
+t.classList.add('show');
+clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('show')},4200);
+}
+function copyText(txt){
+if(navigator.clipboard&&navigator.clipboard.writeText){
+return navigator.clipboard.writeText(txt).catch(function(){return legacyCopy(txt)});
+}
+return Promise.resolve(legacyCopy(txt));
+}
+function legacyCopy(txt){
+try{
+var ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');
+ta.style.cssText='position:fixed;top:-1000px;opacity:0';
+document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
+return true;
+}catch(e){return false}
+}
+function openDeepLink(url,clientName){
+copyText(SUBLINK);
+var left=false;
+function onHide(){if(document.hidden||document.visibilityState==='hidden')left=true}
+document.addEventListener('visibilitychange',onHide);
+window.addEventListener('blur',function b(){left=true;window.removeEventListener('blur',b)},{once:true});
+try{window.location.href=url}catch(e){}
+setTimeout(function(){
+document.removeEventListener('visibilitychange',onHide);
+if(!left){
+toast('«'+clientName+'» باز نشد — لینک کپی شد. اپ را باز کن و «Import from clipboard» را بزن.');
+}
+},1600);
+}
+function renderAppList(){
+var host=$('appList'),list=L.clientsFor(PUSHST.platform);
+while(host.firstChild)host.removeChild(host.firstChild);
+list.forEach(function(c){
+var scheme=L.buildDeepLink(c,SUBLINK,userName());
+var row=document.createElement('div');row.className='app';
+var ic=iconNode(c.icon);
+var nm=document.createElement('div');nm.className='nm';
+var b=document.createElement('b');b.textContent=c.name;
+if(c.badge){var bd=document.createElement('span');bd.className='badge warn';bd.textContent=c.badge;b.appendChild(bd)}
+var sp=document.createElement('span');sp.textContent=c.note;
+var dl=document.createElement('a');dl.className='mini';dl.href=c.url;
+dl.target='_blank';dl.rel='noopener noreferrer';dl.textContent=c.btn||'دریافت';
+nm.appendChild(b);nm.appendChild(sp);nm.appendChild(dl);
+var act=document.createElement('button');act.type='button';act.className='get';
+var isScheme=!!scheme;
+act.textContent=isScheme?'باز کردن':'کپی لینک';
+act.setAttribute('aria-label',(isScheme?'باز کردن در ':'کپی لینک اشتراک برای ')+c.name);
+act.addEventListener('click',function(){
+if(isScheme){openDeepLink(scheme,c.name)}
+else{
+copyText(SUBLINK).then(function(){
+toast(c.name==='PattN'
+? 'لینک کپی شد — در PattN پنجرهٔ اصلی را انتخاب کن و Ctrl+V بزن (Import from clipboard).'
+: 'لینک کپی شد — در اپ «Import from clipboard» را بزن.');
+});
+}
+});
+row.appendChild(ic);row.appendChild(nm);row.appendChild(act);
+host.appendChild(row);
+});
+}
+function paintPlatform(){
+setText('osLabel',L.platformLabel(PUSHST.platform));
+setText('installHint',L.installHint(PUSHST.platform));
+setText('setupHint',L.setupHint(PUSHST.platform));
+renderAppList();
+}
+if(!LITE){
+var px=0,py=0,raf=null,lastEl=null;
+document.addEventListener('pointermove',function(e){
+var g=e.target.closest&&e.target.closest('.glass,.nav');
+if(!g)return;
+lastEl=g;px=e.clientX;py=e.clientY;
+if(raf)return;
+raf=requestAnimationFrame(function(){
+raf=null;var r=lastEl.getBoundingClientRect();
+lastEl.style.setProperty('--mx',(px-r.left)+'px');
+lastEl.style.setProperty('--my',(py-r.top)+'px');
+});
+},{passive:true});
+}
+var CACHE='sub.cache.v1';
+function setOffline(on,txt){
+var b=$('offlineBox');
+if(on){b.className='banner info show';if(txt)setText('offlineTxt',txt)}
+else b.className='banner';
+}
+window.addEventListener('offline',function(){setOffline(true,'اتصال قطع شد؛ آخرین داده روی صفحه می‌ماند.')});
+window.addEventListener('online',function(){setOffline(false);refresh()});
+var lastModel=null;
+var POLL={ms:(typeof window.__POLL_MS==='number'&&window.__POLL_MS>0)?window.__POLL_MS:60000,
+timer:null,busy:false,ok:0,fail:0,lastOk:0};
+function applyLive(j,t){render(j,{mode:'live',at:t});lastModel=j;POLL.ok++;POLL.fail=0;POLL.lastOk=t;
+LS.set(CACHE,{t:t,d:j});setOffline(false)}
+function boot(){
+if(IS_DEMO){render(DEMO,{mode:'demo'});lastModel=DEMO;return}
+['remainBig','headLine','subLine'].forEach(function(id){var el=$(id);if(el)el.classList.add('skel')});
+fetchInfo().then(function(j){applyLive(j,now())}).catch(function(){
+var c=LS.get(CACHE,null);
+if(c&&c.d){render(c.d,{mode:'cache',at:c.t});lastModel=c.d;
+setOffline(true,'اتصال به پنل برقرار نشد؛ آخرین دادهٔ '+L.hhmm(new Date(c.t))+' تهران.')}
+else{var _empty={};render(_empty,{mode:'unknown'});lastModel=_empty;
+setOffline(true,'اتصال به پنل برقرار نشد؛ وضعیت در دسترس نیست.')}
+});
+}
+function refresh(){
+if(IS_DEMO||POLL.busy)return Promise.resolve(false);
+if(document.visibilityState==='hidden')return Promise.resolve(false);
+POLL.busy=true;
+return fetchInfo().then(function(j){applyLive(j,now());return true})
+.catch(function(){POLL.fail++;
+if(POLL.fail>=3&&SRC.mode==='live'&&lastModel){
+POLL.staleMark=1;render(lastModel,{mode:'cache',at:POLL.lastOk});
+setOffline(true,'اتصال به پنل برقرار نشد؛ آخرین دادهٔ روی صفحه مانده است.')}
+return false})
+.then(function(r){POLL.busy=false;return r});
+}
+function pollDelay(){return POLL.fail>=3?Math.min(300000,POLL.ms*4):POLL.ms}
+function pollTick(){refresh().then(function(){if(!IS_DEMO)POLL.timer=setTimeout(pollTick,pollDelay())})}
+function startPoll(){
+if(IS_DEMO||POLL.timer)return;
+POLL.timer=setTimeout(pollTick,POLL.ms);
+}
+function tickClock(){
+var d=new Date();
+setText('todayLbl','امروز · '+L.jalali(d).label+' · '+L.hhmm(d));
+}
+tickClock();setInterval(tickClock,20000);
+setInterval(function(){try{if(lastModel){var _t=now();
+paintPresence(L.normalizeInfo(lastModel,_t),{mode:SRC.mode,at:SRC.at},_t)}}catch(e){}},10000);
+SUBLINK=IS_DEMO?'https://sub.example.com/your-sub-path/demo-sub':L.subLinkFrom(location.href);
+var startTab=(location.hash||'').replace('#','');
+paintPlatform();
+$('numData').value=L.faNum(PREFS.dataPct);
+$('numDays').value=L.faNum(PREFS.daysLeft);
+paintSwitches();
+selectTab(/^(home|app|alert)$/.test(startTab)?startTab:'home');
+moveInd();setTimeout(moveInd,120);
+window.addEventListener('load',moveInd);
+startPoll();
+boot();
+(function(){
+var bt=$('btnTest');if(!bt)return;
+bt.addEventListener('click',function(){
+var t=now();
+var list=[{key:'dataLow',tone:'warn',value:PREFS.dataPct}];
+var demo=[
+{k:'timeLow',v:PREFS.daysLeft,t:t-9*86400000},
+{k:'clear:dataLow',v:null,t:t-2*86400000},
+{k:'dataLow',v:PREFS.dataPct,t:t-3*3600000}
+];
+applyAlertBox(null,t,list,demo.slice(-3).reverse(),$('alertBox'),true,demo.length);
+toast('پیش‌نمایش فیلد اعلان در بالای صفحه');
+});
+})();
+if(IS_DEMO)window.__demo={render:render,DEMO:DEMO,SRC:SRC,POLL:POLL,refresh:refresh,startPoll:startPoll,
+hist:{request:requestHistory,apply:applyHistory,reset:function(){HIST.at=0;HIST.painted=null},
+state:function(){return HIST.state},data:function(){return HIST.data}},prefs:function(v){
+if(v)PREFS=Object.assign({},PREFS,v);savePrefs();rerender();return PREFS},
+v6:{probe:function(){v6probe(true)},state:function(){return V6.s}}};
+var V6={s:'unknown',t:0,min:30000,v:'550',man:0};
+var V6MSG={
+check:['chk','IPv6 …','در حال بررسی','یک لحظه؛ شبکه‌ات را بررسی می‌کنم.'],
+yes:['yes','IPv6 ✓','فعال','شبکهٔ فعلی IPv6 دارد؛ پیش‌نیاز پروفایل‌های Reality (آدرس v6 سرور) برقرار است — Reality بهترین انتخاب است.'],
+no:['bad','IPv6 ✗','در دسترس نیست','شبکهٔ فعلی IPv6 ندارد؛ پروفایل‌های Reality وصل نمی‌شوند — از VMess/CDN استفاده کن. اگر VPN روشن است اول خاموشش کن؛ لمس نشانگر = بررسی مجدد.'],
+unk:['no','IPv6 ⚠','نامشخص','نتوانستیم خانوادهٔ IP شبکه‌ات را تشخیص دهیم. اگر Reality وصل نشد، VMess/CDN را امتحان کن؛ لمس نشانگر = بررسی مجدد.']
+};
+function v6paint(){
+var c=$('v6chip'),t=$('v6txt');
+if(!c||!t)return;
+if(V6.s==='unknown'){c.className='v6chip';return}
+var m=V6MSG[V6.s]||V6MSG.unk;
+c.className='v6chip show '+m[0];t.textContent=m[1];
+c.setAttribute('aria-label',m[3]);    
+c.title=m[3];
+}
+function v6say(st){
+var m={yes:'IPv6 فعال است ✓ — Reality بهترین انتخاب',
+no:'IPv6 فعال نیست ✗ — از VMess/CDN استفاده کن',
+unk:'IPv6 نامشخص ⚠ — VMess/CDN را امتحان کن',
+check:'در حال بررسی IPv6…'}[st];
+if(m){try{toast(m)}catch(e){}}
+}
+function v6finish(cf){
+V6.s = cf==='6'?'yes':(cf==='4'?'no':'unk');
+v6paint();
+if(V6.man){V6.man=0;v6say(V6.s)}
+try{var _lk='v6last';var _lp='';try{_lp=localStorage.getItem(_lk)||''}catch(e){}
+if(_lp!==String(cf||'?')){try{localStorage.setItem(_lk,String(cf||'?'))}catch(e){}
+fetch('/v6log?p='+V6.v+'&cf='+(cf||'?')+'&r='+Math.random().toString(36).slice(2,9),{cache:'no-store'}).catch(function(){})}}catch(e){}
+}
+function v6go(){
+if(typeof fetch!=='function'){v6finish('?');return}
+var done=0,ac=null,tm=null;
+function fin(cf){if(done)return;done=1;if(tm)clearTimeout(tm);try{ac&&ac.abort()}catch(e){}v6finish(cf)}
+try{ac=new AbortController()}catch(e){}
+tm=setTimeout(function(){fin('?')},4000);
+try{
+fetch('/v6check?p='+V6.v+'&r='+Math.random().toString(36).slice(2,9),{cache:'no-store',signal:ac?ac.signal:undefined})
+.then(function(r){fin(r.status===204?'6':(r.status===403?'4':'?'))},function(){fin('?')});
+}catch(e){fin('?')}
+}
+function v6probe(force){
+if(!force&&IS_DEMO)return;
+var n=now();
+if(force){
+if(n-V6.t<1500){v6say(V6.s);return}       
+}else if(n-V6.t<V6.min)return;
+V6.t=n;V6.man=force?1:0;
+if(force){V6.s='check';v6paint()}
+v6go();
+}
+(function(){
+var c=$('v6chip');
+if(c)c.addEventListener('click',function(){var _t=V6.t;v6probe(1);if(V6.t!==_t)toast('بررسی دوبارهٔ IPv6…')});
+window.addEventListener('online',function(){v6probe()});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')v6probe()});
+v6probe();
+})();
+document.addEventListener('visibilitychange',function(){
+if(document.visibilityState!=='visible'||IS_DEMO)return;
+if(!POLL.lastOk||now()-POLL.lastOk>15000)refresh();
+});
+})();</script>
+<script></script>
+</body>
+</html>
