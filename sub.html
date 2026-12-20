@@ -312,6 +312,13 @@ body{font-size:100%}
 </div>
 
 
+
+  <div class="card" data-sec="chart">
+    <h2>📈 نمودار مصرف ۷ روز اخیر</h2>
+    <div id="chartBox" style="margin-top:10px"></div>
+    <div id="chartNote" style="color:var(--muted);font-size:12px;margin-top:8px"></div>
+  </div>
+
 <div class="stickybar">
   <button class="btn primary" onclick="copyText(document.getElementById('subUrl').textContent.trim(),this)">📋 کپی لینک اشتراک</button>
   <a class="btn ghost" href="https://t.me/EPN0bot" target="_blank" style="background:rgba(7,41,58,.85)">تمدید اشتراک</a>
@@ -564,6 +571,47 @@ document.querySelectorAll('.cfg').forEach(function(el){
     document.getElementById('countryCard').scrollIntoView({behavior:'smooth',block:'nearest'});
   });
 });
+
+// 7-day usage chart (history kept in this browser)
+(function(){
+  var KEY='subcraft-usage-history';
+  function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}}
+  function fmt(b){if(b>=1073741824)return (b/1073741824).toFixed(1)+' GB';if(b>=1048576)return Math.round(b/1048576)+' MB';return Math.round(b/1024)+' KB'}
+  function draw(){
+    var hist=load(),today=new Date();today.setHours(0,0,0,0);
+    var usedNow=dlByte+ulByte;
+    hist[today.getTime()]=usedNow;
+    Object.keys(hist).forEach(function(k){if(+k<today.getTime()-30*864e5)delete hist[k]});
+    try{localStorage.setItem(KEY,JSON.stringify(hist))}catch(e){}
+    var days=[],labels=['۶ روز پیش','۵ روز پیش','۴ روز پیش','۳ روز پیش','۲ روز پیش','دیروز','امروز'];
+    var prev=null;
+    for(var i=6;i>=0;i--){var t=today.getTime()-i*864e5;
+      var v=(t in hist)?hist[t]:null;
+      var daily=(v!==null&&prev!==null)?Math.max(0,v-prev):(i===0&&prev!==null?Math.max(0,usedNow-prev):0);
+      if(v!==null)prev=v;
+      days.push(daily);}
+    var max=Math.max.apply(null,days.concat([1048576]));
+    var W=640,H=220,P=36,pts=days.map(function(v,i){
+      return [P+i*(W-2*P)/6, H-30-(v/max)*(H-70)];});
+    var path=pts.map(function(p,i){return (i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)}).join(' ');
+    var area=path+' L'+pts[6][0]+' '+(H-30)+' L'+pts[0][0]+' '+(H-30)+' Z';
+    var grid=[0,.5,1].map(function(f){var y=H-30-f*(H-70);
+      return '<line x1="'+P+'" x2="'+(W-P)+'" y1="'+y+'" y2="'+y+'" stroke="rgba(255,255,255,.12)"/>'
+      +'<text x="'+(P-6)+'" y="'+(y+4)+'" fill="#9fd8c9" font-size="12" text-anchor="end">'+fmt(max*f)+'</text>'}).join('');
+    var dots=pts.map(function(p,i){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="5" fill="#22d3ee"/>'
+      +'<text x="'+p[0]+'" y="'+(H-8)+'" fill="#9fd8c9" font-size="12" text-anchor="middle">'+labels[i]+'</text>'}).join('');
+    document.getElementById('chartBox').innerHTML=
+      '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;direction:ltr">'
+      +'<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1">'
+      +'<stop offset="0" stop-color="#22d3ee" stop-opacity=".45"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></linearGradient></defs>'
+      +grid+'<path d="'+area+'" fill="url(#cg)"/><path d="'+path+'" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linejoin="round"/>'+dots+'</svg>';
+    var known=Object.keys(hist).length;
+    document.getElementById('chartNote').textContent=known<2
+      ?'از امروز مصرفت ثبت می‌شه؛ هر روز که صفحه رو باز کنی نمودار کامل‌تر می‌شه.'
+      :'مصرف امروز: '+fmt(days[6]);
+  }
+  draw();
+})();
 </script>
 </body>
 </html>
