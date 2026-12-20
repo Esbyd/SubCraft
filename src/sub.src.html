@@ -202,6 +202,7 @@ __CUSTOM_CSS__
   </div>
   {{ if .announce }}<div class="card announce">📢 {{ .announce }}</div>{{ end }}
 
+<!--SECTION:usage-->
   <div class="card">
     
     <div class="hero"><div class="big" id="heroRemained">{{ .remained }}</div><div class="cap">حجم باقی‌مانده اشتراک شما</div></div>
@@ -234,6 +235,8 @@ __CUSTOM_CSS__
     </div>
   </div>
 
+<!--/SECTION-->
+<!--SECTION:sublink-->
   <div class="card">
     <h2>لینک اشتراک (Subscription)</h2>
     <div class="url" id="subUrl">{{ .subUrl }}</div>
@@ -251,6 +254,8 @@ __CUSTOM_CSS__
     <div class="apps" id="appBtns"></div>
   </div>
 
+<!--/SECTION-->
+<!--SECTION:configs-->
   <div class="card">
     <h2>کانفیگ‌ها (<span id="cfgCount">{{ len .links }}</span>)</h2>
     <input class="search" id="search" type="search" name="location-search" autocomplete="off" spellcheck="false" aria-label="جستجوی لوکیشن" placeholder="جستجوی لوکیشن… مثلاً آلمان">
@@ -274,11 +279,15 @@ __CUSTOM_CSS__
   </div>
 
   
+<!--/SECTION-->
+<!--SECTION:plans-->
   <div class="card">
     <h2>پلن‌های تمدید و خرید</h2>
 __PLANS_HTML__
   </div>
 
+<!--/SECTION-->
+<!--SECTION:tutorial-->
   <div class="card">
     <h2>آموزش اتصال</h2>
     <details><summary>📱 اندروید (v2rayNG / Hiddify)</summary><ol><li>اپ را از گوگل‌پلی نصب کنید.</li><li>دکمه «ایمپورت مستقیم» همین صفحه را بزنید یا لینک ساب را کپی کنید.</li><li>در اپ، + و سپس Import from clipboard را بزنید.</li><li>یک لوکیشن انتخاب و دکمه اتصال را بزنید.</li></ol></details>
@@ -295,6 +304,7 @@ __PLANS_HTML__
   <footer>EPN VPN — سریع، پایدار، بدون قطعی<br>برای تمدید یا خرید حجم بیشتر از ربات استفاده کنید.</footer>
 </div>
 
+<!--/SECTION-->
 <div class="stickybar">
   <button class="btn primary" onclick="copyText(document.getElementById('subUrl').textContent.trim(),this)">📋 کپی لینک اشتراک</button>
   <a class="btn ghost" href="__BOT_URL__" target="_blank" style="background:rgba(7,41,58,.85)">تمدید اشتراک</a>
