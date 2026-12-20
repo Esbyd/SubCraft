@@ -55,6 +55,8 @@ ensure_default()
 
 HENZO_CSS = '\nbody{background:radial-gradient(700px 500px at 90% -10%,rgba(99,102,241,.35),transparent 60%),radial-gradient(600px 500px at 0 110%,rgba(34,211,238,.22),transparent 60%),#070d1f}\n.card{background:linear-gradient(165deg,rgba(30,41,72,.85),rgba(10,17,36,.92));border:1px solid rgba(129,140,248,.22);box-shadow:0 20px 50px rgba(0,0,0,.45)}\n.hero .big{position:relative;overflow:hidden;width:230px;height:230px;margin:14px auto;border-radius:50%;display:grid;place-items:center;font-size:44px;\nbackground:radial-gradient(circle at 32% 28%,rgba(255,255,255,.35),transparent 42%),linear-gradient(150deg,#1e3a8a,#0ea5e9 55%,#22d3ee);\n-webkit-background-clip:initial;background-clip:initial;color:#fff;border:2px solid rgba(125,211,252,.5);\nbox-shadow:inset 0 -30px 60px rgba(8,47,73,.65),0 24px 50px rgba(14,165,233,.35)}\n.hero .big::before{content:"";position:absolute;inset-inline:0;bottom:0;height:var(--level,100%);background:linear-gradient(180deg,var(--liquid,#22d3ee),transparent 160%);opacity:.55;transition:height 1.2s,background 1s}\n.btn{border-radius:18px}\n.cfg{background:rgba(15,23,48,.75);border:1px solid rgba(129,140,248,.2);border-radius:20px}\n.stickybar{background:rgba(10,17,36,.88);border:1px solid rgba(129,140,248,.3);border-radius:24px}\n'
 
+ADAMAK_CSS = '\nbody{background:radial-gradient(700px 500px at 50% -10%,rgba(30,58,138,.55),transparent 60%),#050b1e}\n.card{background:linear-gradient(165deg,#0a1730,#071126);border:1.5px solid rgba(245,197,66,.55);border-radius:22px;box-shadow:0 18px 44px rgba(0,0,0,.5)}\n.hero .big{color:#f5c542;background:none;-webkit-background-clip:initial;background-clip:initial}\n.btn{background:linear-gradient(120deg,#f59e0b,#f5c542);color:#2a1c02}\n.cfg{background:#0a1730;border:1px solid rgba(245,197,66,.35);border-radius:18px}\n.tabs{background:rgba(7,17,38,.9);border:1.5px solid rgba(245,197,66,.55)}\n.tabs button.active{background:linear-gradient(120deg,#f59e0b,#6366f1)}\n.stickybar .btn{border:1.5px solid rgba(245,197,66,.6)}\nh2{color:#f5c542}\n'
+
 def plans_html(cfg):
     out = []
     for p in cfg['plans']:
@@ -208,6 +210,14 @@ class H(BaseHTTPRequestHandler):
                     if not isinstance(cfg_in, dict): raise ValueError('config نامعتبر')
                     os.makedirs(os.path.join(tpl_dir(), name), exist_ok=True)
                     base = dict(DEFAULT); base.update(cfg_in)
+                    json.dump(base, open(tpl_cfg_path(name), 'w'), ensure_ascii=False, indent=1)
+                    set_active(name); build(load_cfg())
+                elif act == 'preset_adamak':
+                    name = name or 'adamak-style'
+                    os.makedirs(os.path.join(tpl_dir(), name), exist_ok=True)
+                    base = dict(DEFAULT); base.update({
+                        'accent1': '#f5c542', 'accent2': '#f59e0b', 'card_radius': 22,
+                        'font_scale': 100, 'section_gap': 14, 'custom_css': ADAMAK_CSS})
                     json.dump(base, open(tpl_cfg_path(name), 'w'), ensure_ascii=False, indent=1)
                     set_active(name); build(load_cfg())
                 elif act == 'activate' and os.path.isdir(os.path.join(tpl_dir(), name)):
