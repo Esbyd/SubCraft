@@ -203,7 +203,7 @@ __CUSTOM_CSS__
   {{ if .announce }}<div class="card announce">📢 {{ .announce }}</div>{{ end }}
 
 <!--SECTION:usage-->
-  <div class="card">
+  <div class="card" data-sec="usage">
     
     <div class="hero"><div class="big" id="heroRemained">{{ .remained }}</div><div class="cap">حجم باقی‌مانده اشتراک شما</div></div>
     <div class="route"><span>ایران</span><span class="line"></span><span class="plane">✈️</span><span class="line"></span><span>۲۵ کشور</span></div>
@@ -237,7 +237,7 @@ __CUSTOM_CSS__
 
 <!--/SECTION-->
 <!--SECTION:sublink-->
-  <div class="card">
+  <div class="card" data-sec="sublink">
     <h2>لینک اشتراک (Subscription)</h2>
     <div class="url" id="subUrl">{{ .subUrl }}</div>
     <button class="btn primary" onclick="copyText(document.getElementById('subUrl').textContent.trim(),this)">📋 کپی لینک اشتراک</button>
@@ -256,7 +256,7 @@ __CUSTOM_CSS__
 
 <!--/SECTION-->
 <!--SECTION:configs-->
-  <div class="card">
+  <div class="card" data-sec="configs">
     <h2>کانفیگ‌ها (<span id="cfgCount">{{ len .links }}</span>)</h2>
     <input class="search" id="search" type="search" name="location-search" autocomplete="off" spellcheck="false" aria-label="جستجوی لوکیشن" placeholder="جستجوی لوکیشن… مثلاً آلمان">
     <div id="cfgList">
@@ -281,14 +281,14 @@ __CUSTOM_CSS__
   
 <!--/SECTION-->
 <!--SECTION:plans-->
-  <div class="card">
+  <div class="card" data-sec="plans">
     <h2>پلن‌های تمدید و خرید</h2>
 __PLANS_HTML__
   </div>
 
 <!--/SECTION-->
 <!--SECTION:tutorial-->
-  <div class="card">
+  <div class="card" data-sec="tutorial">
     <h2>آموزش اتصال</h2>
     <details><summary>📱 اندروید (v2rayNG / Hiddify)</summary><ol><li>اپ را از گوگل‌پلی نصب کنید.</li><li>دکمه «ایمپورت مستقیم» همین صفحه را بزنید یا لینک ساب را کپی کنید.</li><li>در اپ، + و سپس Import from clipboard را بزنید.</li><li>یک لوکیشن انتخاب و دکمه اتصال را بزنید.</li></ol></details>
     <details><summary>🍎 آیفون (Streisand / V2Box)</summary><ol><li>Streisand یا V2Box را از اپ‌استور نصب کنید.</li><li>دکمه ایمپورت مستقیم همین صفحه را بزنید.</li><li>اجازه افزودن VPN را تأیید کنید و متصل شوید.</li></ol></details>
