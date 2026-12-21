@@ -2,7 +2,7 @@
 """Sanaei Template mini panel: edit the whole subscription template from a web UI.
 Stdlib only. Env: PANEL_TOKEN, PANEL_PORT (8899), THEME_DIR (/etc/x-ui/sub_templates/epn),
 APP_DIR (folder containing src/, images/, config.json)."""
-import base64, copy, gzip, html, json, os, py_compile, re, secrets, threading, time
+import base64, copy, gzip, html, io, json, os, py_compile, re, secrets, shutil, threading, time, zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
@@ -77,6 +77,90 @@ _KEY_RE = re.compile(r'\w+')
 _STYLE_CLOSE_RE = re.compile(r'</style', re.I)
 MAX_BODY = 12 * 1024 * 1024  # 12 MB POST limit
 MAX_PHOTO = 5 * 1024 * 1024  # 5 MB photo upload limit
+MAX_HIST = 5  # keep last 5 config snapshots per template
+MAX_ZIP_FILES = 200
+MAX_ZIP_BYTES = 30 * 1024 * 1024  # 30 MB uncompressed limit
+
+def _hist_dir(name):
+    return os.path.join(tpl_dir(), name, 'history')
+
+def _push_history(name, cfg_obj):
+    if not name or not isinstance(cfg_obj, dict): return
+    hd = _hist_dir(name)
+    os.makedirs(hd, exist_ok=True)
+    snap_id = time.strftime('%Y%m%d-%H%M%S') + f'-{int((time.time() % 1) * 1000):03d}'
+    _write_json(os.path.join(hd, snap_id + '.json'), cfg_obj)
+    files = sorted(f for f in os.listdir(hd) if f.endswith('.json'))
+    for old in files[:-MAX_HIST]:
+        try: os.remove(os.path.join(hd, old))
+        except OSError: pass
+
+def _list_history(name):
+    hd = _hist_dir(name)
+    if not os.path.isdir(hd): return []
+    out = []
+    for f in sorted((x for x in os.listdir(hd) if x.endswith('.json')), reverse=True)[:MAX_HIST]:
+        p = os.path.join(hd, f)
+        out.append({'id': f[:-5], 'bytes': os.path.getsize(p)})
+    return out
+
+def _build_backup_zip():
+    buf = io.BytesIO()
+    base = tpl_dir()
+    with zipfile.ZipFile(buf, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=5) as zf:
+        for root, _dirs, files in os.walk(base):
+            for fn in files:
+                if fn.endswith('.tmp'): continue
+                full = os.path.join(root, fn)
+                rel = os.path.relpath(full, base).replace('\\', '/')
+                zf.write(full, rel)
+    return buf.getvalue()
+
+def _safe_zip_rel(name):
+    n = name.replace('\\', '/')
+    if not n or n.startswith('/') or ':' in n or '..' in n.split('/'): return None
+    parts = [p for p in n.split('/') if p]
+    if not parts: return None
+    if len(parts) == 1 and parts[0] == 'active.txt': return 'active.txt'
+    if not re.fullmatch(r'[\w\-]{1,40}', parts[0]): return None
+    return '/'.join(parts)
+
+def _restore_backup_zip(raw_bytes):
+    if len(raw_bytes) > MAX_BODY: raise ValueError('حجم فایل ZIP بیش از ۱۲ MB است')
+    base = tpl_dir()
+    tmp = os.path.join(APP, '.restore-tmp')
+    shutil.rmtree(tmp, ignore_errors=True)
+    os.makedirs(tmp, exist_ok=True)
+    restored = 0
+    try:
+        with zipfile.ZipFile(io.BytesIO(raw_bytes), 'r') as zf:
+            infos = [i for i in zf.infolist() if not i.is_dir()]
+            if len(infos) > MAX_ZIP_FILES: raise ValueError('تعداد فایل‌های داخل ZIP بیش از حد مجاز است')
+            total = sum(i.file_size for i in infos)
+            if total > MAX_ZIP_BYTES: raise ValueError('حجم بازشده ZIP بیش از ۳۰ MB است')
+            for info in infos:
+                # reject symlinks
+                if (info.external_attr >> 16) & 0o120000 == 0o120000:
+                    raise ValueError('فایل symlink در ZIP مجاز نیست')
+                rel = _safe_zip_rel(info.filename)
+                if not rel: raise ValueError(f'مسیر ناامن در ZIP: {info.filename}')
+                dst = os.path.join(tmp, *rel.split('/'))
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                with zf.open(info, 'r') as src_f, open(dst, 'wb') as out_f:
+                    shutil.copyfileobj(src_f, out_f)
+                restored += 1
+        # merge restored templates safely into tpl_dir()
+        for item in os.listdir(tmp):
+            srcp = os.path.join(tmp, item)
+            dstp = os.path.join(base, item)
+            if os.path.isdir(srcp):
+                shutil.rmtree(dstp, ignore_errors=True)
+                shutil.copytree(srcp, dstp)
+            else:
+                os.replace(srcp, dstp)
+        return restored
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 def _safe_url(v, fb=''):
     if not isinstance(v, str): return fb
@@ -278,16 +362,28 @@ def render(cfg, write=True, img_fmt=None):
     """write=False: do not touch sub.html (previews). img_fmt: e.g. '/images/{}?token=..' to
     reference country photos by URL instead of embedding base64 (fast live preview)."""
     imgs = {}
-    img_files = _list_images()
-    img_dir = os.path.join(APP, 'images')
-    for code, fa in CODES.items():
-        arr = []
-        for f in img_files:
-            if f.startswith(code + '-') and f.endswith('.webp'):
-                arr.append(img_fmt.format(f) if img_fmt else 'data:image/webp;base64,' + base64.b64encode(
-                    open(os.path.join(img_dir, f), 'rb').read()).decode())
-        if arr: imgs[fa] = arr
-    imgs['بریتانیا'] = imgs.get('انگلیس', [])
+    if cfg.get('lite_mode') is True:
+        allow = set(cfg.get('lite_countries') or []) if isinstance(cfg.get('lite_countries'), list) else set()
+        if allow:
+            img_files = _list_images()
+            img_dir = os.path.join(APP, 'images')
+            for code, fa in CODES.items():
+                if fa not in allow: continue
+                arr = [img_fmt.format(f) if img_fmt else 'data:image/webp;base64,' + base64.b64encode(
+                    open(os.path.join(img_dir, f), 'rb').read()).decode()
+                    for f in img_files if f.startswith(code + '-') and f.endswith('.webp')]
+                if arr: imgs[fa] = arr
+    else:
+        img_files = _list_images()
+        img_dir = os.path.join(APP, 'images')
+        for code, fa in CODES.items():
+            arr = []
+            for f in img_files:
+                if f.startswith(code + '-') and f.endswith('.webp'):
+                    arr.append(img_fmt.format(f) if img_fmt else 'data:image/webp;base64,' + base64.b64encode(
+                        open(os.path.join(img_dir, f), 'rb').read()).decode())
+            if arr: imgs[fa] = arr
+        imgs['بریتانیا'] = imgs.get('انگلیس', [])
     s = _read_src()
     blocks = re.findall(r'<!--SECTION:(\w+)-->(.*?)<!--/SECTION-->', s, re.S)
     if blocks:
@@ -405,8 +501,42 @@ def render(cfg, write=True, img_fmt=None):
                     safe_apps.append([aname, ascheme])
         if safe_apps:
             sc_opts['apps'] = safe_apps
+    if isinstance(cfg.get('country_texts'), dict) and cfg['country_texts']:
+        safe_ct = {}
+        for ck, cv in cfg['country_texts'].items():
+            if isinstance(cv, dict) and str(ck).strip():
+                ent = {}
+                if cv.get('sub'): ent['sub'] = str(cv['sub']).strip()
+                if cv.get('fact'): ent['fact'] = str(cv['fact']).strip()
+                if ent: safe_ct[str(ck).strip()] = ent
+        if safe_ct: sc_opts['country_texts'] = safe_ct
     if sc_opts:
         s = s.replace('/*__SC_OPTS__*/{}', json.dumps(sc_opts, ensure_ascii=False))
+
+    # optional custom tutorials list: [{title, steps: [...]}]
+    if isinstance(cfg.get('tutorials'), list) and cfg['tutorials']:
+        tut_items = []
+        for t in cfg['tutorials']:
+            if not isinstance(t, dict): continue
+            tt = str(t.get('title', '')).strip()
+            steps = [str(x).strip() for x in (t.get('steps') or []) if str(x).strip()]
+            if tt and steps:
+                lis = ''.join(f'<li>{html.escape(st)}</li>' for st in steps)
+                tut_items.append(f'<details><summary>{html.escape(tt)}</summary><ol>{lis}</ol></details>')
+        if tut_items:
+            s = re.sub(r'(<div class="card" data-sec="tutorial">\s*<h2[^>]*>.*?</h2>\s*)(?:<details>.*?</details>\s*)+',
+                       lambda m: m.group(1) + '\n    '.join(tut_items) + '\n  ', s, flags=re.S, count=1)
+
+    # optional social / support links
+    soc = cfg.get('social') if isinstance(cfg.get('social'), dict) else {}
+    if soc:
+        soc_btns = []
+        for sk, slabel in [('support', '🛟 پشتیبانی'), ('telegram', '✈️ تلگرام'), ('instagram', '📸 اینستاگرام'), ('website', '🌐 وب‌سایت')]:
+            su = _safe_url(soc.get(sk))
+            if su:
+                soc_btns.append(f'<a class="btn ghost" href="{html.escape(su, quote=True)}" target="_blank">{slabel}</a>')
+        if soc_btns:
+            s = s.replace('<footer', '<div class="btns" style="margin-top:10px">' + ''.join(soc_btns) + '</div>\n  <footer', 1)
 
     for key, val in (cfg.get('texts') or {}).items():
         s = re.sub(r'(data-t="' + re.escape(key) + r'"[^>]*>)[^<]*', lambda m: m.group(1) + __import__('html').escape(str(val)), s)
@@ -580,6 +710,12 @@ PRO_HTML = r'''<div class="card" id="proPals"><h3>🪄 پالت‌های آما�
 <div class="card" id="proTexts"><h3>✍️ ویرایش متن‌های صفحه</h3>
 <p class="pro-hint">اگر فیلدی خالی باشد، متن پیش‌فرض قالب نمایش داده می‌شود.</p>
 <div id="proTextsBody"></div></div>
+<div class="card" id="proTut"><h3>📚 ویرایشگر آموزش اتصال</h3>
+<p class="pro-hint">هر آموزش یک عنوان و چند مرحله (هر خط یک مرحله) دارد. اگر خالی باشد آموزش پیش‌فرض نمایش داده می‌شود.</p>
+<div id="proTutBody"></div></div>
+<div class="card" id="proCountryTexts"><h3>🌍 ویرایش متن کارت کشورها</h3>
+<p class="pro-hint">برای هر کشور می‌توانید زیرعنوان و یک متن کوتاه اختصاصی بنویسید.</p>
+<div id="proCountryTextsBody"></div></div>
 <div class="card" id="proBlock"><h3>📣 بلوک سفارشی</h3>
 <div id="proBlockBody"></div></div>
 <div class="card" id="proComp"><h3>🧩 رنگ اجزا (دکمه، تب، نشان، نمودار)</h3>
@@ -693,9 +829,38 @@ renderTpls=async function(){const d=await(await fetch('/api/templates?token='+T)
   const tw=document.createElement('div');tw.id=toolsId;tw.className='tpl-tools';
   tw.innerHTML='<button type="button" class="btn ghost" onclick="copyTplJson()">📋 کپی JSON قالب</button>'
    +'<button type="button" class="btn ghost" onclick="downloadSubHtml()">📥 دانلود sub.html</button>'
+   +'<button type="button" class="btn ghost" onclick="downloadBackupZip()">🗜 بکاپ همه قالب‌ها (ZIP)</button>'
+   +'<label class="btn ghost" style="text-align:center;cursor:pointer;margin:0">📂 بازیابی بکاپ ZIP<input type="file" accept=".zip" style="display:none" onchange="restoreBackupZip(this)"></label>'
    +'<button type="button" class="btn ghost" onclick="resetCurrentTpl()">🔄 بازنشانی به پیش‌فرض</button>';
   listEl.parentElement.appendChild(tw);}
+ /* render server-side template history (last 5 saved versions) */
+ let hb=document.getElementById('proHistBox');
+ if(!hb&&listEl.parentElement){hb=document.createElement('div');hb.id='proHistBox';hb.className='pro-grp';listEl.parentElement.appendChild(hb);}
+ if(hb){try{const hr=await(await fetch('/api/history?token='+T+'&name='+encodeURIComponent(d.active))).json();
+  const items=(hr.ok&&hr.items)||[];
+  hb.innerHTML='<b>🕒 تاریخچه نسخه‌های «'+esc(d.active)+'» (۵ نسخه آخر)</b>'
+   +(items.length?items.map(it=>`<div class="sec" style="margin:6px 0;padding:8px 12px"><span dir="ltr" style="font-size:12px">${esc(it.id)} <small style="color:#9fd8c9">(${Math.max(1,Math.round(it.bytes/1024))} KB)</small></span><button type="button" onclick="restoreHist('${esc(d.active)}','${esc(it.id)}')">بازگردانی</button></div>`).join('')
+    :'<p class="pro-hint" style="margin:6px 0 0">هنوز نسخه‌ای در تاریخچه ثبت نشده است؛ با هر ذخیره یک نسخه خودکار ذخیره می‌شود.</p>');}
+  catch(e){}}
 };
+async function downloadBackupZip(){
+ try{const a=document.createElement('a');a.href='/api/backup-zip?token='+T;a.download='subcraft-templates-backup.zip';a.click();
+  toast('🗜 دانلود بکاپ ZIP شروع شد');}
+ catch(e){toast('❌ خطا در دانلود بکاپ');}}
+async function restoreBackupZip(input){if(!input.files[0])return;
+ if(!confirm('بکاپ ZIP روی قالب‌های فعلی بازیابی شود؟'))return;
+ try{const buf=await input.files[0].arrayBuffer();
+  const r=await(await fetch('/api/restore-zip?token='+T,{method:'POST',body:buf})).json();
+  if(!r.ok){toast('❌ خطا: '+(r.error||'بازیابی نشد'));return;}
+  markDirty(false);toast('✅ بازیابی شد ('+r.files+' فایل)');load();}
+ catch(e){toast('❌ فایل ZIP نامعتبر است');}
+ input.value='';}
+async function restoreHist(name,id){
+ if(!confirm('نسخه '+id+' بازگردانی شود؟'))return;
+ try{const r=await(await fetch('/api/history-restore?token='+T,{method:'POST',body:JSON.stringify({name,id})})).json();
+  if(!r.ok){toast('❌ خطا: '+(r.error||'بازگردانی نشد'));return;}
+  markDirty(false);toast('✅ نسخه بازگردانی شد');load();}
+ catch(e){toast('❌ خطای ارتباط با سرور');}}
 async function downloadSubHtml(){
  try{const d=await(await fetch('/api/templates?token='+T)).json();
   const a=document.createElement('a');
@@ -858,7 +1023,14 @@ function renderProBrand(){const el=document.getElementById('proBrandBody');if(!e
   +'<div class="pro-grp"><b>⚠️ آستانه هشدار تمدید</b>'
   +'<p class="pro-hint" style="margin:6px 0 2px">مقدار ۰ = غیرفعال کردن آن هشدار.</p>'
   +cRange('warn_volume_pct','هشدار کمبود حجم (کمتر از)',0,80,20,'%')
-  +cRange('warn_days','هشدار نزدیک انقضا (کمتر از)',0,30,3,' روز')+'</div>';}
+  +cRange('warn_days','هشدار نزدیک انقضا (کمتر از)',0,30,3,' روز')+'</div>'
+  +'<div class="pro-grp"><b>🔗 لینک‌های پشتیبانی و شبکه‌های اجتماعی (اختیاری)</b>'
+  +cText('social.support','لینک پشتیبانی (Support)','https://t.me/...','ltr')
+  +cText('social.telegram','لینک تلگرام','https://t.me/...','ltr')
+  +cText('social.instagram','لینک اینستاگرام','https://instagram.com/...','ltr')
+  +cText('social.website','آدرس وب‌سایت','https://...','ltr')+'</div>'
+  +'<div class="pro-grp"><b>⚡ نسخه سبک (Lite Mode)</b>'
+  +cCheck('lite_mode','حذف عکس‌های سنگین کشورها از sub.html (کاهش حجم از ۶٫۶ MB به حدود ۲۲۰ KB)',false)+'</div>';}
 
 async function proLogoUpload(input){const f=input.files[0];if(!f)return;
  try{const im=new Image();im.src=URL.createObjectURL(f);await im.decode();
@@ -894,9 +1066,35 @@ function renderProBlock(){const el=document.getElementById('proBlockBody');if(!e
 function proBlk(k,v){const b=Object.assign({title:'',text:'',url:'',btn:'مشاهده'},(cfg.custom_blocks&&cfg.custom_blocks[0])||{});
  b[k]=v;if(!b.title.trim()&&!b.text.trim()&&!b.url.trim())delete cfg.custom_blocks;else cfg.custom_blocks=[b];livePreview();}
 
+function renderProTut(){const el=document.getElementById('proTutBody');if(!el)return;
+ const list=Array.isArray(cfg.tutorials)?cfg.tutorials:[];
+ el.innerHTML=list.map((t,i)=>`<div class="pro-grp">
+  <div class="row" style="align-items:end;margin-top:8px"><div><label style="margin:0 0 4px">عنوان آموزش</label><input value="${esc(t.title||'')}" oninput="proTutEdit(${i},'title',this.value)"></div>
+  <button type="button" class="pro-r" onclick="cfg.tutorials.splice(${i},1);if(!cfg.tutorials.length)delete cfg.tutorials;renderProTut();markDirty();livePreview()">حذف</button></div>
+  <label>مراحل (هر خط یک مرحله)</label><textarea rows="3" oninput="proTutEdit(${i},'steps',this.value.split('\\n'))">${esc((t.steps||[]).join('\n'))}</textarea></div>`).join('')
+  +`<div class="row" style="margin-top:8px"><button type="button" class="btn ghost" onclick="proTutAdd()">+ افزودن آموزش</button>
+   ${list.length?'<button type="button" class="btn ghost" onclick="delete cfg.tutorials;renderProTut();markDirty();livePreview()">↺ بازگشت به پیش‌فرض</button>':'<div></div>'}</div>`;}
+function proTutEdit(i,k,v){cfg.tutorials[i][k]=v;livePreview();}
+function proTutAdd(){if(!Array.isArray(cfg.tutorials))cfg.tutorials=[];cfg.tutorials.push({title:'آموزش جدید',steps:['مرحله اول','مرحله دوم']});renderProTut();markDirty();livePreview();}
+
+function renderProCountryTexts(){const el=document.getElementById('proCountryTextsBody');if(!el)return;
+ const ct=(cfg.country_texts&&typeof cfg.country_texts==='object')?cfg.country_texts:{};
+ const opts=Object.values(NAMES).filter((v,i,a)=>a.indexOf(v)===i);
+ const cur=window._selCountry||opts[0]||'آلمان';
+ const ent=ct[cur]||{};
+ el.innerHTML=`<label>انتخاب کشور</label><select class="pro-sel" onchange="window._selCountry=this.value;renderProCountryTexts()">`
+  +opts.map(n=>`<option value="${esc(n)}" ${n===cur?'selected':''}>${esc(n)}${ct[n]?' ✓':''}</option>`).join('')+'</select>'
+  +`<label>زیرعنوان سفارشی (${esc(cur)})</label><input value="${esc(ent.sub||'')}" placeholder="مثلاً: برلین — سرعت بالا" oninput="proCtEdit('${esc(cur)}','sub',this.value)">
+  <label>متن کوتاه کارت (${esc(cur)})</label><textarea rows="2" placeholder="توضیح دلخواه شما..." oninput="proCtEdit('${esc(cur)}','fact',this.value)">${esc(ent.fact||'')}</textarea>`
+  +(ct[cur]?`<button type="button" class="btn ghost" style="margin-top:8px" onclick="delete cfg.country_texts['${esc(cur)}'];if(!Object.keys(cfg.country_texts).length)delete cfg.country_texts;renderProCountryTexts();markDirty();livePreview()">↺ بازگشت ${esc(cur)} به پیش‌فرض</button>`:'');}
+function proCtEdit(c,k,v){if(!cfg.country_texts||typeof cfg.country_texts!=='object')cfg.country_texts={};
+ const ent=Object.assign({},cfg.country_texts[c]||{});if(v.trim())ent[k]=v;else delete ent[k];
+ if(Object.keys(ent).length)cfg.country_texts[c]=ent;else delete cfg.country_texts[c];
+ if(!Object.keys(cfg.country_texts).length)delete cfg.country_texts;livePreview();}
+
 function renderPro(){
  const bodyC=document.getElementById('proCompBody'),bodyB=document.getElementById('proBgBody');if(!bodyC||!cfg)return;
- renderProPals();renderProExtra();renderProBrand();renderProApps();renderProTexts();renderProBlock();
+ renderProPals();renderProExtra();renderProBrand();renderProApps();renderProTexts();renderProTut();renderProCountryTexts();renderProBlock();
  const follow=!!getP('components_follow_accent');
  bodyC.className=follow?'pro-follow':'';
  bodyC.innerHTML=cCheck('components_follow_accent','🎯 همه اجزا از «رنگ اصلی/دوم» پیروی کنند (هماهنگ‌سازی یک‌کلیکی)',false)
@@ -943,7 +1141,7 @@ async function proBgUpload(input){const f=input.files[0];if(!f)return;
  const groups=[
   ['🎨 ظاهر و رنگ',['پالت‌های آماده','لینک‌ها و رنگ‌ها','کاستوم پیشرفته','کارت، تایپوگرافی','رنگ اجزا','طراح پس‌زمینه']],
   ['🧩 برند و چیدمان',['برند، لوگو','چیدمان بخش‌ها','اندازه و ظاهر','عکس کشورها']],
-  ['📝 محتوا و پلن‌ها',['پلن‌های تمدید','اپلیکیشن‌های ایمپورت','ویرایش متن‌های صفحه','بلوک سفارشی']],
+  ['📝 محتوا و پلن‌ها',['پلن‌های تمدید','اپلیکیشن‌های ایمپورت','ویرایش متن‌های صفحه','آموزش اتصال','متن کارت کشورها','بلوک سفارشی']],
   ['📦 قالب‌ها',['قالب‌ها — ساخت']]];
  sec.querySelectorAll('.groupHead').forEach(g=>g.remove());
  const oldMenu=document.getElementById('groupMenu');if(oldMenu)oldMenu.remove();
@@ -1021,7 +1219,7 @@ async function proBgUpload(input){const f=input.files[0];if(!f)return;
  const sb=document.getElementById('saveBar');
  if(sb){const bd=document.createElement('span');bd.className='pro-dirty';bd.textContent='● تغییرات ذخیره نشده';sb.insertBefore(bd,sb.firstChild);}
  /* collapse heavy secondary cards by default on first paint */
- ['proComp','proBg','proApps','proTexts','proBlock'].forEach(id=>{const c=document.getElementById(id);if(c)c.classList.add('closed');});
+ ['proComp','proBg','proApps','proTexts','proTut','proCountryTexts','proBlock'].forEach(id=>{const c=document.getElementById(id);if(c)c.classList.add('closed');});
  /* preview viewport toggle (Desktop / Mobile 390px / Light-Dark preview / Fullscreen tab) */
  const pvWrap=document.querySelector('.preview');
  let _pvLight=false;
@@ -1313,6 +1511,18 @@ class H(BaseHTTPRequestHandler):
             self.send_header('Cache-Control', 'no-store')
             if gz: self.send_header('Content-Encoding', 'gzip')
             self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b); return
+        if u.path == '/api/backup-zip':
+            data = _build_backup_zip()
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/zip')
+            self.send_header('Content-Disposition', 'attachment; filename="subcraft-templates-backup.zip"')
+            self.send_header('X-Content-Type-Options', 'nosniff')
+            self.send_header('Referrer-Policy', 'no-referrer')
+            self.send_header('Cache-Control', 'no-store')
+            self.send_header('Content-Length', str(len(data))); self.end_headers(); self.wfile.write(data); return
+        if u.path == '/api/history':
+            name = re.sub(r'[^\w\-]', '', q.get('name', [''])[0]) or active_tpl()
+            return self.send_b(json.dumps({'ok': True, 'name': name, 'items': _list_history(name)}, ensure_ascii=False), 'application/json')
         if u.path == '/api/photos':
             return self.send_b(json.dumps(_list_images()), 'application/json')
         if u.path.startswith('/images/'):
@@ -1348,10 +1558,33 @@ class H(BaseHTTPRequestHandler):
             try:
                 cfg = json.loads(body)
                 if not isinstance(cfg, dict): raise ValueError('config باید یک شیء JSON باشد')
+                _push_history(active_tpl(), load_cfg())
                 save_cfg(cfg)
                 return self.send_b(json.dumps({'ok': True, 'bytes': build(cfg)}), 'application/json')
             except Exception as e:
                 return self.send_b(json.dumps({'ok': False, 'error': str(e)}), 'application/json')
+        if u.path == '/api/history-restore':
+            try:
+                req = json.loads(body)
+                name = re.sub(r'[^\w\-]', '', str(req.get('name', ''))) or active_tpl()
+                sid = re.sub(r'[^\w\-]', '', str(req.get('id', '')))
+                p = os.path.join(_hist_dir(name), sid + '.json')
+                if not sid or not os.path.exists(p): raise ValueError('نسخه تاریخچه پیدا نشد')
+                old = json.load(open(p))
+                if not isinstance(old, dict): raise ValueError('فایل تاریخچه نامعتبر است')
+                _write_json(tpl_cfg_path(name), old)
+                if active_tpl() == name: build(load_cfg())
+                return self.send_b(json.dumps({'ok': True}), 'application/json')
+            except Exception as e:
+                return self.send_b(json.dumps({'ok': False, 'error': str(e)}), 'application/json', 400)
+        if u.path == '/api/restore-zip':
+            try:
+                cnt = _restore_backup_zip(body)
+                _CACHE['src_mt'] = 0; _CACHE['img_mt'] = 0
+                build(load_cfg())
+                return self.send_b(json.dumps({'ok': True, 'files': cnt, **list_tpls()}, ensure_ascii=False), 'application/json')
+            except Exception as e:
+                return self.send_b(json.dumps({'ok': False, 'error': str(e)}), 'application/json', 400)
         if u.path == '/api/templates':
             try:
                 req = json.loads(body); act = req.get('action'); name = re.sub(r'[^\w\-]', '', req.get('name', ''))[:40]

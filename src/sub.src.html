@@ -205,9 +205,9 @@ font-size:15px;padding:13px 6px;border-radius:13px;cursor:pointer;transition:.25
 
   
   <nav class="tabs" id="mainTabs" role="tablist" aria-label="بخش‌های اشتراک">
-    <button data-tab="sub" role="tab" aria-selected="true" class="active">اشتراک</button>
-    <button data-tab="apps" role="tab" aria-selected="false">اپلیکیشن‌ها</button>
-    <button data-tab="configs" role="tab" aria-selected="false">کانفیگ‌ها<span class="badge" id="tabCfgCount">{{ len .links }}</span></button>
+    <button data-tab="sub" role="tab" aria-selected="true" class="active" data-i18n="tab_sub">اشتراک</button>
+    <button data-tab="apps" role="tab" aria-selected="false" data-i18n="tab_apps">اپلیکیشن‌ها</button>
+    <button data-tab="configs" role="tab" aria-selected="false"><span data-i18n="tab_configs">کانفیگ‌ها</span><span class="badge" id="tabCfgCount">{{ len .links }}</span></button>
   </nav>
   <div class="card warn" id="warnBox" role="alert"><b id="warnTitle">⚠️ اشتراک شما رو به اتمام است</b><div id="warnText" style="margin-top:6px"></div><a class="btn" href="__BOT_URL__" target="_blank">تمدید از ربات</a></div>
   
@@ -221,7 +221,7 @@ font-size:15px;padding:13px 6px;border-radius:13px;cursor:pointer;transition:.25
 <!--SECTION:usage-->
   <div class="card" data-sec="usage">
     
-    <div class="hero"><div class="big" id="heroRemained">{{ .remained }}</div><div class="cap" data-t="hero_cap">حجم باقی‌مانده اشتراک شما</div></div>
+    <div class="hero"><div class="big" id="heroRemained">{{ .remained }}</div><div class="cap" data-t="hero_cap" data-i18n="hero_cap">حجم باقی‌مانده اشتراک شما</div></div>
     <div class="route"><span>ایران</span><span class="line"></span><span class="plane">✈️</span><span class="line"></span><span>۲۵ کشور</span></div>
     <div class="status">
       <span class="pill {{ if .enabled }}on{{ else }}off{{ end }}"><span class="dot"></span>{{ if .enabled }}اشتراک فعال{{ else }}اشتراک غیرفعال{{ end }}</span>
@@ -242,28 +242,28 @@ font-size:15px;padding:13px 6px;border-radius:13px;cursor:pointer;transition:.25
     <div class="bar"><i id="usageBar"></i></div>
     <div class="rowline"><span>مصرف‌شده: <b id="usedTxt">{{ .used }}</b></span><span id="pctTxt"></span></div>
     <div class="grid" style="margin-top:14px">
-      <div class="stat"><div class="k">حجم باقی‌مانده</div><div class="v" id="remainedTxt">{{ .remained }}</div></div>
-      <div class="stat"><div class="k">حجم کل</div><div class="v">{{ .total }}</div></div>
-      <div class="stat"><div class="k">دانلود</div><div class="v" id="dlTxt">{{ .download }}</div></div>
-      <div class="stat"><div class="k">آپلود</div><div class="v" id="ulTxt">{{ .upload }}</div></div>
-      <div class="stat"><div class="k">تاریخ انقضا</div><div class="v" id="expireTxt">—</div></div>
-      <div class="stat"><div class="k">زمان باقی‌مانده</div><div class="v" id="leftTxt">—</div></div>
+      <div class="stat"><div class="k" data-i18n="st_remained">حجم باقی‌مانده</div><div class="v" id="remainedTxt">{{ .remained }}</div></div>
+      <div class="stat"><div class="k" data-i18n="st_total">حجم کل</div><div class="v">{{ .total }}</div></div>
+      <div class="stat"><div class="k" data-i18n="st_dl">دانلود</div><div class="v" id="dlTxt">{{ .download }}</div></div>
+      <div class="stat"><div class="k" data-i18n="st_ul">آپلود</div><div class="v" id="ulTxt">{{ .upload }}</div></div>
+      <div class="stat"><div class="k" data-i18n="st_expire">تاریخ انقضا</div><div class="v" id="expireTxt">—</div></div>
+      <div class="stat"><div class="k" data-i18n="st_left">زمان باقی‌مانده</div><div class="v" id="leftTxt">—</div></div>
     </div>
   </div>
 
 <!--/SECTION-->
 <!--SECTION:chart-->
   <div class="card" data-sec="chart">
-    <h2 data-t="chart_title">📈 نمودار مصرف ۷ روز اخیر</h2>
+    <h2 data-t="chart_title" data-i18n="chart_title">📈 نمودار مصرف ۷ روز اخیر</h2>
     <div id="chartBox" style="margin-top:10px"></div>
     <div id="chartNote" style="color:var(--muted);font-size:12px;margin-top:8px"></div>
   </div>
 <!--/SECTION-->
 <!--SECTION:sublink-->
   <div class="card" data-sec="sublink">
-    <h2 data-t="sublink_title">لینک اشتراک (Subscription)</h2>
+    <h2 data-t="sublink_title" data-i18n="sublink_title">لینک اشتراک (Subscription)</h2>
     <div class="url" id="subUrl">{{ .subUrl }}</div>
-    <button class="btn primary" onclick="copyText(document.getElementById('subUrl').textContent.trim(),this)">📋 کپی لینک اشتراک</button>
+    <button class="btn primary" onclick="copyText(document.getElementById('subUrl').textContent.trim(),this)" data-i18n="copy_sub">📋 کپی لینک اشتراک</button>
     <div class="btns" style="margin-top:10px">
       {{ if .subJsonUrl }}<button class="btn ghost" onclick="copyText('{{ .subJsonUrl }}',this)">کپی لینک JSON</button>{{ end }}
       {{ if .subClashUrl }}<button class="btn ghost" onclick="copyText('{{ .subClashUrl }}',this)">کپی لینک Clash</button>{{ end }}
@@ -273,7 +273,7 @@ font-size:15px;padding:13px 6px;border-radius:13px;cursor:pointer;transition:.25
       <div id="qrcode"></div>
       <div style="flex:1;min-width:180px"><b>اسکن کنید</b><p style="color:var(--muted);font-size:13px;line-height:1.9;margin-top:4px">با دوربین گوشی یا داخل اپ، QR را اسکن کنید تا اشتراک خودکار اضافه شود.</p></div>
     </div>
-    <h2 style="margin-top:16px" data-t="import_title">ایمپورت مستقیم به اپ</h2>
+    <h2 style="margin-top:16px" data-t="import_title" data-i18n="import_title">ایمپورت مستقیم به اپ</h2>
     <div class="apps" id="appBtns"></div>
   </div>
 
@@ -294,25 +294,25 @@ font-size:15px;padding:13px 6px;border-radius:13px;cursor:pointer;transition:.25
     </div>
     
     <div class="btns" style="margin-top:10px">
-      <button class="btn ghost" id="copyAllBtn">کپی همه کانفیگ‌ها</button>
-      <button class="btn ghost" id="dlBtn">دانلود فایل کانفیگ‌ها</button>
+      <button class="btn ghost" id="copyAllBtn" data-i18n="copy_all">کپی همه کانفیگ‌ها</button>
+      <button class="btn ghost" id="dlBtn" data-i18n="dl_all">دانلود فایل کانفیگ‌ها</button>
     </div>
-    <button class="btn ghost" id="shareBtn" style="margin-top:10px">اشتراک‌گذاری لینک ساب</button>
-    <div class="empty" id="noResult" style="display:none">لوکیشنی پیدا نشد.</div>
+    <button class="btn ghost" id="shareBtn" style="margin-top:10px" data-i18n="share_sub">اشتراک‌گذاری لینک ساب</button>
+    <div class="empty" id="noResult" style="display:none" data-i18n="no_result">لوکیشنی پیدا نشد.</div>
   </div>
 
   
 <!--/SECTION-->
 <!--SECTION:plans-->
   <div class="card" data-sec="plans">
-    <h2 data-t="plans_title">پلن‌های تمدید و خرید</h2>
+    <h2 data-t="plans_title" data-i18n="plans_title">پلن‌های تمدید و خرید</h2>
 __PLANS_HTML__
   </div>
 
 <!--/SECTION-->
 <!--SECTION:tutorial-->
   <div class="card" data-sec="tutorial">
-    <h2 data-t="tutorial_title">آموزش اتصال</h2>
+    <h2 data-t="tutorial_title" data-i18n="tutorial_title">آموزش اتصال</h2>
     <details><summary>📱 اندروید (v2rayNG / Hiddify)</summary><ol><li>اپ را از گوگل‌پلی نصب کنید.</li><li>دکمه «ایمپورت مستقیم» همین صفحه را بزنید یا لینک ساب را کپی کنید.</li><li>در اپ، + و سپس Import from clipboard را بزنید.</li><li>یک لوکیشن انتخاب و دکمه اتصال را بزنید.</li></ol></details>
     <details><summary>🍎 آیفون (Streisand / V2Box)</summary><ol><li>Streisand یا V2Box را از اپ‌استور نصب کنید.</li><li>دکمه ایمپورت مستقیم همین صفحه را بزنید.</li><li>اجازه افزودن VPN را تأیید کنید و متصل شوید.</li></ol></details>
     <details><summary>💻 ویندوز (Hiddify / v2rayN)</summary><ol><li>Hiddify را نصب کنید.</li><li>لینک ساب را کپی و در اپ Import from clipboard کنید.</li><li>لوکیشن را انتخاب و Connect را بزنید.</li></ol></details>
@@ -329,8 +329,8 @@ __PLANS_HTML__
 
 <!--/SECTION-->
 <div class="stickybar">
-  <button class="btn primary" onclick="copyText(document.getElementById('subUrl').textContent.trim(),this)">📋 کپی لینک اشتراک</button>
-  <a class="btn ghost" href="__BOT_URL__" target="_blank" style="background:rgba(7,41,58,.85)" data-t="renew_btn">تمدید اشتراک</a>
+  <button class="btn primary" onclick="copyText(document.getElementById('subUrl').textContent.trim(),this)" data-i18n="copy_sub">📋 کپی لینک اشتراک</button>
+  <a class="btn ghost" href="__BOT_URL__" target="_blank" style="background:rgba(7,41,58,.85)" data-t="renew_btn" data-i18n="renew_btn">تمدید اشتراک</a>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite">کپی شد ✓</div>
 
@@ -494,14 +494,40 @@ var themeBtn=document.getElementById('themeBtn');
 function setTheme(t){document.body.classList.toggle('light',t==='light');themeBtn.textContent=t==='light'?'🌙':'☀️';try{localStorage.setItem('epn-theme',t)}catch(e){}}
 themeBtn.onclick=function(){setTheme(document.body.classList.contains('light')?'dark':'light')};
 try{setTheme(localStorage.getItem('epn-theme')||SC_OPTS.default_mode||'dark')}catch(e){}
-var I18N={fa:{subtitle:'صفحه اشتراک شما — حجم، زمان و کانفیگ‌ها'},en:{subtitle:'Your subscription — traffic, time and configs'}};
+var I18N={
+ fa:{
+  subtitle:'صفحه اشتراک شما — حجم، زمان و کانفیگ‌ها',
+  tab_sub:'اشتراک',tab_apps:'اپلیکیشن‌ها',tab_configs:'کانفیگ‌ها',
+  hero_cap:'حجم باقی‌مانده اشتراک شما',
+  st_remained:'حجم باقی‌مانده',st_total:'حجم کل',st_dl:'دانلود',st_ul:'آپلود',st_expire:'تاریخ انقضا',st_left:'زمان باقی‌مانده',
+  chart_title:'📈 نمودار مصرف ۷ روز اخیر',sublink_title:'لینک اشتراک (Subscription)',
+  copy_sub:'📋 کپی لینک اشتراک',import_title:'ایمپورت مستقیم به اپ',
+  copy_all:'کپی همه کانفیگ‌ها',dl_all:'دانلود فایل کانفیگ‌ها',share_sub:'اشتراک‌گذاری لینک ساب',no_result:'لوکیشنی پیدا نشد.',
+  plans_title:'پلن‌های تمدید و خرید',tutorial_title:'آموزش اتصال',renew_btn:'تمدید اشتراک',
+  search_ph:'جستجوی لوکیشن… مثلاً آلمان'
+ },
+ en:{
+  subtitle:'Your subscription — traffic, time and configs',
+  tab_sub:'Subscription',tab_apps:'Apps',tab_configs:'Configs',
+  hero_cap:'Remaining traffic',
+  st_remained:'Remaining',st_total:'Total',st_dl:'Download',st_ul:'Upload',st_expire:'Expires',st_left:'Time left',
+  chart_title:'📈 7-day usage chart',sublink_title:'Subscription link',
+  copy_sub:'📋 Copy subscription link',import_title:'Import directly to app',
+  copy_all:'Copy all configs',dl_all:'Download configs file',share_sub:'Share subscription link',no_result:'No location found.',
+  plans_title:'Plans & renewal',tutorial_title:'Setup guide',renew_btn:'Renew',
+  search_ph:'Search location… e.g. Germany'
+ }
+};
 var lang='fa';
 document.getElementById('langBtn').onclick=function(){
   lang=lang==='fa'?'en':'fa';
   document.documentElement.lang=lang;
   document.documentElement.dir=lang==='fa'?'rtl':'ltr';
   this.textContent=lang==='fa'?'EN':'فا';
-  document.querySelectorAll('[data-i18n]').forEach(function(el){el.textContent=I18N[lang][el.dataset.i18n]||el.textContent});
+  document.querySelectorAll('[data-i18n]').forEach(function(el){
+    var v=I18N[lang][el.dataset.i18n]; if(v) el.textContent=v;
+  });
+  var sr=document.getElementById('search'); if(sr&&I18N[lang].search_ph) sr.placeholder=I18N[lang].search_ph;
 };
 /* ring, countdown, warning, last online */
 var _renderUsage=renderUsage;
@@ -588,11 +614,12 @@ function countryOf(name){
 function applyCountry(name){
   var key=countryOf(name); if(!key)return;
   var c=COUNTRIES[key];
+  var ct=(SC_OPTS.country_texts&&SC_OPTS.country_texts[key])||null;
   document.getElementById('flagBar').style.background='linear-gradient(90deg,'+c.colors.join(',')+')';
   document.getElementById('countrySym').textContent=c.sym;
   document.getElementById('countryName').textContent=key;
-  document.getElementById('countrySub').textContent=c.sub;
-  document.getElementById('countryFact').textContent=c.facts[Math.floor(Math.random()*c.facts.length)];
+  document.getElementById('countrySub').textContent=(ct&&ct.sub)?ct.sub:c.sub;
+  document.getElementById('countryFact').textContent=(ct&&ct.fact)?ct.fact:c.facts[Math.floor(Math.random()*c.facts.length)];
   document.getElementById('countryCard').classList.add('show');
   var imgs=COUNTRY_IMG[key]; var pick=imgs?imgs[Math.floor(Math.random()*imgs.length)]:null; if(pick)document.getElementById('countryHero').style.backgroundImage='url('+pick+')';
   var bg=document.getElementById('countryBg');

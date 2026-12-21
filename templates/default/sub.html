@@ -178,6 +178,7 @@ details ol{margin:10px 18px 2px;line-height:2.1;font-size:14px;color:var(--muted
   #countryCard.show .country-hero{animation:kenburns 9s ease-in-out infinite alternate}
   @keyframes kenburns{from{background-size:105%}to{background-size:118%}}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  @media (max-width:420px){.apps,.btns{grid-template-columns:1fr}.tabs button{font-size:13.5px;padding:11px 4px}.hero .big{font-size:44px}.ringwrap{flex-direction:column;text-align:center}.ringinfo{width:100%}}
 body{font-size:100%}
 .card{border-radius:26px}
 .wrap>*{margin-bottom:18px}
@@ -209,12 +210,12 @@ font-size:15px;padding:13px 6px;border-radius:13px;cursor:pointer;transition:.25
   </div>
 
   
-  <nav class="tabs" id="mainTabs">
-    <button data-tab="sub" class="active">اشتراک</button>
-    <button data-tab="apps">اپلیکیشن‌ها</button>
-    <button data-tab="configs">کانفیگ‌ها<span class="badge" id="tabCfgCount">{{ len .links }}</span></button>
+  <nav class="tabs" id="mainTabs" role="tablist" aria-label="بخش‌های اشتراک">
+    <button data-tab="sub" role="tab" aria-selected="true" class="active">اشتراک</button>
+    <button data-tab="apps" role="tab" aria-selected="false">اپلیکیشن‌ها</button>
+    <button data-tab="configs" role="tab" aria-selected="false">کانفیگ‌ها<span class="badge" id="tabCfgCount">{{ len .links }}</span></button>
   </nav>
-  <div class="card warn" id="warnBox"><b id="warnTitle">⚠️ اشتراک شما رو به اتمام است</b><div id="warnText" style="margin-top:6px"></div><a class="btn" href="https://t.me/EPN0bot" target="_blank">تمدید از ربات</a></div>
+  <div class="card warn" id="warnBox" role="alert"><b id="warnTitle">⚠️ اشتراک شما رو به اتمام است</b><div id="warnText" style="margin-top:6px"></div><a class="btn" href="https://t.me/EPN0bot" target="_blank">تمدید از ربات</a></div>
   
   <div class="card" id="countryCard">
     <div class="country-hero" id="countryHero"><div class="country-head"><div class="country-sym" id="countrySym">🌍</div><div><h3 id="countryName"></h3><p id="countrySub"></p></div></div></div>
@@ -226,7 +227,7 @@ font-size:15px;padding:13px 6px;border-radius:13px;cursor:pointer;transition:.25
 
   <div class="card" data-sec="usage">
     
-    <div class="hero"><div class="big" id="heroRemained">{{ .remained }}</div><div class="cap">حجم باقی‌مانده اشتراک شما</div></div>
+    <div class="hero"><div class="big" id="heroRemained">{{ .remained }}</div><div class="cap" data-t="hero_cap">حجم باقی‌مانده اشتراک شما</div></div>
     <div class="route"><span>ایران</span><span class="line"></span><span class="plane">✈️</span><span class="line"></span><span>۲۵ کشور</span></div>
     <div class="status">
       <span class="pill {{ if .enabled }}on{{ else }}off{{ end }}"><span class="dot"></span>{{ if .enabled }}اشتراک فعال{{ else }}اشتراک غیرفعال{{ end }}</span>
@@ -259,7 +260,7 @@ font-size:15px;padding:13px 6px;border-radius:13px;cursor:pointer;transition:.25
 
 
   <div class="card" data-sec="sublink">
-    <h2>لینک اشتراک (Subscription)</h2>
+    <h2 data-t="sublink_title">لینک اشتراک (Subscription)</h2>
     <div class="url" id="subUrl">{{ .subUrl }}</div>
     <button class="btn primary" onclick="copyText(document.getElementById('subUrl').textContent.trim(),this)">📋 کپی لینک اشتراک</button>
     <div class="btns" style="margin-top:10px">
@@ -271,7 +272,7 @@ font-size:15px;padding:13px 6px;border-radius:13px;cursor:pointer;transition:.25
       <div id="qrcode"></div>
       <div style="flex:1;min-width:180px"><b>اسکن کنید</b><p style="color:var(--muted);font-size:13px;line-height:1.9;margin-top:4px">با دوربین گوشی یا داخل اپ، QR را اسکن کنید تا اشتراک خودکار اضافه شود.</p></div>
     </div>
-    <h2 style="margin-top:16px">ایمپورت مستقیم به اپ</h2>
+    <h2 style="margin-top:16px" data-t="import_title">ایمپورت مستقیم به اپ</h2>
     <div class="apps" id="appBtns"></div>
   </div>
 
@@ -303,7 +304,7 @@ font-size:15px;padding:13px 6px;border-radius:13px;cursor:pointer;transition:.25
 
 
   <div class="card" data-sec="plans">
-    <h2>پلن‌های تمدید و خرید</h2>
+    <h2 data-t="plans_title">پلن‌های تمدید و خرید</h2>
 <div class="plan"><div><b>🌍 مولتی لوکیشن ۱۰ گیگ</b><br><span>۳۰ روزه — ۱۲ لوکیشن محبوب</span></div><span><b>۸۰٬۰۰۰ تومان</b></span><a href="https://t.me/EPN0bot" target="_blank">خرید</a></div>
 <div class="plan pop"><div><b>🌍 مولتی لوکیشن ۳۰ گیگ</b><span class="badge">پیشنهاد ما</span><br><span>۳۰ روزه — ۱۲ لوکیشن محبوب</span></div><span><b>۲۱۰٬۰۰۰ تومان</b></span><a href="https://t.me/EPN0bot" target="_blank">خرید</a></div>
 <div class="plan"><div><b>🌍 مولتی لوکیشن ۵۰ گیگ</b><br><span>۳۰ روزه — ۱۲ لوکیشن محبوب</span></div><span><b>۳۲۵٬۰۰۰ تومان</b></span><a href="https://t.me/EPN0bot" target="_blank">خرید</a></div>
@@ -314,7 +315,7 @@ font-size:15px;padding:13px 6px;border-radius:13px;cursor:pointer;transition:.25
 
 
   <div class="card" data-sec="tutorial">
-    <h2>آموزش اتصال</h2>
+    <h2 data-t="tutorial_title">آموزش اتصال</h2>
     <details><summary>📱 اندروید (v2rayNG / Hiddify)</summary><ol><li>اپ را از گوگل‌پلی نصب کنید.</li><li>دکمه «ایمپورت مستقیم» همین صفحه را بزنید یا لینک ساب را کپی کنید.</li><li>در اپ، + و سپس Import from clipboard را بزنید.</li><li>یک لوکیشن انتخاب و دکمه اتصال را بزنید.</li></ol></details>
     <details><summary>🍎 آیفون (Streisand / V2Box)</summary><ol><li>Streisand یا V2Box را از اپ‌استور نصب کنید.</li><li>دکمه ایمپورت مستقیم همین صفحه را بزنید.</li><li>اجازه افزودن VPN را تأیید کنید و متصل شوید.</li></ol></details>
     <details><summary>💻 ویندوز (Hiddify / v2rayN)</summary><ol><li>Hiddify را نصب کنید.</li><li>لینک ساب را کپی و در اپ Import from clipboard کنید.</li><li>لوکیشن را انتخاب و Connect را بزنید.</li></ol></details>
@@ -326,22 +327,22 @@ font-size:15px;padding:13px 6px;border-radius:13px;cursor:pointer;transition:.25
   </div>
   {{ if .subSupportUrl }}<a class="btn ghost" href="{{ .subSupportUrl }}" target="_blank">🛟 پشتیبانی</a>{{ end }}
 
-  <footer>EPN VPN — سریع، پایدار، بدون قطعی<br>برای تمدید یا خرید حجم بیشتر از ربات استفاده کنید.</footer>
+  <footer>EPN VPN — <span data-t="footer_note">سریع، پایدار، بدون قطعی</span><br>برای تمدید یا خرید حجم بیشتر از ربات استفاده کنید.</footer>
 </div>
 
 
 
   <div class="card" data-sec="chart">
-    <h2>📈 نمودار مصرف ۷ روز اخیر</h2>
+    <h2 data-t="chart_title">📈 نمودار مصرف ۷ روز اخیر</h2>
     <div id="chartBox" style="margin-top:10px"></div>
     <div id="chartNote" style="color:var(--muted);font-size:12px;margin-top:8px"></div>
   </div>
 
 <div class="stickybar">
   <button class="btn primary" onclick="copyText(document.getElementById('subUrl').textContent.trim(),this)">📋 کپی لینک اشتراک</button>
-  <a class="btn ghost" href="https://t.me/EPN0bot" target="_blank" style="background:rgba(7,41,58,.85)">تمدید اشتراک</a>
+  <a class="btn ghost" href="https://t.me/EPN0bot" target="_blank" style="background:rgba(7,41,58,.85)" data-t="renew_btn">تمدید اشتراک</a>
 </div>
-<div class="toast" id="toast">کپی شد ✓</div>
+<div class="toast" id="toast" role="status" aria-live="polite">کپی شد ✓</div>
 
 <script>
 /* QRCode.js (MIT) — davidshimjs */
@@ -352,11 +353,12 @@ var totalByte = {{ .totalByte }}, dlByte = {{ .downloadByte }}, ulByte = {{ .upl
 var expireSec = {{ .expire }};
 function faNum(n){return Number(n).toLocaleString('fa-IR')}
 function renderUsage(){
-  var used = dlByte + ulByte, pct = totalByte > 0 ? Math.min(100, used/totalByte*100) : 0;
+  var used = (Number(dlByte)||0) + (Number(ulByte)||0), tot = Number(totalByte)||0;
+  var pct = tot > 0 ? Math.min(100, used/tot*100) : 0;
   var bar = document.getElementById('usageBar');
   bar.style.width = pct + '%';
-  if(pct >= 85) bar.classList.add('hot');
-  document.getElementById('pctTxt').textContent = totalByte > 0 ? faNum(pct.toFixed(1)) + '٪ مصرف شده' : 'حجم نامحدود';
+  bar.classList.toggle('hot', pct >= 85);
+  document.getElementById('pctTxt').textContent = tot > 0 ? faNum(pct.toFixed(1)) + '٪ مصرف شده' : 'حجم نامحدود';
 }
 function renderExpire(){
   var e = document.getElementById('expireTxt'), l = document.getElementById('leftTxt');
@@ -412,7 +414,13 @@ function copyText(text, btn){
     navigator.clipboard.writeText(text).then(done).catch(fallback);
   } else fallback();
 }
+function showMsg(msg){
+  var t = document.getElementById('toast'), old = t.textContent;
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show'); setTimeout(function(){t.textContent=old;},300);},2000);
+}
 async function refreshStatus(){
+  if(document.hidden || window.location.pathname === '/preview') return;
   try{
     var res = await fetch(window.location.pathname + '?format=info');
     if(!res.ok) return;
@@ -421,7 +429,10 @@ async function refreshStatus(){
     if(typeof info.uploadByte === 'number') ulByte = info.uploadByte;
     if(typeof info.totalByte === 'number') totalByte = info.totalByte;
     if(info.used) document.getElementById('usedTxt').textContent = info.used;
-    if(info.remained) document.getElementById('remainedTxt').textContent = info.remained;
+    if(info.remained){
+      document.getElementById('remainedTxt').textContent = info.remained;
+      var hr = document.getElementById('heroRemained'); if(hr) hr.textContent = info.remained;
+    }
     if(info.download) document.getElementById('dlTxt').textContent = info.download;
     if(info.upload) document.getElementById('ulTxt').textContent = info.upload;
     var pill = document.getElementById('onlinePill');
@@ -435,7 +446,8 @@ renderUsage(); renderExpire();
 var lastOnlineMs = {{ .lastOnline }};
 var subUrlVal = document.getElementById('subUrl').textContent.trim();
 try{ new QRCode(document.getElementById('qrcode'),{text:subUrlVal,width:150,height:150,correctLevel:QRCode.CorrectLevel.M}); }catch(e){}
-var apps=[
+var SC_OPTS=/*__SC_OPTS__*/{};
+var apps=(Array.isArray(SC_OPTS.apps)&&SC_OPTS.apps.length)?SC_OPTS.apps:[
  ['v2rayNG (اندروید)','v2rayng://install-config?url='],
  ['Hiddify','hiddify://install-config?url='],
  ['Streisand (آیفون)','streisand://import/'],
@@ -451,9 +463,13 @@ apps.forEach(function(a){
   appBox.appendChild(link);
 });
 function allLinks(){return Array.prototype.map.call(document.querySelectorAll('.cfg'),function(el){return el.dataset.link})}
-document.getElementById('copyAllBtn').onclick=function(){copyText(allLinks().join('\n'),this)};
+document.getElementById('copyAllBtn').onclick=function(){
+  var ls=allLinks(); if(!ls.length){showMsg('کانفیگی برای کپی نیست');return;}
+  copyText(ls.join('\n'),this);
+};
 document.getElementById('dlBtn').onclick=function(){
-  var blob=new Blob([allLinks().join('\n')],{type:'text/plain'});
+  var ls=allLinks(); if(!ls.length){showMsg('کانفیگی برای دانلود نیست');return;}
+  var blob=new Blob([ls.join('\n')],{type:'text/plain'});
   var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='epn-configs.txt'; a.click();
 };
 document.getElementById('shareBtn').onclick=function(){
@@ -487,7 +503,7 @@ applyFavs();
 var themeBtn=document.getElementById('themeBtn');
 function setTheme(t){document.body.classList.toggle('light',t==='light');themeBtn.textContent=t==='light'?'🌙':'☀️';try{localStorage.setItem('epn-theme',t)}catch(e){}}
 themeBtn.onclick=function(){setTheme(document.body.classList.contains('light')?'dark':'light')};
-try{setTheme(localStorage.getItem('epn-theme')||'dark')}catch(e){}
+try{setTheme(localStorage.getItem('epn-theme')||SC_OPTS.default_mode||'dark')}catch(e){}
 var I18N={fa:{subtitle:'صفحه اشتراک شما — حجم، زمان و کانفیگ‌ها'},en:{subtitle:'Your subscription — traffic, time and configs'}};
 var lang='fa';
 document.getElementById('langBtn').onclick=function(){
@@ -501,18 +517,33 @@ document.getElementById('langBtn').onclick=function(){
 var _renderUsage=renderUsage;
 renderUsage=function(){
   _renderUsage();
-  var used=dlByte+ulByte, pct=totalByte>0?Math.min(100,used/totalByte*100):0;
+  var used=(Number(dlByte)||0)+(Number(ulByte)||0), tot=Number(totalByte)||0;
+  var pct=tot>0?Math.min(100,used/tot*100):0;
   document.getElementById('ringFg').style.strokeDashoffset=(326.7*(1-pct/100)).toFixed(1);
   document.getElementById('ringPct').textContent=faNum(pct.toFixed(0))+'٪';
-  var warn=document.getElementById('warnBox'), wt=document.getElementById('warnText');
-  var lowVol=totalByte>0&&(totalByte-used)/totalByte<0.2;
-  var lowTime=expireSec&&(expireSec*1000-Date.now())<3*86400000&&(expireSec*1000>Date.now());
-  if(lowVol||lowTime){
+  var warn=document.getElementById('warnBox'), wTitle=document.getElementById('warnTitle'), wt=document.getElementById('warnText');
+  var wVol=(typeof SC_OPTS.warn_volume_pct==='number')?SC_OPTS.warn_volume_pct:20;
+  var wDays=(typeof SC_OPTS.warn_days==='number')?SC_OPTS.warn_days:3;
+  var isExhausted=tot>0&&used>=tot;
+  var isExpired=expireSec&&expireSec*1000<=Date.now();
+  var lowVol=wVol>0&&tot>0&&(tot-used)/tot<(wVol/100);
+  var lowTime=wDays>0&&expireSec&&(expireSec*1000-Date.now())<wDays*86400000&&(expireSec*1000>Date.now());
+  if(isExpired||isExhausted||lowVol||lowTime){
     warn.classList.add('show');
-    wt.textContent=lowVol?'حجم باقی‌مانده کمتر از ۲۰٪ است. برای قطع نشدن، همین حالا تمدید کنید.':'کمتر از ۳ روز تا انقضای اشتراک مانده است.';
+    if(isExpired){
+      wTitle.textContent='⛔ اشتراک شما منقضی شده است';
+      wt.textContent='برای فعال‌سازی مجدد، اشتراک خود را از ربات تمدید کنید.';
+    } else if(isExhausted){
+      wTitle.textContent='⛔ حجم اشتراک شما به پایان رسیده است';
+      wt.textContent='برای ادامه استفاده، حجم جدید خریداری یا تمدید کنید.';
+    } else {
+      wTitle.textContent='⚠️ اشتراک شما رو به اتمام است';
+      wt.textContent=lowVol?'حجم باقی‌مانده کمتر از '+faNum(wVol)+'٪ است. برای قطع نشدن، همین حالا تمدید کنید.':'کمتر از '+faNum(wDays)+' روز تا انقضای اشتراک مانده است.';
+    }
   } else warn.classList.remove('show');
 };
 function renderCountdown(){
+  if(document.hidden)return;
   var el=document.getElementById('countdownTxt');
   if(!expireSec){el.textContent='نامحدود';return}
   var ms=expireSec*1000-Date.now();
@@ -596,6 +627,8 @@ document.querySelectorAll('.cfg').forEach(function(el){
   function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}}
   function fmt(b){if(b>=1073741824)return (b/1073741824).toFixed(1)+' GB';if(b>=1048576)return Math.round(b/1048576)+' MB';return Math.round(b/1024)+' KB'}
   function draw(){
+    var cs=getComputedStyle(document.documentElement);
+    var CL=(cs.getPropertyValue('--chart-line')||'').trim()||'#38bdf8',CD=(cs.getPropertyValue('--chart-dot')||'').trim()||'#22d3ee';
     var hist=load(),today=new Date();today.setHours(0,0,0,0);
     var usedNow=dlByte+ulByte;
     hist[today.getTime()]=usedNow;
@@ -619,14 +652,14 @@ document.querySelectorAll('.cfg').forEach(function(el){
     var dots=pts.map(function(p,i){
       var pct=totalByte>0?(days[i]/totalByte*100):0;
       var pctTxt=pct>=10?pct.toFixed(0)+'%':pct.toFixed(1)+'%';
-      return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="5" fill="#22d3ee"/>'
+      return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="5" fill="'+CD+'"/>'
       +'<text x="'+p[0]+'" y="'+(p[1]-12)+'" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">'+pctTxt+'</text>'
       +'<text x="'+p[0]+'" y="'+(H-8)+'" fill="#9fd8c9" font-size="12" text-anchor="middle">'+labels[i]+'</text>'}).join('');
     document.getElementById('chartBox').innerHTML=
       '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;direction:ltr">'
       +'<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1">'
-      +'<stop offset="0" stop-color="#22d3ee" stop-opacity=".45"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></linearGradient></defs>'
-      +grid+'<path d="'+area+'" fill="url(#cg)"/><path d="'+path+'" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linejoin="round"/>'+dots+'</svg>';
+      +'<stop offset="0" stop-color="'+CD+'" stop-opacity=".45"/><stop offset="1" stop-color="'+CD+'" stop-opacity="0"/></linearGradient></defs>'
+      +grid+'<path d="'+area+'" fill="url(#cg)"/><path d="'+path+'" fill="none" stroke="'+CL+'" stroke-width="3" stroke-linejoin="round"/>'+dots+'</svg>';
     var known=Object.keys(hist).length;
     document.getElementById('chartNote').textContent=known<2
       ?'از امروز مصرفت ثبت می‌شه؛ هر روز که صفحه رو باز کنی نمودار کامل‌تر می‌شه.'
@@ -641,14 +674,22 @@ document.querySelectorAll('.cfg').forEach(function(el){
   var MAP={sub:['usage','chart','plans'],apps:['sublink','tutorial'],configs:['configs']};
   var btns=document.querySelectorAll('#mainTabs button');
   function show(tab){
-    btns.forEach(function(b){b.classList.toggle('active',b.dataset.tab===tab)});
+    btns.forEach(function(b){var on=b.dataset.tab===tab;b.classList.toggle('active',on);b.setAttribute('aria-selected',on?'true':'false');});
     document.querySelectorAll('[data-sec]').forEach(function(sec){
       sec.style.display=MAP[tab].indexOf(sec.dataset.sec)>=0?'':'none';});
     var cc=document.getElementById('countryCard');
     if(cc&&tab!=='configs')cc.classList.remove('show');
     window.scrollTo({top:0,behavior:'smooth'});
   }
-  btns.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.tab)})});
+  btns.forEach(function(b,i){
+    b.addEventListener('click',function(){show(b.dataset.tab)});
+    b.addEventListener('keydown',function(e){
+      if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+        e.preventDefault();var next=(i+(e.key==='ArrowLeft'?1:-1)+btns.length)%btns.length;
+        btns[next].focus();show(btns[next].dataset.tab);
+      }
+    });
+  });
   show('sub');
 })();
 </script>
