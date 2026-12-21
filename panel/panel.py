@@ -2,7 +2,7 @@
 """Sanaei Template mini panel: edit the whole subscription template from a web UI.
 Stdlib only. Env: PANEL_TOKEN, PANEL_PORT (8899), THEME_DIR (/etc/x-ui/sub_templates/epn),
 APP_DIR (folder containing src/, images/, config.json)."""
-import base64, gzip, html, json, os, re, secrets
+import base64, copy, gzip, html, json, os, py_compile, re, secrets
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
@@ -25,18 +25,20 @@ DEFAULT = {
   {'name':'🤝 نمایندگی فروش','desc':'حجم را گیگی ۳٬۵۰۰ بخرید و با ربات خودتان بفروشید','price':'','btn':'درخواست','pop':False}]}
 
 def cfg_path(): return os.path.join(APP, 'config.json')
+def _write_json(p, obj):
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    tmp = p + '.tmp'
+    with open(tmp, 'w') as f:
+        json.dump(obj, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, p)
+
 def load_cfg():
-    c = dict(DEFAULT)
+    c = copy.deepcopy(DEFAULT)
     p = tpl_cfg_path(active_tpl())
     if os.path.exists(p): c.update(json.load(open(p)))
     return c
 def save_cfg(c):
-    p = tpl_cfg_path(active_tpl())
-    os.makedirs(os.path.dirname(p), exist_ok=True)
-    tmp = p + '.tmp'
-    with open(tmp, 'w') as f:
-        json.dump(c, f, ensure_ascii=False, indent=1)
-    os.replace(tmp, p)
+    _write_json(tpl_cfg_path(active_tpl()), c)
 
 def tpl_dir(): 
     d = os.path.join(APP, 'templates'); os.makedirs(d, exist_ok=True); return d
@@ -650,6 +652,7 @@ renderTpls=async function(){const d=await(await fetch('/api/templates?token='+T)
   `<div class="sec"><span>${n===d.active?'✅':'🎨'}</span><span dir="ltr">${esc(n)}</span>
   <div class="tpl-acts">
   <button type="button" title="پیش‌نمایش" onclick="previewTpl('${esc(n)}')">👁</button>
+  <button type="button" title="کپی این قالب" onclick="dupTpl('${esc(n)}')">کپی</button>
   ${n!==d.active?`<button type="button" onclick="tplAct('activate','${esc(n)}')">فعال کن</button>`:''}
   ${n!=='default'?`<button type="button" onclick="renameTpl('${esc(n)}')">تغییر نام</button>`:''}
   ${n!=='default'&&n!==d.active?`<button type="button" onclick="if(confirm('قالب «${esc(n)}» حذف شود؟'))tplAct('delete','${esc(n)}')">حذف</button>`:''}
@@ -696,6 +699,13 @@ async function renameTpl(oldName){
  try{const r=await(await fetch('/api/templates?token='+T,{method:'POST',body:JSON.stringify({action:'rename',name:oldName,new_name:nw})})).json();
   if(!r.ok){toast('❌ خطا: '+(r.error||'تغییر نام انجام نشد'));return;}
   markDirty(false);toast('✅ نام قالب تغییر کرد');load();}
+ catch(e){toast('❌ خطای ارتباط با سرور');}}
+async function dupTpl(srcName){
+ const nw=(prompt('نام نسخه کپی (انگلیسی، عدد، - و _):',srcName+'-copy')||'').trim();
+ if(!nw)return;
+ try{const r=await(await fetch('/api/templates?token='+T,{method:'POST',body:JSON.stringify({action:'duplicate',name:srcName,new_name:nw})})).json();
+  if(!r.ok){toast('❌ خطا: '+(r.error||'کپی انجام نشد'));return;}
+  markDirty(false);toast('✅ قالب کپی و فعال شد');load();}
  catch(e){toast('❌ خطای ارتباط با سرور');}}
 async function copyTplJson(){
  try{const txt=JSON.stringify(cfg,null,1);
@@ -1202,6 +1212,16 @@ class H(BaseHTTPRequestHandler):
         if u.path == '/api/config': return self.send_b(json.dumps(load_cfg(), ensure_ascii=False), 'application/json')
         if u.path == '/api/templates':
             return self.send_b(json.dumps(list_tpls(), ensure_ascii=False), 'application/json')
+        if u.path == '/api/health':
+            sub_p = os.path.join(THEME_DIR, 'sub.html')
+            sub_ok = os.path.exists(sub_p)
+            return self.send_b(json.dumps({
+                'ok': True,
+                'active': active_tpl(),
+                'templates_count': len(list_tpls()['templates']),
+                'sub_exists': sub_ok,
+                'sub_kb': os.path.getsize(sub_p) // 1024 if sub_ok else 0,
+            }, ensure_ascii=False), 'application/json')
         if u.path == '/api/export':
             name = re.sub(r'[^\w\-]', '', parse_qs(u.query).get('name', [''])[0])
             pth = tpl_cfg_path(name)
@@ -1264,10 +1284,24 @@ class H(BaseHTTPRequestHandler):
                 req = json.loads(body); act = req.get('action'); name = re.sub(r'[^\w\-]', '', req.get('name', ''))[:40]
                 if act == 'create':
                     if not name: raise ValueError('نام قالب باید با حروف انگلیسی، عدد، - یا _ باشد')
-                    os.makedirs(os.path.join(tpl_dir(), name), exist_ok=True)
-                    base = load_cfg() if req.get('from_current') else dict(DEFAULT)
-                    json.dump(base, open(tpl_cfg_path(name), 'w'), ensure_ascii=False, indent=1)
+                    dst_dir = os.path.join(tpl_dir(), name)
+                    os.makedirs(dst_dir, exist_ok=True)
+                    base = load_cfg() if req.get('from_current') else copy.deepcopy(DEFAULT)
+                    if req.get('from_current') and base.get('raw'):
+                        import shutil
+                        src_raw = os.path.join(tpl_dir(), active_tpl(), 'raw.html')
+                        if os.path.exists(src_raw): shutil.copy2(src_raw, os.path.join(dst_dir, 'raw.html'))
+                    _write_json(tpl_cfg_path(name), base)
                     set_active(name); build(load_cfg())
+                elif act == 'duplicate':
+                    new = re.sub(r'[^\w\-]', '', req.get('new_name', ''))[:40]
+                    src_dir = os.path.join(tpl_dir(), name)
+                    dst_dir = os.path.join(tpl_dir(), new)
+                    if not name or not os.path.isdir(src_dir): raise ValueError('قالب مبدأ پیدا نشد')
+                    if not new: raise ValueError('نام جدید باید با حروف انگلیسی، عدد، - یا _ باشد')
+                    if os.path.exists(dst_dir): raise ValueError('قالبی با این نام از قبل وجود دارد')
+                    import shutil; shutil.copytree(src_dir, dst_dir)
+                    set_active(new); build(load_cfg())
                 elif act == 'preset_henzo':
                     name = name or 'henzo-style'
                     os.makedirs(os.path.join(tpl_dir(), name), exist_ok=True)
@@ -1344,27 +1378,33 @@ class H(BaseHTTPRequestHandler):
             except Exception as e:
                 return self.send_b(json.dumps({'ok': False, 'error': str(e)}), 'application/json')
         if u.path == '/api/update':
+            import io, tarfile, urllib.request, shutil, subprocess
+            tmp = os.path.join(APP, '.update-tmp')
             try:
-                import io, tarfile, urllib.request, shutil, subprocess
                 url = 'https://github.com/Esbyd/SubCraft/archive/refs/heads/main.tar.gz'
                 data = urllib.request.urlopen(url, timeout=60).read()
                 tf = tarfile.open(fileobj=io.BytesIO(data), mode='r:gz')
-                tmp = os.path.join(APP, '.update-tmp')
                 shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
-                tf.extractall(tmp)
+                try: tf.extractall(tmp, filter='data')
+                except TypeError: tf.extractall(tmp)
                 root = os.path.join(tmp, os.listdir(tmp)[0])
+                cand = os.path.join(root, 'panel', 'panel.py')
+                if not os.path.exists(cand): raise ValueError('بسته آپدیت ناقص است')
+                py_compile.compile(cand, doraise=True)
                 for item in ['panel', 'src', 'images', 'presets', 'build.py', 'install.sh', 'README.md']:
                     srcp = os.path.join(root, item); dst = os.path.join(APP, item)
                     if os.path.isdir(srcp):
                         shutil.rmtree(dst, ignore_errors=True); shutil.copytree(srcp, dst)
                     elif os.path.exists(srcp): shutil.copy2(srcp, dst)
-                shutil.rmtree(tmp, ignore_errors=True)
+                _CACHE['src_mt'] = 0; _CACHE['img_mt'] = 0
                 build(load_cfg())
                 subprocess.Popen(['systemd-run', '--on-active=2s', 'systemctl', 'restart', 'sanaei-panel'],
                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 return self.send_b(json.dumps({'ok': True}), 'application/json')
             except Exception as e:
                 return self.send_b(json.dumps({'ok': False, 'error': str(e)}), 'application/json')
+            finally:
+                shutil.rmtree(tmp, ignore_errors=True)
         if u.path == '/api/photo':
             m = re.search(rb'name="name"\r\n\r\n([^\r\n]+)', body)
             f = re.search(rb'name="file"; filename="[^"]*"\r\nContent-Type: [^\r\n]+\r\n\r\n(.*)\r\n--', body, re.S)
