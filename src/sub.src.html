@@ -178,6 +178,7 @@ details ol{margin:10px 18px 2px;line-height:2.1;font-size:14px;color:var(--muted
   #countryCard.show .country-hero{animation:kenburns 9s ease-in-out infinite alternate}
   @keyframes kenburns{from{background-size:105%}to{background-size:118%}}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  @media (max-width:420px){.apps,.btns{grid-template-columns:1fr}.tabs button{font-size:13.5px;padding:11px 4px}.hero .big{font-size:44px}.ringwrap{flex-direction:column;text-align:center}.ringinfo{width:100%}}
 __CUSTOM_CSS__
 
 
@@ -203,12 +204,12 @@ font-size:15px;padding:13px 6px;border-radius:13px;cursor:pointer;transition:.25
   </div>
 
   
-  <nav class="tabs" id="mainTabs">
-    <button data-tab="sub" class="active">اشتراک</button>
-    <button data-tab="apps">اپلیکیشن‌ها</button>
-    <button data-tab="configs">کانفیگ‌ها<span class="badge" id="tabCfgCount">{{ len .links }}</span></button>
+  <nav class="tabs" id="mainTabs" role="tablist" aria-label="بخش‌های اشتراک">
+    <button data-tab="sub" role="tab" aria-selected="true" class="active">اشتراک</button>
+    <button data-tab="apps" role="tab" aria-selected="false">اپلیکیشن‌ها</button>
+    <button data-tab="configs" role="tab" aria-selected="false">کانفیگ‌ها<span class="badge" id="tabCfgCount">{{ len .links }}</span></button>
   </nav>
-  <div class="card warn" id="warnBox"><b id="warnTitle">⚠️ اشتراک شما رو به اتمام است</b><div id="warnText" style="margin-top:6px"></div><a class="btn" href="__BOT_URL__" target="_blank">تمدید از ربات</a></div>
+  <div class="card warn" id="warnBox" role="alert"><b id="warnTitle">⚠️ اشتراک شما رو به اتمام است</b><div id="warnText" style="margin-top:6px"></div><a class="btn" href="__BOT_URL__" target="_blank">تمدید از ربات</a></div>
   
   <div class="card" id="countryCard">
     <div class="country-hero" id="countryHero"><div class="country-head"><div class="country-sym" id="countrySym">🌍</div><div><h3 id="countryName"></h3><p id="countrySub"></p></div></div></div>
@@ -331,7 +332,7 @@ __PLANS_HTML__
   <button class="btn primary" onclick="copyText(document.getElementById('subUrl').textContent.trim(),this)">📋 کپی لینک اشتراک</button>
   <a class="btn ghost" href="__BOT_URL__" target="_blank" style="background:rgba(7,41,58,.85)" data-t="renew_btn">تمدید اشتراک</a>
 </div>
-<div class="toast" id="toast">کپی شد ✓</div>
+<div class="toast" id="toast" role="status" aria-live="polite">کپی شد ✓</div>
 
 <script>
 /* QRCode.js (MIT) — davidshimjs */
@@ -342,11 +343,12 @@ var totalByte = {{ .totalByte }}, dlByte = {{ .downloadByte }}, ulByte = {{ .upl
 var expireSec = {{ .expire }};
 function faNum(n){return Number(n).toLocaleString('fa-IR')}
 function renderUsage(){
-  var used = dlByte + ulByte, pct = totalByte > 0 ? Math.min(100, used/totalByte*100) : 0;
+  var used = (Number(dlByte)||0) + (Number(ulByte)||0), tot = Number(totalByte)||0;
+  var pct = tot > 0 ? Math.min(100, used/tot*100) : 0;
   var bar = document.getElementById('usageBar');
   bar.style.width = pct + '%';
-  if(pct >= 85) bar.classList.add('hot');
-  document.getElementById('pctTxt').textContent = totalByte > 0 ? faNum(pct.toFixed(1)) + '٪ مصرف شده' : 'حجم نامحدود';
+  bar.classList.toggle('hot', pct >= 85);
+  document.getElementById('pctTxt').textContent = tot > 0 ? faNum(pct.toFixed(1)) + '٪ مصرف شده' : 'حجم نامحدود';
 }
 function renderExpire(){
   var e = document.getElementById('expireTxt'), l = document.getElementById('leftTxt');
@@ -402,7 +404,13 @@ function copyText(text, btn){
     navigator.clipboard.writeText(text).then(done).catch(fallback);
   } else fallback();
 }
+function showMsg(msg){
+  var t = document.getElementById('toast'), old = t.textContent;
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show'); setTimeout(function(){t.textContent=old;},300);},2000);
+}
 async function refreshStatus(){
+  if(document.hidden || window.location.pathname === '/preview') return;
   try{
     var res = await fetch(window.location.pathname + '?format=info');
     if(!res.ok) return;
@@ -411,7 +419,10 @@ async function refreshStatus(){
     if(typeof info.uploadByte === 'number') ulByte = info.uploadByte;
     if(typeof info.totalByte === 'number') totalByte = info.totalByte;
     if(info.used) document.getElementById('usedTxt').textContent = info.used;
-    if(info.remained) document.getElementById('remainedTxt').textContent = info.remained;
+    if(info.remained){
+      document.getElementById('remainedTxt').textContent = info.remained;
+      var hr = document.getElementById('heroRemained'); if(hr) hr.textContent = info.remained;
+    }
     if(info.download) document.getElementById('dlTxt').textContent = info.download;
     if(info.upload) document.getElementById('ulTxt').textContent = info.upload;
     var pill = document.getElementById('onlinePill');
@@ -442,9 +453,13 @@ apps.forEach(function(a){
   appBox.appendChild(link);
 });
 function allLinks(){return Array.prototype.map.call(document.querySelectorAll('.cfg'),function(el){return el.dataset.link})}
-document.getElementById('copyAllBtn').onclick=function(){copyText(allLinks().join('\n'),this)};
+document.getElementById('copyAllBtn').onclick=function(){
+  var ls=allLinks(); if(!ls.length){showMsg('کانفیگی برای کپی نیست');return;}
+  copyText(ls.join('\n'),this);
+};
 document.getElementById('dlBtn').onclick=function(){
-  var blob=new Blob([allLinks().join('\n')],{type:'text/plain'});
+  var ls=allLinks(); if(!ls.length){showMsg('کانفیگی برای دانلود نیست');return;}
+  var blob=new Blob([ls.join('\n')],{type:'text/plain'});
   var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='epn-configs.txt'; a.click();
 };
 document.getElementById('shareBtn').onclick=function(){
@@ -492,20 +507,33 @@ document.getElementById('langBtn').onclick=function(){
 var _renderUsage=renderUsage;
 renderUsage=function(){
   _renderUsage();
-  var used=dlByte+ulByte, pct=totalByte>0?Math.min(100,used/totalByte*100):0;
+  var used=(Number(dlByte)||0)+(Number(ulByte)||0), tot=Number(totalByte)||0;
+  var pct=tot>0?Math.min(100,used/tot*100):0;
   document.getElementById('ringFg').style.strokeDashoffset=(326.7*(1-pct/100)).toFixed(1);
   document.getElementById('ringPct').textContent=faNum(pct.toFixed(0))+'٪';
-  var warn=document.getElementById('warnBox'), wt=document.getElementById('warnText');
+  var warn=document.getElementById('warnBox'), wTitle=document.getElementById('warnTitle'), wt=document.getElementById('warnText');
   var wVol=(typeof SC_OPTS.warn_volume_pct==='number')?SC_OPTS.warn_volume_pct:20;
   var wDays=(typeof SC_OPTS.warn_days==='number')?SC_OPTS.warn_days:3;
-  var lowVol=wVol>0&&totalByte>0&&(totalByte-used)/totalByte<(wVol/100);
+  var isExhausted=tot>0&&used>=tot;
+  var isExpired=expireSec&&expireSec*1000<=Date.now();
+  var lowVol=wVol>0&&tot>0&&(tot-used)/tot<(wVol/100);
   var lowTime=wDays>0&&expireSec&&(expireSec*1000-Date.now())<wDays*86400000&&(expireSec*1000>Date.now());
-  if(lowVol||lowTime){
+  if(isExpired||isExhausted||lowVol||lowTime){
     warn.classList.add('show');
-    wt.textContent=lowVol?'حجم باقی‌مانده کمتر از '+faNum(wVol)+'٪ است. برای قطع نشدن، همین حالا تمدید کنید.':'کمتر از '+faNum(wDays)+' روز تا انقضای اشتراک مانده است.';
+    if(isExpired){
+      wTitle.textContent='⛔ اشتراک شما منقضی شده است';
+      wt.textContent='برای فعال‌سازی مجدد، اشتراک خود را از ربات تمدید کنید.';
+    } else if(isExhausted){
+      wTitle.textContent='⛔ حجم اشتراک شما به پایان رسیده است';
+      wt.textContent='برای ادامه استفاده، حجم جدید خریداری یا تمدید کنید.';
+    } else {
+      wTitle.textContent='⚠️ اشتراک شما رو به اتمام است';
+      wt.textContent=lowVol?'حجم باقی‌مانده کمتر از '+faNum(wVol)+'٪ است. برای قطع نشدن، همین حالا تمدید کنید.':'کمتر از '+faNum(wDays)+' روز تا انقضای اشتراک مانده است.';
+    }
   } else warn.classList.remove('show');
 };
 function renderCountdown(){
+  if(document.hidden)return;
   var el=document.getElementById('countdownTxt');
   if(!expireSec){el.textContent='نامحدود';return}
   var ms=expireSec*1000-Date.now();
@@ -636,14 +664,22 @@ document.querySelectorAll('.cfg').forEach(function(el){
   var MAP={sub:['usage','chart','plans'],apps:['sublink','tutorial'],configs:['configs']};
   var btns=document.querySelectorAll('#mainTabs button');
   function show(tab){
-    btns.forEach(function(b){b.classList.toggle('active',b.dataset.tab===tab)});
+    btns.forEach(function(b){var on=b.dataset.tab===tab;b.classList.toggle('active',on);b.setAttribute('aria-selected',on?'true':'false');});
     document.querySelectorAll('[data-sec]').forEach(function(sec){
       sec.style.display=MAP[tab].indexOf(sec.dataset.sec)>=0?'':'none';});
     var cc=document.getElementById('countryCard');
     if(cc&&tab!=='configs')cc.classList.remove('show');
     window.scrollTo({top:0,behavior:'smooth'});
   }
-  btns.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.tab)})});
+  btns.forEach(function(b,i){
+    b.addEventListener('click',function(){show(b.dataset.tab)});
+    b.addEventListener('keydown',function(e){
+      if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+        e.preventDefault();var next=(i+(e.key==='ArrowLeft'?1:-1)+btns.length)%btns.length;
+        btns[next].focus();show(btns[next].dataset.tab);
+      }
+    });
+  });
   show('sub');
 })();
 </script>
