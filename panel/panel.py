@@ -543,6 +543,12 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .pro-pv-bar{background:rgba(4,18,26,.94)!important;border-bottom:1px solid var(--sc-line)!important}
 .pro-pv-bar button{transition:background .16s ease,color .16s ease,transform .12s ease}
 .pro-pv-bar button:hover:not(.active){background:rgba(255,255,255,.12)!important}
+.pro-guide-steps{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.pro-guide-steps button{background:rgba(46,230,168,.12);border:1px solid rgba(46,230,168,.35);color:#bdfbe3;border-radius:999px;padding:5px 11px;font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer;transition:background .15s}
+.pro-guide-steps button:hover{background:rgba(46,230,168,.24)}
+.pro-empty{text-align:center;padding:24px 16px;border-radius:14px;border:1px dashed rgba(159,216,201,.3);background:rgba(4,20,29,.45);color:#b4dfd3;font-size:13px;line-height:1.9;margin:8px 0 14px}
+.pro-empty button{margin-top:10px;background:rgba(56,189,248,.16);color:#bfe9ff;border:1px solid rgba(56,189,248,.45);border-radius:10px;padding:7px 14px;font-family:inherit;font-weight:700;cursor:pointer}
+.pro-tpl-tip{color:#b4dfd3;font-size:12px;background:rgba(56,189,248,.08);border:1px dashed rgba(56,189,248,.32);border-radius:12px;padding:10px 12px;margin:8px 0 4px;line-height:1.85}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:900px){
  header{flex-wrap:wrap;padding:10px 14px;gap:8px}
@@ -620,10 +626,13 @@ function markDirty(on=true){_dirty=on;const bar=document.getElementById('saveBar
  if(bd&&on&&cfg){const kb=Math.round(JSON.stringify(cfg).length/1024);
   bd.textContent=kb>400?`● ذخیره نشده (حجم ${kb} KB ⚠️)`:'● تغییرات ذخیره نشده';}}
 save=async function(){collectBase();
- const r=await(await fetch('/api/config?token='+T,{method:'POST',body:JSON.stringify(cfg)})).json();
- if(r.ok){markDirty(false);const kb=r.bytes?' ('+Math.round(r.bytes/1024)+' KB)':'';
-  toast('✅ ذخیره و روی پنل اعمال شد'+kb);livePreview();}
- else toast('❌ خطا در ذخیره: '+(r.error||'نامشخص'));};
+ try{const res=await fetch('/api/config?token='+T,{method:'POST',body:JSON.stringify(cfg)});
+  if(res.status===401||res.status===429){toast('❌ دسترسی غیرمجاز ('+res.status+')؛ لینک توکن را بررسی کنید');return;}
+  const r=await res.json();
+  if(r.ok){markDirty(false);const kb=r.bytes?' ('+Math.round(r.bytes/1024)+' KB)':'';
+   toast('✅ ذخیره و روی پنل اعمال شد'+kb);livePreview();}
+  else toast('❌ خطا در ذخیره: '+(r.error||'نامشخص'));}
+ catch(e){toast('❌ خطای ارتباط با سرور؛ اینترنت یا سرویس پنل را بررسی کنید');}};
 tplAct=async function(action,name){
  if(_dirty&&action!=='delete'&&!confirm('تغییرات ذخیره نشده‌ای دارید. ادامه دهید؟ (تغییرات فعلی از بین می‌روند)'))return;
  try{const r=await(await fetch('/api/templates?token='+T,{method:'POST',body:JSON.stringify({action,name})})).json();
@@ -656,7 +665,8 @@ renderTpls=async function(){const d=await(await fetch('/api/templates?token='+T)
   ${n!==d.active?`<button type="button" onclick="tplAct('activate','${esc(n)}')">فعال کن</button>`:''}
   ${n!=='default'?`<button type="button" onclick="renameTpl('${esc(n)}')">تغییر نام</button>`:''}
   ${n!=='default'&&n!==d.active?`<button type="button" onclick="if(confirm('قالب «${esc(n)}» حذف شود؟'))tplAct('delete','${esc(n)}')">حذف</button>`:''}
-  </div></div>`).join('');
+  </div></div>`).join('')
+  +(d.templates.length<=1?'<div class="pro-tpl-tip">💡 فعلاً فقط قالب <b>default</b> وجود دارد. برای آزمایش بی‌دردسر، با دکمه «کپی» یک نسخه جدید بسازید یا از لیست «قالب‌های آماده» پایین یکی را نصب کنید.</div>':'');
  /* show active template badge in header */
  const hdr=document.querySelector('header');
  if(hdr){let ab=document.getElementById('proActiveBadge');
@@ -969,7 +979,7 @@ async function proBgUpload(input){const f=input.files[0];if(!f)return;
  if(ps){const tb=document.createElement('div');tb.className='pro-toolbar';
   ps.parentElement.insertBefore(tb,ps);tb.appendChild(ps);
   const clr=document.createElement('button');clr.type='button';clr.textContent='×';clr.title='پاک کردن جستجو';clr.style.display='none';
-  clr.onclick=()=>{ps.value='';clr.style.display='none';showTab(curTab);};
+  clr.onclick=()=>{ps.value='';clr.style.display='none';const nm0=document.getElementById('proNoMatch');if(nm0)nm0.style.display='none';showTab(curTab);};
   tb.appendChild(clr);
   const bt=document.createElement('button');bt.type='button';bt.textContent='بستن همه';
   bt.onclick=()=>{const vis=[...sec.querySelectorAll('.card')].filter(c=>c.style.display!=='none');
@@ -978,17 +988,34 @@ async function proBgUpload(input){const f=input.files[0];if(!f)return;
    bt.textContent=anyOpen?'باز کردن همه':'بستن همه';};
   tb.appendChild(bt);
   tb.parentElement.insertBefore(menu,tb.nextSibling);
+  const nm=document.createElement('div');nm.id='proNoMatch';nm.className='pro-empty';nm.style.display='none';
+  nm.innerHTML='<div></div><button type="button">پاک کردن جستجو</button>';
+  nm.querySelector('button').onclick=()=>{ps.value='';clr.style.display='none';nm.style.display='none';showTab(curTab);};
   ps.oninput=()=>{const q=ps.value.trim();clr.style.display=q?'':'none';
-   if(!q){showTab(curTab);return;}
+   if(!q){nm.style.display='none';showTab(curTab);return;}
+   let total=0;
    sections.forEach(s=>{let any=false;
-    s.cards.forEach(c=>{const ok=c.textContent.includes(q);c.style.display=ok?'':'none';if(ok){c.classList.remove('closed');any=true;}});
-    s.head.style.display=any?'':'none';});};}
+    s.cards.forEach(c=>{const ok=c.textContent.includes(q);c.style.display=ok?'':'none';if(ok){c.classList.remove('closed');any=true;total++;}});
+    s.head.style.display=any?'':'none';});
+   nm.style.display=total?'none':'block';
+   if(!total)nm.firstChild.textContent='نتیجه‌ای برای «'+q+'» پیدا نشد.';};
+  menu.parentElement.insertBefore(nm,menu.nextSibling);}
  else sec.insertBefore(menu,sec.firstChild);
- /* dismissible quick-start guide */
+ /* dismissible 3-step quick-start guide */
  try{if(!localStorage.getItem('subcraft-hide-guide')){
   const g=document.createElement('div');g.className='pro-guide';
-  g.innerHTML='<span>💡 <b>راهنمای سریع:</b> از منوی بالا بخش را انتخاب کنید یا در کادر بالا جستجو کنید. هر تغییر آنی در پیش‌نمایش دیده می‌شود و تا وقتی «ذخیره» نزنید روی سرور اعمال نمی‌شود.</span><button type="button" title="بستن">×</button>';
-  g.querySelector('button').onclick=()=>{try{localStorage.setItem('subcraft-hide-guide','1')}catch(e){}g.remove();};
+  g.innerHTML='<div style="flex:1">💡 <b>شروع سریع (۳ قدم):</b> هر تغییر آنی در پیش‌نمایش دیده می‌شود و تا وقتی «ذخیره» نزنید روی سرور اعمال نمی‌شود.'
+   +'<div class="pro-guide-steps">'
+   +'<button type="button" data-step="0">۱) انتخاب پالت</button>'
+   +'<button type="button" data-step="1">۲) برند و لوگو</button>'
+   +'<button type="button" data-step="save">۳) ذخیره و اعمال</button>'
+   +'</div></div><button type="button" class="pro-g-close" title="بستن">×</button>';
+  g.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{
+   if(b.dataset.step==='save'){const sb=document.getElementById('saveBar');if(sb){sb.scrollIntoView({behavior:'smooth',block:'center'});sb.querySelector('button.btn')?.focus();}return;}
+   const idx=+b.dataset.step;showTab(idx);
+   const target=document.getElementById(idx===0?'proPals':'proBrand');
+   if(target){target.classList.remove('closed');target.scrollIntoView({behavior:'smooth',block:'start'});}});
+  g.querySelector('.pro-g-close').onclick=()=>{try{localStorage.setItem('subcraft-hide-guide','1')}catch(e){}g.remove();};
   menu.parentElement.insertBefore(g,menu.nextSibling);}}catch(e){}
  /* unsaved changes badge on sticky saveBar */
  const sb=document.getElementById('saveBar');

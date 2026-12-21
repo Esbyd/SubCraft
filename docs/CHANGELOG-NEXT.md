@@ -1,32 +1,23 @@
-# CHANGELOG — دور یازدهم SubCraft (رفع یافته‌های تست امنیتی)
+# CHANGELOG — دور دوازدهم SubCraft (تجربه کاربر تازه)
 
-> این تغییرات روی آخرین نسخه گیت‌هاب (`d795761` — دور دهم) اعمال شده‌اند.
+> این تغییرات روی آخرین نسخه گیت‌هاب (`ad9fb9d` — دور یازدهم) اعمال شده‌اند.
 > **قانون ثابت رعایت شد:** فقط `panel/panel.py` تغییر کرده، فایل‌های `LICENSE` و `src/sub.src.html` کاملاً دست‌نخورده‌اند و قالب `default` **بایت‌به‌بایت یکسان** باقی مانده است (`d88c4e6eb843d7ea`).
 
 ## فایل‌های تغییریافته
 - `panel/panel.py`
 
-## یافته‌های امنیتی رفع‌شده
-1. **پنهان کردن نسخه پایتون در هدر `Server`**:
-   - مقداردهی `server_version = 'SubCraft'`، `sys_version = ''` و بازنویسی `version_string()` روی کلاس `H` تا هدر پاسخ صرفاً `Server: SubCraft` باشد و اطلاعاتی از نسخه Python یا `BaseHTTP` لو نرود.
-2. **Rate-limit بر اساس IP برای تلاش‌های ناموفق توکن**:
-   - پیاده‌سازی thread-safe با `_AUTH_LOCK` و `_AUTH_FAILS` (بازه `60s`، سقف `10` تلاش ناموفق).
-   - پس از ۱۰ تلاش ناموفق، پاسخ **`429 Too Many Requests`** همراه با هدر **`Retry-After: 60`** و تأخیر `0.25s` روی حدس‌های اشتباه برگردانده می‌شود.
-   - **کاربر دارای توکن صحیح هرگز قفل نمی‌شود** و با ورود موفق، سابقه خطای آن IP پاک می‌شود.
-3. **افزودن `Cache-Control: no-store` و پشتیبانی از هدر `Authorization: Bearer`**:
-   - پیش‌فرض تمام پاسخ‌های پنل، API، خطای `401` و `429` و خروجی `/api/export-html` دارای `Cache-Control: no-store` و `Pragma: no-cache` شد.
-   - کش تصاویر `/images/*.webp` (`private, max-age=3600` + `ETag`/`304`) حفظ شده است.
-   - پشتیبانی از هدر `Authorization: Bearer <token>` در `_token_from_req()` اضافه شد و `?token=<token>` برای سازگاری کامل همچنان فعال است.
+## ۳ بهبود واقعی برای تجربه کاربر تازه
+1. **چک‌لیست شروع سریع ۳ مرحله‌ای قابل کلیک در `.pro-guide`**:
+   - جایگزینی متن ثابت راهنمای اول ورود با ۳ دکمه پرش سریع: `۱) انتخاب پالت`، `۲) برند و لوگو` و `۳) ذخیره و اعمال` (همچنان قابل بستن با `×` و ذخیره‌شده در `localStorage`).
+2. **وضعیت خالی دوستانه برای جستجوی بی‌نتیجه (`#proNoMatch`)**:
+   - اگر عبارتی در `#panelSearch` پیدا نشود، به‌جای صفحه خالی، پیام واضح `نتیجه‌ای برای «...» پیدا نشد.` همراه با دکمه یک‌کلیکی `پاک کردن جستجو` نمایش داده می‌شود.
+3. **راهنمای وضعیت خالی قالب‌ها (`.pro-tpl-tip`) + پیام خطای واضح در `save()`**:
+   - وقتی کاربر فقط قالب `default` را دارد، نکته کوتاهی زیر لیست قالب‌ها نمایش داده می‌شود که با «کپی» یا «قالب‌های آماده» کار خود را بدون تغییر `default` شروع کند.
+   - افزودن `try/catch` و بررسی وضعیت `401` / `429` در `save()` تا خطاهای شبکه یا توکن نامعتبر پیام فارسی واضح نشان دهند.
 
 ## نتایج تست‌ها
 - `python -m py_compile panel/panel.py`: **موفق (۰ خطا)**.
-- **رگرسیون قالب `default`** نسبت به `d795761`: `default exact match: True` (SHA: `d88c4e6eb843d7ea`).
-- **تست امنیتی دور یازدهم (`verify_r11.py`)**: **`ALL R11 SECURITY CHECKS OK`**
-  - `Server header & no-store`: `OK -> SubCraft | no-store`
-  - `UI no-store`: `OK`
-  - `image cache preserved`: `OK`
-  - `Authorization Bearer`: `OK`
-  - `rate-limit 429 + Retry-After`: `OK`
-  - `valid token never locked out`: `OK`
-- **تست امنیت و سرعت (`verify_r5.py`)**: **`ALL R5 SECURITY & PERF CHECKS OK`** (`UI gzip: 230 KB -> 133 KB (58%)`).
+- `node --check ui_r12.js`: **موفق (۰ خطا)**.
+- **رگرسیون قالب `default`** نسبت به `ad9fb9d`: `default exact match: True` (SHA: `d88c4e6eb843d7ea`).
+- **تست امنیتی (`verify_r11.py`)**: **`ALL R11 SECURITY CHECKS OK`**.
 - **تست جریان کامل کاربر تازه (`flow_r4.py`)**: **`FLOW TEST COMPLETE. Issues found: 0`**.
