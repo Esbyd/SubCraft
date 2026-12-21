@@ -253,14 +253,14 @@ font-size:15px;padding:13px 6px;border-radius:13px;cursor:pointer;transition:.25
 <!--/SECTION-->
 <!--SECTION:chart-->
   <div class="card" data-sec="chart">
-    <h2>📈 نمودار مصرف ۷ روز اخیر</h2>
+    <h2 data-t="chart_title">📈 نمودار مصرف ۷ روز اخیر</h2>
     <div id="chartBox" style="margin-top:10px"></div>
     <div id="chartNote" style="color:var(--muted);font-size:12px;margin-top:8px"></div>
   </div>
 <!--/SECTION-->
 <!--SECTION:sublink-->
   <div class="card" data-sec="sublink">
-    <h2>لینک اشتراک (Subscription)</h2>
+    <h2 data-t="sublink_title">لینک اشتراک (Subscription)</h2>
     <div class="url" id="subUrl">{{ .subUrl }}</div>
     <button class="btn primary" onclick="copyText(document.getElementById('subUrl').textContent.trim(),this)">📋 کپی لینک اشتراک</button>
     <div class="btns" style="margin-top:10px">
@@ -272,7 +272,7 @@ font-size:15px;padding:13px 6px;border-radius:13px;cursor:pointer;transition:.25
       <div id="qrcode"></div>
       <div style="flex:1;min-width:180px"><b>اسکن کنید</b><p style="color:var(--muted);font-size:13px;line-height:1.9;margin-top:4px">با دوربین گوشی یا داخل اپ، QR را اسکن کنید تا اشتراک خودکار اضافه شود.</p></div>
     </div>
-    <h2 style="margin-top:16px">ایمپورت مستقیم به اپ</h2>
+    <h2 style="margin-top:16px" data-t="import_title">ایمپورت مستقیم به اپ</h2>
     <div class="apps" id="appBtns"></div>
   </div>
 
@@ -304,14 +304,14 @@ font-size:15px;padding:13px 6px;border-radius:13px;cursor:pointer;transition:.25
 <!--/SECTION-->
 <!--SECTION:plans-->
   <div class="card" data-sec="plans">
-    <h2>پلن‌های تمدید و خرید</h2>
+    <h2 data-t="plans_title">پلن‌های تمدید و خرید</h2>
 __PLANS_HTML__
   </div>
 
 <!--/SECTION-->
 <!--SECTION:tutorial-->
   <div class="card" data-sec="tutorial">
-    <h2>آموزش اتصال</h2>
+    <h2 data-t="tutorial_title">آموزش اتصال</h2>
     <details><summary>📱 اندروید (v2rayNG / Hiddify)</summary><ol><li>اپ را از گوگل‌پلی نصب کنید.</li><li>دکمه «ایمپورت مستقیم» همین صفحه را بزنید یا لینک ساب را کپی کنید.</li><li>در اپ، + و سپس Import from clipboard را بزنید.</li><li>یک لوکیشن انتخاب و دکمه اتصال را بزنید.</li></ol></details>
     <details><summary>🍎 آیفون (Streisand / V2Box)</summary><ol><li>Streisand یا V2Box را از اپ‌استور نصب کنید.</li><li>دکمه ایمپورت مستقیم همین صفحه را بزنید.</li><li>اجازه افزودن VPN را تأیید کنید و متصل شوید.</li></ol></details>
     <details><summary>💻 ویندوز (Hiddify / v2rayN)</summary><ol><li>Hiddify را نصب کنید.</li><li>لینک ساب را کپی و در اپ Import from clipboard کنید.</li><li>لوکیشن را انتخاب و Connect را بزنید.</li></ol></details>
@@ -323,13 +323,13 @@ __PLANS_HTML__
   </div>
   {{ if .subSupportUrl }}<a class="btn ghost" href="{{ .subSupportUrl }}" target="_blank">🛟 پشتیبانی</a>{{ end }}
 
-  <footer>__BRAND_NAME__ — سریع، پایدار، بدون قطعی<br>برای تمدید یا خرید حجم بیشتر از ربات استفاده کنید.</footer>
+  <footer>__BRAND_NAME__ — <span data-t="footer_note">سریع، پایدار، بدون قطعی</span><br>برای تمدید یا خرید حجم بیشتر از ربات استفاده کنید.</footer>
 </div>
 
 <!--/SECTION-->
 <div class="stickybar">
   <button class="btn primary" onclick="copyText(document.getElementById('subUrl').textContent.trim(),this)">📋 کپی لینک اشتراک</button>
-  <a class="btn ghost" href="__BOT_URL__" target="_blank" style="background:rgba(7,41,58,.85)">تمدید اشتراک</a>
+  <a class="btn ghost" href="__BOT_URL__" target="_blank" style="background:rgba(7,41,58,.85)" data-t="renew_btn">تمدید اشتراک</a>
 </div>
 <div class="toast" id="toast">کپی شد ✓</div>
 

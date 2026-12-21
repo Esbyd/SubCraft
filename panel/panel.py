@@ -289,6 +289,14 @@ def render(cfg, write=True, img_fmt=None):
     if cfg.get('card_shadow') is not None:
         sh = int(_num(cfg.get('card_shadow'), 0, 40, 18))
         gen.append(f".card{{box-shadow:0 {sh}px {round(sh * 2.4, 1)}px rgba(0,0,0,.45)}}")
+    if cfg.get('card_blur') is not None:
+        bl = int(_num(cfg.get('card_blur'), 0, 28, 14))
+        gen.append(f".card{{backdrop-filter:blur({bl}px);-webkit-backdrop-filter:blur({bl}px)}}")
+    if cfg.get('page_max_width') is not None:
+        mw = int(_num(cfg.get('page_max_width'), 520, 1100, 660))
+        gen.append(f".wrap{{max-width:{mw}px}}.stickybar{{max-width:{max(492, mw - 28)}px}}")
+    if cfg.get('hero_align') == 'right':
+        gen.append(".hero{text-align:right}.hero .big{font-size:48px}")
     # roadmap 7/8: header + logo + feature toggles
     logo_shape = cfg.get('logo_shape')
     logo_size = cfg.get('logo_size')
@@ -420,15 +428,34 @@ label .pro-r{padding:2px 8px;margin-inline-start:6px;font-size:11px}
 .pro-logo-row{display:flex;align-items:center;gap:12px;margin:10px 0}
 .pro-logo-row .btns{display:flex;gap:8px;flex:1;flex-wrap:wrap}
 .pro-logo-row .btn{padding:10px 14px;font-size:13px;width:auto}
-@media(max-width:600px){.pro-app{grid-template-columns:1fr auto}.pro-app input:nth-child(2){grid-column:1/-1}}
+.pro-guide{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;margin:0 0 14px;border-radius:14px;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.28);color:#cfe9ff;font-size:12.5px;line-height:1.85}
+.pro-guide button{margin-inline-start:auto;background:none;border:0;color:#9fd8c9;font-size:16px;cursor:pointer;padding:0 4px}
+.pro-pals{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:9px;margin-top:8px}
+.pro-pal{border:1px solid rgba(255,255,255,.14);border-radius:13px;padding:10px;cursor:pointer;background:rgba(4,20,29,.65);text-align:right;font-family:inherit;color:#e8f4f1;transition:transform .16s,border-color .16s}
+.pro-pal:hover{transform:translateY(-2px);border-color:#2ee6a8}
+.pro-pal .sw{height:24px;border-radius:8px;margin-bottom:7px;border:1px solid rgba(255,255,255,.15)}
+.pro-pal b{display:block;font-size:12.5px}.pro-pal small{color:#9fd8c9;font-size:11px}
+.pro-dirty{display:none;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(245,158,11,.18);border:1px solid rgba(245,158,11,.5);color:#fde68a;font-size:12px;font-weight:800;white-space:nowrap}
+#saveBar.dirty .pro-dirty{display:inline-flex}
+#saveBar.dirty button{box-shadow:0 0 0 2px rgba(245,158,11,.6),0 12px 28px rgba(46,230,168,.35)}
+.plan{grid-template-columns:2fr 2fr 1fr 1fr auto auto!important}
+.plan .popbtn{background:rgba(255,255,255,.06)!important;color:#9db8b4!important;border:1px solid rgba(255,255,255,.16)!important;padding:11px 10px}
+.plan .popbtn.on{background:rgba(245,197,66,.2)!important;color:#f5c542!important;border-color:rgba(245,197,66,.6)!important}
+@media(max-width:600px){.pro-app{grid-template-columns:1fr auto}.pro-app input:nth-child(2){grid-column:1/-1}.plan{grid-template-columns:1fr 1fr!important}}
 '''
-PRO_HTML = r'''<div class="card" id="proExtra"><h3>✨ کارت، تایپوگرافی و حالت روشن/تیره</h3>
+PRO_HTML = r'''<div class="card" id="proPals"><h3>🪄 پالت‌های آماده یک‌کلیکی</h3>
+<p class="pro-hint">یک پالت را امتحان کنید تا کل صفحه با هم هماهنگ شود؛ فقط روی پیش‌نمایش اعمال می‌شود تا وقتی «ذخیره» بزنید.</p>
+<div class="pro-pals" id="proPalsBody"></div></div>
+<div class="card" id="proExtra"><h3>✨ کارت، تایپوگرافی و حالت روشن/تیره</h3>
 <p class="pro-hint">همه تنظیمات این بخش اختیاری‌اند؛ اگر دست نخورند ظاهر پیش‌فرض قالب دقیقاً حفظ می‌شود.</p>
 <div id="proExtraBody"></div></div>
 <div class="card" id="proBrand"><h3>🏷 برند، لوگو و رفتار صفحه</h3>
 <div id="proBrandBody"></div></div>
 <div class="card" id="proApps"><h3>📱 اپلیکیشن‌های ایمپورت مستقیم</h3>
 <div id="proAppsBody"></div></div>
+<div class="card" id="proTexts"><h3>✍️ ویرایش متن‌های صفحه</h3>
+<p class="pro-hint">اگر فیلدی خالی باشد، متن پیش‌فرض قالب نمایش داده می‌شود.</p>
+<div id="proTextsBody"></div></div>
 <div class="card" id="proBlock"><h3>📣 بلوک سفارشی</h3>
 <div id="proBlockBody"></div></div>
 <div class="card" id="proComp"><h3>🧩 رنگ اجزا (دکمه، تب، نشان، نمودار)</h3>
@@ -459,13 +486,40 @@ function delP(p){const ks=p.split('.'),chain=[cfg];let o=cfg;
  delete o[ks[ks.length-1]];
  for(let i=chain.length-1;i>0;i--){if(Object.keys(chain[i]).length)break;delete chain[i-1][ks[i-1]];}}
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
-/* safe escaping inside renderPlans */
+/* safe escaping + featured star toggle inside renderPlans */
 renderPlans=function(){document.getElementById('plans').innerHTML=(cfg.plans||[]).map((p,i)=>
  `<div class="plan"><input value="${esc(p.name)}" onchange="cfg.plans[${i}].name=this.value">
  <input value="${esc(p.desc)}" onchange="cfg.plans[${i}].desc=this.value">
  <input value="${esc(p.price)}" placeholder="قیمت" onchange="cfg.plans[${i}].price=this.value">
  <input value="${esc(p.btn)}" onchange="cfg.plans[${i}].btn=this.value">
- <button type="button" onclick="cfg.plans.splice(${i},1);renderPlans();livePreview()">✕</button></div>`).join('');};
+ <button type="button" class="popbtn ${p.pop?'on':''}" title="پیشنهاد ما" onclick="cfg.plans[${i}].pop=!cfg.plans[${i}].pop;renderPlans();markDirty();livePreview()">${p.pop?'★':'☆'}</button>
+ <button type="button" onclick="cfg.plans.splice(${i},1);renderPlans();markDirty();livePreview()">✕</button></div>`).join('');};
+/* clearer status/error handling on template actions + save */
+let _dirty=false;
+function markDirty(on=true){_dirty=on;const bar=document.getElementById('saveBar');if(bar)bar.classList.toggle('dirty',on);}
+save=async function(){collectBase();
+ const r=await(await fetch('/api/config?token='+T,{method:'POST',body:JSON.stringify(cfg)})).json();
+ if(r.ok){markDirty(false);const kb=r.bytes?' ('+Math.round(r.bytes/1024)+' KB)':'';
+  toast('✅ ذخیره و روی پنل اعمال شد'+kb);livePreview();}
+ else toast('❌ خطا در ذخیره: '+(r.error||'نامشخص'));};
+tplAct=async function(action,name){
+ try{const r=await(await fetch('/api/templates?token='+T,{method:'POST',body:JSON.stringify({action,name})})).json();
+  if(!r.ok){toast('❌ خطا: '+(r.error||'انجام نشد'));return;}
+  markDirty(false);toast('✅ انجام شد');load();}
+ catch(e){toast('❌ خطای ارتباط با سرور');}};
+createTpl=async function(fromCurrent){const name=document.getElementById('newTplName').value.trim();
+ if(!name){toast('نام قالب را بنویسید');return;}
+ try{const r=await(await fetch('/api/templates?token='+T,{method:'POST',body:JSON.stringify({action:'create',name,from_current:fromCurrent})})).json();
+  if(!r.ok){toast('❌ خطا: '+(r.error||'ساخته نشد'));return;}
+  document.getElementById('newTplName').value='';markDirty(false);toast('✅ قالب جدید ساخته و فعال شد');load();}
+ catch(e){toast('❌ خطای ارتباط با سرور');}};
+importTpl=async function(input){if(!input.files[0])return;
+ const name=prompt('اسم قالب واردشده:','imported');if(!name)return;
+ try{const config=JSON.parse(await input.files[0].text());
+  const r=await(await fetch('/api/templates?token='+T,{method:'POST',body:JSON.stringify({action:'import',name,config})})).json();
+  if(!r.ok){toast('❌ خطا: '+(r.error||'وارد نشد'));return;}
+  markDirty(false);toast('✅ قالب وارد و فعال شد');load();}
+ catch(e){toast('❌ فایل JSON نامعتبر است');}};
 function proReset(p){delP(p);renderPro();livePreview();}
 function cColor(p,label,fb){const v=getP(p);
  return `<div><label>${label}</label><div class="pro-c ${v?'':'unset'}"><input type="color" value="${esc(v||fb)}" data-p="${p}"
@@ -493,9 +547,53 @@ const PRO_COMP=[
  ['heading','نوار کنار عنوان‌ها','#2ee6a8','#38bdf8',null,false],
  ['chart','نمودار مصرف (خط / نقطه)','#38bdf8','#22d3ee',null,true]];
 
+const FULL_PALETTES=[
+ {id:'epn',name:'زمردی EPN',desc:'سبز/آبی پیش‌فرض',sw:'linear-gradient(120deg,#04141d,#2ee6a8,#38bdf8)',
+  patch:{accent1:'#2ee6a8',accent2:'#38bdf8',bg_color:'#04141d',card_color:'#0a3648',border_color:'#2ee6a8',border_width:1,text_color:'#f2f7f5',muted_color:'#9db8b4',
+   components_follow_accent:false,card_style:'glass',background:null,default_mode:'dark'}},
+ {id:'adamak',name:'سرمه‌ای طلایی',desc:'سبک Adamak',sw:'linear-gradient(120deg,#050b1e,#1e3a8a,#f5c542)',
+  patch:{accent1:'#f5c542',accent2:'#f59e0b',bg_color:'#050b1e',card_color:'#0a1730',border_color:'#f5c542',border_width:1,text_color:'#f8fafc',muted_color:'#cbd5e1',
+   components_follow_accent:true,card_style:'gradient',background:{type:'radial',c1:'#050b1e',c2:'#1e3a8a',pos:'top',aurora_follow_accent:true,aurora_strength:90}}},
+ {id:'henzo',name:'بنفش سایبری',desc:'سبک Henzo',sw:'linear-gradient(120deg,#070d1f,#6366f1,#22d3ee)',
+  patch:{accent1:'#6366f1',accent2:'#22d3ee',bg_color:'#070d1f',card_color:'#0f172a',border_color:'#818cf8',border_width:1,text_color:'#f1f5f9',muted_color:'#94a3b8',
+   components_follow_accent:true,card_style:'glass',background:{type:'radial',c1:'#070d1f',c2:'#312e81',pos:'top-right',aurora_follow_accent:true,aurora_strength:110}}},
+ {id:'ruby',name:'یاقوتی تاریک',desc:'قرمز/نارنجی مدرن',sw:'linear-gradient(120deg,#12070c,#be123c,#fb923c)',
+  patch:{accent1:'#fb7185',accent2:'#fb923c',bg_color:'#12070c',card_color:'#230e17',border_color:'#fb7185',border_width:1,text_color:'#fff1f2',muted_color:'#fecdd3',
+   components_follow_accent:true,card_style:'gradient',background:{type:'radial',c1:'#12070c',c2:'#881337',pos:'top',aurora_follow_accent:true,aurora_strength:80}}},
+ {id:'light',name:'مینیمال روشن',desc:'تمیز و روزانه',sw:'linear-gradient(120deg,#f1f5f9,#e0f2fe,#0284c7)',
+  patch:{accent1:'#0284c7',accent2:'#14b8a6',bg_color:'#f1f5f9',card_color:'#ffffff',border_color:'#cbd5e1',border_width:1,text_color:'#0f172a',muted_color:'#475569',
+   components_follow_accent:true,card_style:'solid',default_mode:'light',light:{bg:'#f1f5f9',card:'#ffffff',text:'#0f172a',muted:'#475569'},
+   background:{type:'solid',aurora:false}}}];
+const TEXT_FIELDS=[
+ ['hero_cap','کپشن زیر حجم باقی‌مانده','حجم باقی‌مانده اشتراک شما'],
+ ['chart_title','عنوان نمودار مصرف','📈 نمودار مصرف ۷ روز اخیر'],
+ ['sublink_title','عنوان لینک اشتراک','لینک اشتراک (Subscription)'],
+ ['import_title','عنوان ایمپورت مستقیم','ایمپورت مستقیم به اپ'],
+ ['plans_title','عنوان پلن‌ها','پلن‌های تمدید و خرید'],
+ ['tutorial_title','عنوان آموزش اتصال','آموزش اتصال'],
+ ['renew_btn','متن دکمه تمدید نوار پایین','تمدید اشتراک'],
+ ['footer_note','شعار پایین صفحه','سریع، پایدار، بدون قطعی']];
+
+function renderProPals(){const el=document.getElementById('proPalsBody');if(!el)return;
+ el.innerHTML=FULL_PALETTES.map(p=>`<button type="button" class="pro-pal" onclick="applyFullPalette('${p.id}')">
+  <div class="sw" style="background:${p.sw}"></div><b>${p.name}</b><small>${p.desc}</small></button>`).join('');}
+function applyFullPalette(id){const p=FULL_PALETTES.find(x=>x.id===id);if(!p||!cfg)return;
+ Object.entries(p.patch).forEach(([k,v])=>{if(v===null)delete cfg[k];else cfg[k]=JSON.parse(JSON.stringify(v));});
+ delete cfg.components;
+ for(const k of BASE_FIELDS){const e=document.getElementById(k);if(e&&cfg[k]!=null)e.value=cfg[k];}
+ const bw=document.getElementById('border_width');if(bw)bw.value=cfg.border_width??1;
+ renderPro();markDirty();livePreview();toast('🎨 پالت «'+p.name+'» اعمال شد؛ برای انتشار ذخیره را بزنید');}
+
+function renderProTexts(){const el=document.getElementById('proTextsBody');if(!el)return;
+ el.innerHTML=TEXT_FIELDS.map(([k,label,ph])=>cText('texts.'+k,label,ph,'')).join('');}
+
 function renderProExtra(){const el=document.getElementById('proExtraBody');if(!el)return;
  el.innerHTML=cSelect('card_style','سبک کارت‌ها',[['','پیش‌فرض قالب'],['glass','شیشه‌ای (Glass)'],['gradient','گرادیانی'],['outline','فقط حاشیه (شفاف)']])
   +cRange('card_shadow','شدت سایه کارت‌ها',0,40,18,'px')
+  +cRange('card_blur','محو شیشه‌ای کارت‌ها (Blur)',0,28,14,'px')
+  +'<div class="pro-grp"><b>📐 عرض صفحه و چیدمان هدر حجم</b>'
+  +cRange('page_max_width','حداکثر عرض صفحه',520,1100,660,'px')
+  +cSelect('hero_align','ترازبندی بخش حجم',[['','وسط (پیش‌فرض)'],['right','راست‌چین مدرن']])+'</div>'
   +'<div class="pro-grp"><b>🔤 تایپوگرافی</b>'
   +cSelect('font_family','فونت صفحه',[['','وزیرمتن (پیش‌فرض)'],['system','فونت سیستمی']])
   +cSelect('heading_weight','وزن عنوان‌ها',[['','پیش‌فرض'],['600','نیمه‌ضخیم (600)'],['700','ضخیم (700)'],['800','خیلی ضخیم (800)'],['900','سیاه (900)']])+'</div>'
@@ -566,7 +664,7 @@ function proBlk(k,v){const b=Object.assign({title:'',text:'',url:'',btn:'مشا�
 
 function renderPro(){
  const bodyC=document.getElementById('proCompBody'),bodyB=document.getElementById('proBgBody');if(!bodyC||!cfg)return;
- renderProExtra();renderProBrand();renderProApps();renderProBlock();
+ renderProPals();renderProExtra();renderProBrand();renderProApps();renderProTexts();renderProBlock();
  const follow=!!getP('components_follow_accent');
  bodyC.className=follow?'pro-follow':'';
  bodyC.innerHTML=cCheck('components_follow_accent','🎯 همه اجزا از «رنگ اصلی/دوم» پیروی کنند (هماهنگ‌سازی یک‌کلیکی)',false)
@@ -604,34 +702,46 @@ async function proBgUpload(input){const f=input.files[0];if(!f)return;
   setP('background.image',url);renderPro();livePreview();toast('عکس پس‌زمینه اعمال شد؛ برای انتشار ذخیره را بزنید');}
  catch(e){toast('خواندن عکس ممکن نشد');}}
 
-/* UI/UX cleanup: hide legacy "کاستوم بیشتر" card (replaced by proExtra/proBrand/proBlock),
-   wrap search with expand/collapse-all, hide empty group headers during search */
+/* UI/UX cleanup + sync with Muse's sticky 4-tab #groupMenu */
 (function(){
  document.querySelectorAll('.card').forEach(c=>{
   const h=c.querySelector('h3');if(h&&h.textContent.trim().includes('کاستوم بیشتر'))c.remove();});
  /* re-group cards cleanly into 4 logical groups */
  const sec=document.querySelector('main>section');
  const groups=[
-  ['🎨 ظاهر و رنگ',['لینک‌ها و رنگ‌ها','کاستوم پیشرفته','کارت، تایپوگرافی','رنگ اجزا','طراح پس‌زمینه']],
-  ['🧩 برند، چیدمان و بخش‌ها',['برند، لوگو','چیدمان بخش‌ها','اندازه و ظاهر','عکس کشورها']],
-  ['📝 محتوا، اپلیکیشن‌ها و پلن‌ها',['پلن‌های تمدید','اپلیکیشن‌های ایمپورت','بلوک سفارشی']],
+  ['🎨 ظاهر و رنگ',['پالت‌های آماده','لینک‌ها و رنگ‌ها','کاستوم پیشرفته','کارت، تایپوگرافی','رنگ اجزا','طراح پس‌زمینه']],
+  ['🧩 برند و چیدمان',['برند، لوگو','چیدمان بخش‌ها','اندازه و ظاهر','عکس کشورها']],
+  ['📝 محتوا و پلن‌ها',['پلن‌های تمدید','اپلیکیشن‌های ایمپورت','ویرایش متن‌های صفحه','بلوک سفارشی']],
   ['📦 قالب‌ها',['قالب‌ها — ساخت']]];
  sec.querySelectorAll('.groupHead').forEach(g=>g.remove());
+ const oldMenu=document.getElementById('groupMenu');if(oldMenu)oldMenu.remove();
  const cards=[...sec.querySelectorAll('.card')],used=new Set();
  const saveWrap=sec.querySelector('.savebar');
+ const sections=[];
  groups.forEach(([title,keys])=>{
   const mine=cards.filter(c=>!used.has(c)&&keys.some(k=>(c.querySelector('h3')?.textContent||'').includes(k)));
   if(!mine.length)return;
   const hd=document.createElement('div');hd.className='groupHead';hd.textContent=title;sec.appendChild(hd);
-  mine.forEach(c=>{used.add(c);sec.appendChild(c);});});
+  mine.forEach(c=>{used.add(c);sec.appendChild(c);});
+  sections.push({title,head:hd,cards:mine});});
  const rest=cards.filter(c=>!used.has(c));
- if(rest.length){const hd=document.createElement('div');hd.className='groupHead';hd.textContent='⚙️ بقیه تنظیمات';sec.appendChild(hd);rest.forEach(c=>sec.appendChild(c));}
+ if(rest.length){const hd=document.createElement('div');hd.className='groupHead';hd.textContent='⚙️ بقیه تنظیمات';sec.appendChild(hd);
+  rest.forEach(c=>sec.appendChild(c));sections.push({title:'⚙️ بقیه تنظیمات',head:hd,cards:rest});}
  if(saveWrap)sec.appendChild(saveWrap);
  /* nicer titles for legacy cards */
  sec.querySelectorAll('.card h3').forEach(h=>{
   const t=h.textContent;
   if(t.includes('کاستوم پیشرفته'))h.textContent='🎛 رنگ‌های پایه و سبک کلی';
   if(t.includes('لینک‌ها و رنگ‌ها'))h.textContent='🔗 لینک‌ها، برند و پالت اصلی';});
+ /* build sticky #groupMenu bound to the unified sections */
+ const menu=document.createElement('div');menu.id='groupMenu';
+ const savedTab=+(sessionStorage.getItem('subcraft-tab')||0);
+ let curTab=savedTab>=0&&savedTab<sections.length?savedTab:0;
+ function showTab(i){curTab=i;try{sessionStorage.setItem('subcraft-tab',String(i))}catch(e){}
+  sections.forEach((s,j)=>{s.head.style.display='none';s.cards.forEach(c=>c.style.display=j===i?'':'none');});
+  [...menu.children].forEach((b,j)=>b.classList.toggle('active',j===i));}
+ sections.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.textContent=s.title;b.onclick=()=>{
+  const ps=document.getElementById('panelSearch');if(ps&&ps.value)ps.value='';showTab(i);};menu.appendChild(b);});
  /* search toolbar + collapse/expand all */
  const ps=document.getElementById('panelSearch');
  if(ps){const tb=document.createElement('div');tb.className='pro-toolbar';
@@ -641,14 +751,25 @@ async function proBgUpload(input){const f=input.files[0];if(!f)return;
    sec.querySelectorAll('.card').forEach(c=>c.classList.toggle('closed',allClosed));
    bt.textContent=allClosed?'باز کردن همه':'بستن همه';};
   tb.appendChild(bt);
+  tb.parentElement.insertBefore(menu,tb.nextSibling);
   ps.oninput=()=>{const q=ps.value.trim();
-   sec.querySelectorAll('.card').forEach(c=>{const ok=!q||c.textContent.includes(q);
-    c.style.display=ok?'':'none';if(q&&ok)c.classList.remove('closed');});
-   sec.querySelectorAll('.groupHead').forEach(g=>{let n=g.nextElementSibling,any=false;
-    while(n&&!n.classList.contains('groupHead')){if(n.classList.contains('card')&&n.style.display!=='none')any=true;n=n.nextElementSibling;}
-    g.style.display=any?'':'none';});};}
+   if(!q){showTab(curTab);return;}
+   sections.forEach(s=>{let any=false;
+    s.cards.forEach(c=>{const ok=c.textContent.includes(q);c.style.display=ok?'':'none';if(ok){c.classList.remove('closed');any=true;}});
+    s.head.style.display=any?'':'none';});};}
+ else sec.insertBefore(menu,sec.firstChild);
+ /* dismissible quick-start guide */
+ try{if(!localStorage.getItem('subcraft-hide-guide')){
+  const g=document.createElement('div');g.className='pro-guide';
+  g.innerHTML='<span>💡 <b>راهنمای سریع:</b> از منوی بالا بخش را انتخاب کنید یا در کادر بالا جستجو کنید. هر تغییر آنی در پیش‌نمایش دیده می‌شود و تا وقتی «ذخیره» نزنید روی سرور اعمال نمی‌شود.</span><button type="button" title="بستن">×</button>';
+  g.querySelector('button').onclick=()=>{try{localStorage.setItem('subcraft-hide-guide','1')}catch(e){}g.remove();};
+  menu.parentElement.insertBefore(g,menu.nextSibling);}}catch(e){}
+ /* unsaved changes badge on sticky saveBar */
+ const sb=document.getElementById('saveBar');
+ if(sb){const bd=document.createElement('span');bd.className='pro-dirty';bd.textContent='● تغییرات ذخیره نشده';sb.insertBefore(bd,sb.firstChild);}
  /* collapse heavy secondary cards by default on first paint */
- ['proComp','proBg','proApps','proBlock'].forEach(id=>{const c=document.getElementById(id);if(c)c.classList.add('closed');});
+ ['proComp','proBg','proApps','proTexts','proBlock'].forEach(id=>{const c=document.getElementById(id);if(c)c.classList.add('closed');});
+ showTab(curTab);
 })();
 
 /* live preview: push the unsaved cfg as a draft, reload iframe, keep scroll position */
@@ -663,10 +784,11 @@ refreshPreview=livePreview;
 document.getElementById('pv').addEventListener('load',function(){
  if(_pvScroll){try{this.contentWindow.scrollTo(0,_pvScroll)}catch(e){}_pvScroll=0;}});
 function _proOnEdit(e){const el=e.target;
- if(el.type==='file'||el.closest('#tplList,#presetGallery,#newTplName,#photoSearch,.photos,.pro-toolbar'))return;livePreview();}
+ if(el.type==='file'||el.closest('#tplList,#presetGallery,#newTplName,#photoSearch,.photos,.pro-toolbar,#groupMenu,.pro-guide'))return;
+ markDirty();livePreview();}
 document.querySelector('main>section').addEventListener('input',_proOnEdit);
 document.querySelector('main>section').addEventListener('change',_proOnEdit);
-const _proLoad=load;load=async function(){await _proLoad();renderPro();};
+const _proLoad=load;load=async function(){await _proLoad();renderPro();markDirty(false);};
 '''
 
 def _inject(ui, marker, chunk, before=True):
