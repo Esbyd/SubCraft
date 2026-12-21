@@ -586,6 +586,8 @@ document.querySelectorAll('.cfg').forEach(function(el){
   function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}}
   function fmt(b){if(b>=1073741824)return (b/1073741824).toFixed(1)+' GB';if(b>=1048576)return Math.round(b/1048576)+' MB';return Math.round(b/1024)+' KB'}
   function draw(){
+    var cs=getComputedStyle(document.documentElement);
+    var CL=(cs.getPropertyValue('--chart-line')||'').trim()||'#38bdf8',CD=(cs.getPropertyValue('--chart-dot')||'').trim()||'#22d3ee';
     var hist=load(),today=new Date();today.setHours(0,0,0,0);
     var usedNow=dlByte+ulByte;
     hist[today.getTime()]=usedNow;
@@ -609,14 +611,14 @@ document.querySelectorAll('.cfg').forEach(function(el){
     var dots=pts.map(function(p,i){
       var pct=totalByte>0?(days[i]/totalByte*100):0;
       var pctTxt=pct>=10?pct.toFixed(0)+'%':pct.toFixed(1)+'%';
-      return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="5" fill="#22d3ee"/>'
+      return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="5" fill="'+CD+'"/>'
       +'<text x="'+p[0]+'" y="'+(p[1]-12)+'" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">'+pctTxt+'</text>'
       +'<text x="'+p[0]+'" y="'+(H-8)+'" fill="#9fd8c9" font-size="12" text-anchor="middle">'+labels[i]+'</text>'}).join('');
     document.getElementById('chartBox').innerHTML=
       '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;direction:ltr">'
       +'<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1">'
-      +'<stop offset="0" stop-color="#22d3ee" stop-opacity=".45"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></linearGradient></defs>'
-      +grid+'<path d="'+area+'" fill="url(#cg)"/><path d="'+path+'" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linejoin="round"/>'+dots+'</svg>';
+      +'<stop offset="0" stop-color="'+CD+'" stop-opacity=".45"/><stop offset="1" stop-color="'+CD+'" stop-opacity="0"/></linearGradient></defs>'
+      +grid+'<path d="'+area+'" fill="url(#cg)"/><path d="'+path+'" fill="none" stroke="'+CL+'" stroke-width="3" stroke-linejoin="round"/>'+dots+'</svg>';
     var known=Object.keys(hist).length;
     document.getElementById('chartNote').textContent=known<2
       ?'از امروز مصرفت ثبت می‌شه؛ هر روز که صفحه رو باز کنی نمودار کامل‌تر می‌شه.'
