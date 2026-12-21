@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
-"""Rebuild sub.html from src/ + images/ + config.json (same engine as the panel)."""
+"""Rebuild sub.html from src/ + images/ + active template config.json (same engine as the panel)."""
 import os, sys
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'panel'))
-os.environ.setdefault('APP_DIR', os.path.dirname(os.path.abspath(__file__)))
-os.environ.setdefault('THEME_DIR', os.path.dirname(os.path.abspath(__file__)))
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(ROOT, 'panel'))
+os.environ.setdefault('APP_DIR', ROOT)
+os.environ.setdefault('THEME_DIR', ROOT)
+
 import panel
-print('sub.html built:', panel.build(panel.load_cfg()) // 1024, 'KB')
+
+cfg = panel.load_cfg()
+size = panel.build(cfg)
+print(f'sub.html built ({panel.active_tpl()}): {size // 1024} KB')

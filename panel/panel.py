@@ -491,6 +491,7 @@ label .pro-r{padding:2px 8px;margin-inline-start:6px;font-size:11px}
 .tpl-acts button{margin-inline-start:0!important;font-size:12px;padding:6px 10px!important}
 .tpl-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .tpl-tools .btn{flex:1;min-width:130px;padding:11px 14px;font-size:13px}
+.pro-active-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:rgba(46,230,168,.12);border:1px solid rgba(46,230,168,.35);color:#7ff0c8;font-size:12px;font-weight:800;white-space:nowrap}
 @media(max-width:900px){
  header{flex-wrap:wrap;padding:10px 14px;gap:8px}
  header .logo{font-size:24px}header h1{font-size:16px}
@@ -598,10 +599,32 @@ renderTpls=async function(){const d=await(await fetch('/api/templates?token='+T)
  listEl.innerHTML=d.templates.map(n=>
   `<div class="sec"><span>${n===d.active?'✅':'🎨'}</span><span dir="ltr">${esc(n)}</span>
   <div class="tpl-acts">
+  <button type="button" title="پیش‌نمایش" onclick="previewTpl('${esc(n)}')">👁</button>
   ${n!==d.active?`<button type="button" onclick="tplAct('activate','${esc(n)}')">فعال کن</button>`:''}
   ${n!=='default'?`<button type="button" onclick="renameTpl('${esc(n)}')">تغییر نام</button>`:''}
   ${n!=='default'&&n!==d.active?`<button type="button" onclick="if(confirm('قالب «${esc(n)}» حذف شود؟'))tplAct('delete','${esc(n)}')">حذف</button>`:''}
   </div></div>`).join('');
+ /* show active template badge in header */
+ const hdr=document.querySelector('header');
+ if(hdr){let ab=document.getElementById('proActiveBadge');
+  if(!ab){ab=document.createElement('span');ab.id='proActiveBadge';ab.className='pro-active-badge';
+   const ref=hdr.querySelector('a');if(ref)hdr.insertBefore(ab,ref);else hdr.appendChild(ab);}
+  ab.textContent='قالب فعال: '+d.active;}
+ /* extend ready templates gallery with 3 new curated presets */
+ const gal=document.getElementById('presetGallery');
+ if(gal){
+  const EXTRA=[
+   {action:'preset_ocean',name:'ocean-glass',title:'🌊 اقیانوس شیشه‌ای',desc:'شیشه‌ای تیره، حجم گوی‌شکل، هاله فیروزه‌ای'},
+   {action:'preset_obsidian',name:'obsidian-green',title:'🕶 ابسیدین سبز',desc:'مشکی OLED، حاشیه زمردی، حجم حلقه‌ای'},
+   {action:'preset_sunset',name:'sunset-coral',title:'🌅 غروب مرجانی',desc:'بنفش شب، گرادیان مرجانی‌طلایی، سایه عمیق'}];
+  EXTRA.forEach(p=>{
+   if(gal.innerHTML.includes("previewTpl('"+p.name+"')"))return;
+   const exists=d.templates.includes(p.name),active=d.active===p.name;
+   const row=document.createElement('div');row.className='sec';row.title='پیش‌نمایش';
+   row.onclick=()=>previewTpl(p.name);
+   row.innerHTML=`<span>${active?'✅':'🎨'}</span><span>${p.title}<br><small style="color:#9fd8c9">${p.desc}</small></span>`
+    +(active?'<button disabled>فعال است</button>':`<button onclick="event.stopPropagation();tplAct('${p.action}','${p.name}')">${exists?'فعال کن':'نصب و فعال کن'}</button>`);
+   gal.appendChild(row);});}
  const toolsId='proTplTools';
  if(!document.getElementById(toolsId)&&listEl.parentElement){
   const tw=document.createElement('div');tw.id=toolsId;tw.className='tpl-tools';
@@ -690,7 +713,19 @@ const FULL_PALETTES=[
  {id:'light',name:'مینیمال روشن',desc:'تمیز و روزانه',sw:'linear-gradient(120deg,#f1f5f9,#e0f2fe,#0284c7)',
   patch:{accent1:'#0284c7',accent2:'#14b8a6',bg_color:'#f1f5f9',card_color:'#ffffff',border_color:'#cbd5e1',border_width:1,text_color:'#0f172a',muted_color:'#475569',
    components_follow_accent:true,card_style:'solid',default_mode:'light',light:{bg:'#f1f5f9',card:'#ffffff',text:'#0f172a',muted:'#475569'},
-   background:{type:'solid',aurora:false}}}];
+   background:{type:'solid',aurora:false}}},
+ {id:'ocean',name:'اقیانوس شیشه‌ای',desc:'فیروزه‌ای + Blur',sw:'linear-gradient(120deg,#04131c,#0e7490,#22d3ee)',
+  patch:{accent1:'#22d3ee',accent2:'#38bdf8',bg_color:'#04131c',card_color:'#082f49',border_color:'#22d3ee',border_width:1,text_color:'#ecfeff',muted_color:'#a5f3fc',
+   components_follow_accent:true,card_style:'glass',card_blur:18,hero_style:'orb',btn_radius:20,
+   background:{type:'radial',c1:'#04131c',c2:'#0e7490',pos:'top',aurora_follow_accent:true,aurora_strength:110}}},
+ {id:'obsidian',name:'ابسیدین سبز',desc:'مشکی OLED مدرن',sw:'linear-gradient(120deg,#050705,#14532d,#22c55e)',
+  patch:{accent1:'#22c55e',accent2:'#84cc16',bg_color:'#050705',card_color:'#0c110d',border_color:'#22c55e',border_width:1,text_color:'#f0fdf4',muted_color:'#86efac',
+   components_follow_accent:true,card_style:'solid',hero_style:'ring',page_max_width:720,btn_radius:10,
+   background:{type:'radial',c1:'#050705',c2:'#14532d',pos:'top',aurora:false}}},
+ {id:'sunset',name:'غروب مرجانی',desc:'مرجانی و طلایی',sw:'linear-gradient(120deg,#160b1c,#be123c,#f59e0b)',
+  patch:{accent1:'#fb7185',accent2:'#f59e0b',bg_color:'#160b1c',card_color:'#231229',border_color:'#fb7185',border_width:1,text_color:'#fff1f2',muted_color:'#fecdd3',
+   components_follow_accent:true,card_style:'gradient',card_shadow:26,tab_style:'gold',btn_radius:18,
+   background:{type:'linear',c1:'#160b1c',c2:'#3b0764',angle:145,aurora_follow_accent:true,aurora_strength:95}}}];
 const TEXT_FIELDS=[
  ['hero_cap','کپشن زیر حجم باقی‌مانده','حجم باقی‌مانده اشتراک شما'],
  ['chart_title','عنوان نمودار مصرف','📈 نمودار مصرف ۷ روز اخیر'],
@@ -998,11 +1033,35 @@ UI = _inject(UI, 'load();\n</script></body>', PRO_JS)
 
 # ---- previews ---------------------------------------------------------------
 DRAFT = {}  # unsaved config pushed by the live editor (memory only, never written to disk)
+PRESET_CFGS = {
+    'ocean-glass': {
+        'accent1': '#22d3ee', 'accent2': '#38bdf8', 'bg_color': '#04131c', 'card_color': '#082f49',
+        'border_color': '#22d3ee', 'border_width': 1, 'text_color': '#ecfeff', 'muted_color': '#a5f3fc',
+        'card_radius': 26, 'section_gap': 16, 'components_follow_accent': True, 'card_style': 'glass',
+        'card_blur': 18, 'hero_style': 'orb', 'btn_radius': 20,
+        'background': {'type': 'radial', 'c1': '#04131c', 'c2': '#0e7490', 'pos': 'top', 'aurora_follow_accent': True, 'aurora_strength': 110},
+    },
+    'obsidian-green': {
+        'accent1': '#22c55e', 'accent2': '#84cc16', 'bg_color': '#050705', 'card_color': '#0c110d',
+        'border_color': '#22c55e', 'border_width': 1, 'text_color': '#f0fdf4', 'muted_color': '#86efac',
+        'card_radius': 18, 'section_gap': 14, 'components_follow_accent': True, 'card_style': 'solid',
+        'hero_style': 'ring', 'page_max_width': 720, 'btn_radius': 10,
+        'background': {'type': 'radial', 'c1': '#050705', 'c2': '#14532d', 'pos': 'top', 'aurora': False},
+    },
+    'sunset-coral': {
+        'accent1': '#fb7185', 'accent2': '#f59e0b', 'bg_color': '#160b1c', 'card_color': '#231229',
+        'border_color': '#fb7185', 'border_width': 1, 'text_color': '#fff1f2', 'muted_color': '#fecdd3',
+        'card_radius': 24, 'section_gap': 16, 'components_follow_accent': True, 'card_style': 'gradient',
+        'card_shadow': 26, 'tab_style': 'gold', 'btn_radius': 18,
+        'background': {'type': 'linear', 'c1': '#160b1c', 'c2': '#3b0764', 'angle': 145, 'aurora_follow_accent': True, 'aurora_strength': 95},
+    },
+}
 PREVIEW_PRESETS = {
     'henzo-style': {'accent1': '#6366f1', 'accent2': '#22d3ee', 'card_radius': 28,
                     'font_scale': 105, 'section_gap': 16, 'custom_css': HENZO_CSS},
     'adamak-style': {'accent1': '#f5c542', 'accent2': '#f59e0b', 'card_radius': 22,
                      'section_gap': 14, 'custom_css': ADAMAK_CSS},
+    **PRESET_CFGS,
 }
 
 def preview_source(tpl, img_fmt=None):
@@ -1173,6 +1232,13 @@ class H(BaseHTTPRequestHandler):
                     if not isinstance(cfg_in, dict): raise ValueError('config نامعتبر')
                     os.makedirs(os.path.join(tpl_dir(), name), exist_ok=True)
                     base = dict(DEFAULT); base.update(cfg_in)
+                    json.dump(base, open(tpl_cfg_path(name), 'w'), ensure_ascii=False, indent=1)
+                    set_active(name); build(load_cfg())
+                elif act in ('preset_ocean', 'preset_obsidian', 'preset_sunset'):
+                    pname = {'preset_ocean': 'ocean-glass', 'preset_obsidian': 'obsidian-green', 'preset_sunset': 'sunset-coral'}[act]
+                    name = name or pname
+                    os.makedirs(os.path.join(tpl_dir(), name), exist_ok=True)
+                    base = dict(DEFAULT); base.update(PRESET_CFGS[pname])
                     json.dump(base, open(tpl_cfg_path(name), 'w'), ensure_ascii=False, indent=1)
                     set_active(name); build(load_cfg())
                 elif act == 'preset_adamak':
