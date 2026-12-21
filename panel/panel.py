@@ -572,17 +572,20 @@ save=async function(){collectBase();
   toast('✅ ذخیره و روی پنل اعمال شد'+kb);livePreview();}
  else toast('❌ خطا در ذخیره: '+(r.error||'نامشخص'));};
 tplAct=async function(action,name){
+ if(_dirty&&action!=='delete'&&!confirm('تغییرات ذخیره نشده‌ای دارید. ادامه دهید؟ (تغییرات فعلی از بین می‌روند)'))return;
  try{const r=await(await fetch('/api/templates?token='+T,{method:'POST',body:JSON.stringify({action,name})})).json();
   if(!r.ok){toast('❌ خطا: '+(r.error||'انجام نشد'));return;}
   markDirty(false);toast('✅ انجام شد');load();}
  catch(e){toast('❌ خطای ارتباط با سرور');}};
 createTpl=async function(fromCurrent){const name=document.getElementById('newTplName').value.trim();
  if(!name){toast('نام قالب را بنویسید');return;}
+ if(_dirty&&!fromCurrent&&!confirm('تغییرات ذخیره نشده‌ای دارید. بدون ذخیره قالب خالی ساخته شود؟'))return;
  try{const r=await(await fetch('/api/templates?token='+T,{method:'POST',body:JSON.stringify({action:'create',name,from_current:fromCurrent})})).json();
   if(!r.ok){toast('❌ خطا: '+(r.error||'ساخته نشد'));return;}
   document.getElementById('newTplName').value='';markDirty(false);toast('✅ قالب جدید ساخته و فعال شد');load();}
  catch(e){toast('❌ خطای ارتباط با سرور');}};
 importTpl=async function(input){if(!input.files[0])return;
+ if(_dirty&&!confirm('تغییرات ذخیره نشده‌ای دارید. قالب جدید وارد شود؟'))return;
  const name=prompt('اسم قالب واردشده (فقط حروف انگلیسی، عدد، - و _):','imported');if(!name)return;
  try{const config=JSON.parse(await input.files[0].text());
   const r=await(await fetch('/api/templates?token='+T,{method:'POST',body:JSON.stringify({action:'import',name,config})})).json();
@@ -603,9 +606,17 @@ renderTpls=async function(){const d=await(await fetch('/api/templates?token='+T)
  if(!document.getElementById(toolsId)&&listEl.parentElement){
   const tw=document.createElement('div');tw.id=toolsId;tw.className='tpl-tools';
   tw.innerHTML='<button type="button" class="btn ghost" onclick="copyTplJson()">📋 کپی JSON قالب</button>'
+   +'<button type="button" class="btn ghost" onclick="downloadSubHtml()">📥 دانلود sub.html</button>'
    +'<button type="button" class="btn ghost" onclick="resetCurrentTpl()">🔄 بازنشانی به پیش‌فرض</button>';
   listEl.parentElement.appendChild(tw);}
 };
+async function downloadSubHtml(){
+ try{const d=await(await fetch('/api/templates?token='+T)).json();
+  const a=document.createElement('a');
+  a.href='/api/export-html?token='+T+'&name='+encodeURIComponent(d.active);
+  a.download=d.active+'-sub.html';a.click();
+  toast('📥 دانلود '+d.active+'-sub.html شروع شد');}
+ catch(e){toast('❌ خطا در دانلود فایل');}}
 async function renameTpl(oldName){
  const nw=(prompt('نام جدید قالب (انگلیسی، عدد، - و _):',oldName)||'').trim();
  if(!nw||nw===oldName)return;
@@ -858,17 +869,21 @@ async function proBgUpload(input){const f=input.files[0];if(!f)return;
   [...menu.children].forEach((b,j)=>b.classList.toggle('active',j===i));}
  sections.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.textContent=s.title;b.onclick=()=>{
   const ps=document.getElementById('panelSearch');if(ps&&ps.value)ps.value='';showTab(i);};menu.appendChild(b);});
- /* search toolbar + collapse/expand all */
+ /* search toolbar + clear button + active-tab collapse/expand all */
  const ps=document.getElementById('panelSearch');
  if(ps){const tb=document.createElement('div');tb.className='pro-toolbar';
   ps.parentElement.insertBefore(tb,ps);tb.appendChild(ps);
+  const clr=document.createElement('button');clr.type='button';clr.textContent='×';clr.title='پاک کردن جستجو';clr.style.display='none';
+  clr.onclick=()=>{ps.value='';clr.style.display='none';showTab(curTab);};
+  tb.appendChild(clr);
   const bt=document.createElement('button');bt.type='button';bt.textContent='بستن همه';
-  let allClosed=false;bt.onclick=()=>{allClosed=!allClosed;
-   sec.querySelectorAll('.card').forEach(c=>c.classList.toggle('closed',allClosed));
-   bt.textContent=allClosed?'باز کردن همه':'بستن همه';};
+  bt.onclick=()=>{const vis=[...sec.querySelectorAll('.card')].filter(c=>c.style.display!=='none');
+   const anyOpen=vis.some(c=>!c.classList.contains('closed'));
+   vis.forEach(c=>c.classList.toggle('closed',anyOpen));
+   bt.textContent=anyOpen?'باز کردن همه':'بستن همه';};
   tb.appendChild(bt);
   tb.parentElement.insertBefore(menu,tb.nextSibling);
-  ps.oninput=()=>{const q=ps.value.trim();
+  ps.oninput=()=>{const q=ps.value.trim();clr.style.display=q?'':'none';
    if(!q){showTab(curTab);return;}
    sections.forEach(s=>{let any=false;
     s.cards.forEach(c=>{const ok=c.textContent.includes(q);c.style.display=ok?'':'none';if(ok){c.classList.remove('closed');any=true;}});
@@ -885,19 +900,50 @@ async function proBgUpload(input){const f=input.files[0];if(!f)return;
  if(sb){const bd=document.createElement('span');bd.className='pro-dirty';bd.textContent='● تغییرات ذخیره نشده';sb.insertBefore(bd,sb.firstChild);}
  /* collapse heavy secondary cards by default on first paint */
  ['proComp','proBg','proApps','proTexts','proBlock'].forEach(id=>{const c=document.getElementById(id);if(c)c.classList.add('closed');});
- /* preview viewport toggle (Desktop / Mobile 390px / Fullscreen tab) */
+ /* preview viewport toggle (Desktop / Mobile 390px / Light-Dark preview / Fullscreen tab) */
  const pvWrap=document.querySelector('.preview');
+ let _pvLight=false;
  if(pvWrap&&!document.getElementById('proPvBar')){
   const pb=document.createElement('div');pb.id='proPvBar';pb.className='pro-pv-bar';
-  pb.innerHTML='<button type="button" class="active" data-v="desk">💻 دسکتاپ</button><button type="button" data-v="mob">📱 موبایل (۳۹۰px)</button><button type="button" data-v="tab" title="باز کردن در تب جدید">↗ تمام‌صفحه</button>';
+  pb.innerHTML='<button type="button" class="active" data-v="desk">💻 دسکتاپ</button>'
+   +'<button type="button" data-v="mob">📱 موبایل</button>'
+   +'<button type="button" data-v="mode" title="پیش‌نمایش روشن/تیره">☀️</button>'
+   +'<button type="button" data-v="tab" title="باز کردن در تب جدید">↗</button>';
   pb.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
    if(btn.dataset.v==='tab'){window.open('/preview?token='+T+'&draft=1&v='+Date.now(),'_blank');return;}
+   if(btn.dataset.v==='mode'){_pvLight=!_pvLight;btn.textContent=_pvLight?'🌙':'☀️';
+    try{document.getElementById('pv').contentDocument.body.classList.toggle('light',_pvLight)}catch(e){}return;}
    pb.querySelectorAll('button[data-v="desk"],button[data-v="mob"]').forEach(x=>x.classList.remove('active'));btn.classList.add('active');
    pvWrap.classList.toggle('mob',btn.dataset.v==='mob');});
   pvWrap.insertBefore(pb,pvWrap.firstChild);}
- /* Ctrl+S / Cmd+S shortcut to save */
+ /* undo / redo history (20 snapshots in memory) + Ctrl+S / Ctrl+Z / Ctrl+Y */
+ const _hist={stack:[],idx:-1,lock:false};
+ window._pushHist=function(){if(_hist.lock||!cfg)return;
+  const s=JSON.stringify(cfg);if(_hist.stack[_hist.idx]===s)return;
+  _hist.stack=_hist.stack.slice(0,_hist.idx+1);_hist.stack.push(s);
+  if(_hist.stack.length>20)_hist.stack.shift();else _hist.idx++;};
+ window._applyHist=function(step){const ni=_hist.idx+step;
+  if(ni<0||ni>=_hist.stack.length)return;_hist.idx=ni;_hist.lock=true;
+  cfg=JSON.parse(_hist.stack[ni]);
+  for(const k of BASE_FIELDS){const e=document.getElementById(k);if(e&&cfg[k]!=null)e.value=cfg[k];}
+  const bw=document.getElementById('border_width');if(bw)bw.value=cfg.border_width??1;
+  syncLabels();renderSections();renderPro();markDirty();livePreview();
+  setTimeout(()=>{_hist.lock=false;},50);
+  toast(step<0?'↩ واگرد انجام شد':'↪ ازنو انجام شد');};
+ const sb2=document.getElementById('saveBar');
+ if(sb2&&!sb2.querySelector('[data-undo]')){
+  const u=document.createElement('button');u.type='button';u.className='btn ghost';u.dataset.undo='1';
+  u.style.cssText='flex:none;padding:10px 12px';u.title='واگرد (Ctrl+Z)';u.textContent='↩';u.onclick=()=>window._applyHist(-1);
+  const r=document.createElement('button');r.type='button';r.className='btn ghost';
+  r.style.cssText='flex:none;padding:10px 12px';r.title='ازنو (Ctrl+Y)';r.textContent='↪';r.onclick=()=>window._applyHist(1);
+  sb2.insertBefore(r,sb2.firstChild);sb2.insertBefore(u,sb2.firstChild);}
+ window.addEventListener('beforeunload',e=>{if(_dirty){e.preventDefault();e.returnValue='';}});
  document.addEventListener('keydown',e=>{
-  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save();}});
+  if(!(e.ctrlKey||e.metaKey))return;
+  const k=e.key.toLowerCase();
+  if(k==='s'){e.preventDefault();save();}
+  else if(k==='z'&&!e.shiftKey&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName)){e.preventDefault();window._applyHist(-1);}
+  else if((k==='y'||(k==='z'&&e.shiftKey))&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName)){e.preventDefault();window._applyHist(1);}});
  /* smart image cache-busting: only re-fetch uploaded photos */
  const _photoVer={};
  renderPhotos=function(){const q=document.getElementById('photoSearch').value.trim();
@@ -934,10 +980,11 @@ document.getElementById('pv').addEventListener('load',function(){
  if(_pvScroll){try{this.contentWindow.scrollTo(0,_pvScroll)}catch(e){}_pvScroll=0;}});
 function _proOnEdit(e){const el=e.target;
  if(el.type==='file'||el.closest('#tplList,#presetGallery,#newTplName,#photoSearch,.photos,.pro-toolbar,#groupMenu,.pro-guide'))return;
+ if(window._pushHist)window._pushHist();
  markDirty();livePreview();}
 document.querySelector('main>section').addEventListener('input',_proOnEdit);
 document.querySelector('main>section').addEventListener('change',_proOnEdit);
-const _proLoad=load;load=async function(){await _proLoad();renderPro();syncRawBanner();markDirty(false);};
+const _proLoad=load;load=async function(){await _proLoad();renderPro();syncRawBanner();markDirty(false);if(window._pushHist)window._pushHist();};
 '''
 
 def _inject(ui, marker, chunk, before=True):
@@ -1052,6 +1099,19 @@ class H(BaseHTTPRequestHandler):
             if os.path.exists(pth):
                 return self.send_b(open(pth).read(), 'application/json')
             return self.send_b('{}', 'application/json')
+        if u.path == '/api/export-html':
+            name = re.sub(r'[^\w\-]', '', q.get('name', [''])[0]) or active_tpl()
+            body, _raw = preview_source(name)
+            b = body.encode()
+            if 'gzip' in self.headers.get('Accept-Encoding', ''):
+                b = gzip.compress(b, compresslevel=5); gz = True
+            else: gz = False
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Disposition', f'attachment; filename="{name}-sub.html"')
+            self.send_header('X-Content-Type-Options', 'nosniff')
+            if gz: self.send_header('Content-Encoding', 'gzip')
+            self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b); return
         if u.path == '/api/photos':
             return self.send_b(json.dumps(_list_images()), 'application/json')
         if u.path.startswith('/images/'):

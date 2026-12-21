@@ -1,42 +1,31 @@
-# CHANGELOG — دور پنجم پنل SubCraft (امنیت، پایداری، سرعت + ۳ بهبود جدید)
+# CHANGELOG — دور ششم پنل SubCraft (README حرفه‌ای + رفع نقص‌های UX + ۳ بهبود جدید)
 
-> این تغییرات روی آخرین نسخه گیت‌هاب (`26d6499` — دور چهارم) اعمال شده‌اند.
-> **قانون ثابت رعایت شد:** فقط `panel/panel.py` تغییر کرده، `src/sub.src.html` دست نخورده و قالب `default` **بایت‌به‌بایت یکسان** باقی مانده است (`bba7e3d35fc843ce`).
+> این تغییرات روی آخرین نسخه گیت‌هاب (`19307d2` — دور پنجم) اعمال شده‌اند.
+> **قانون ثابت رعایت شد:** `src/sub.src.html` دست نخورده و قالب `default` **بایت‌به‌بایت یکسان** باقی مانده است (`bba7e3d35fc843ce`).
 
 ## فایل‌های تغییریافته
+- `README.md`
 - `panel/panel.py`
 
-## ۱) امنیت و پایداری
-- **جلوگیری از XSS و تزریق URL/CSS در `render()` و `plans_html()`**:
-  - `brand_name` و `logo_text` با `html.escape()` امن شدند.
-  - `bot_url` و `channel_url` و لینک دکمه‌های `custom_blocks` و دکمه خرید در `plans_html()` با `_safe_url()` محدود به `http://`، `https://` و `tg://` شدند (`javascript:` مسدود می‌شود).
-  - رنگ‌ها (`accent1/2`, `bg_color`, `card_color`, `border_color`, `text_color`, `muted_color`) با `_col()` و اعداد (`font_scale`, `card_radius`, `section_gap`, `border_width`, `section_styles`) با `_num()` اعتبارسنجی شدند.
-  - کلیدهای `section_styles` و `hidden_sections` با `_KEY_RE` (`^\w+$`) فیلتر شدند تا تزریق CSS در `[data-sec='...']` ممکن نباشد.
-  - هر `</style` در `custom_css` با `_safe_css()` خنثی می‌شود.
-- **محدودیت حجم درخواست POST (`MAX_BODY = 12 MB`)** و کنترل `Content-Length` نامعتبر (پاسخ `400` / `413`).
-- **اعتبارسنجی آپلود عکس (`/api/photo`)**: محدودیت حجم `5 MB`، بررسی magic bytes واقعی تصاویر (`WebP`, `PNG`, `JPEG`, `GIF`)، نوشتن اتمیک با فایل موقت (`.tmp` + `os.replace`) و پیام خطای JSON واضح در UI.
-- **اعتبارسنجی نوع در `/api/config`**: رد کردن ورودی غیر از شیء JSON (`dict`).
-- **ذخیره اتمیک `config.json`** در `save_cfg()` با `.tmp` + `os.replace()` تا در صورت قطع ناگهانی فایل خراب نشود.
-- **هدرهای امنیتی HTTP**: `X-Content-Type-Options: nosniff`، `Referrer-Policy: no-referrer` و `X-Frame-Options: SAMEORIGIN` روی پاسخ‌های HTML.
+## ۱) بازنویسی کامل و حرفه‌ای `README.md`
+- معرفی کامل فارسی SubCraft همراه با نشان‌های (Badges) GitHub / Python / 3X-UI.
+- بخش اسکرین‌شات‌ها با جایگاه‌های مشخص (`docs/screenshots/panel.png`، `docs/screenshots/sub-dark.png`، `docs/screenshots/sub-adamak.png`). *(فایل‌های اسکرین‌شات هنوز در ریپو وجود ندارند.)*
+- آموزش نصب یک‌خطی (`install.sh`) و اتصال به **Sub Theme Directory** در 3X-UI.
+- فهرست کامل قابلیت‌های پنل (هر ۴ تب) و صفحه اشتراک `sub.html`.
+- ساختار پروژه، دستور بیلد دستی (`python3 build.py`)، جدول متغیرهای محیطی، نکات امنیتی/سرعت و رفع مشکل سریع.
 
-## ۲) سرعت و کش
-- **فشرده‌سازی خودکار `gzip`** برای پاسخ‌های HTML و JSON بزرگ‌تر از 1 KB (کاهش حجم پنل از **۲۱۷ KB به ۱۳۰ KB — حدود ۶۰٪ حجم اصلی**).
-- **کش حافظه‌ای `src/sub.src.html` و لیست `images/`** (`_read_src()` و `_list_images()` با بررسی `mtime`) تا هر پیش‌نمایش زنده فایل ۲۲۳ KB را دوباره از دیسک نخواند.
-- **`Cache-Control: private, max-age=3600` و `ETag` / `304 Not Modified`** روی `/images/*.webp` و حذف `?v=Date.now()` سراسری در `renderPhotos()` (فقط عکس تازه‌آپلودشده cache-bust می‌شود) + `decoding="async"`.
+## ۲) رفع نقص‌های باقی‌مانده تجربه کاربری در `panel/panel.py`
+- **دکمه `بستن همه / باز کردن همه` فقط روی کارت‌های قابل مشاهده (تب فعال یا نتایج جستجو)** کار می‌کند تا هنگام تغییر تب کارت‌ها ناخواسته بسته نمانند.
+- **دکمه پاک کردن سریع جستجو (`×`)** کنار کادر جستجو برای پاک‌سازی یک‌کلیکی در موبایل و دسکتاپ.
+- **محافظت از تغییرات ذخیره‌نشده**: هشدار `beforeunload` هنگام بستن/رفرش صفحه وقتی `_dirty` فعال است، و تأیید `confirm()` قبل از تعویض قالب، ساخت قالب خالی جدید یا وارد کردن فایل JSON.
 
 ## ۳) ۳ بهبود جدید و اختیاری
-1. **میانبر کیبورد ذخیره (`Ctrl+S` / `⌘+S`)** در کل پنل.
-2. **هشدار حجم زیاد `config.json`** روی نشانگر `● ذخیره نشده` وقتی حجم تنظیمات (معمولاً به‌خاطر عکس پس‌زمینه/لوگو) از `400 KB` بیشتر شود.
-3. **دکمه `↗ تمام‌صفحه`** در نوار بالای پیش‌نمایش (`.pro-pv-bar`) برای باز کردن پیش‌نمایش زنده `draft` در تب جدید.
+1. **واگرد / ازنو (`↩` / `↪` و میانبرهای `Ctrl+Z` / `Ctrl+Y`)**: نگهداری تا ۲۰ مرحله از تاریخچه `cfg` در حافظه روی نوار چسبان `#saveBar` برای آزمایش بی‌دردسر پالت‌ها و رنگ‌ها.
+2. **دکمه پیش‌نمایش روشن/تیره (`☀️` / `🌙`)** در نوار بالای پیش‌نمایش (`.pro-pv-bar`) برای تست لحظه‌ای `body.light` داخل `#pv` بدون تغییر `default_mode` ذخیره‌شده.
+3. **دانلود مستقیم `sub.html` نهایی (`📥 دانلود sub.html`)** از طریق اندپوینت جدید `GET /api/export-html?name=<tpl>` با هدر `Content-Disposition: attachment` و پشتیبانی از `gzip`.
 
 ## ۴) نتایج تست‌ها
 - `python -m py_compile panel/panel.py`: **موفق (۰ خطا)**.
-- `node --check ui_r5.js`: **موفق (۰ خطا)**.
-- **رگرسیون قالب `default`** نسبت به `26d6499`: `default exact match: True` (SHA: `bba7e3d35fc843ce`).
-- **تست امنیت و سرعت (`verify_r5.py`)**: **`ALL R5 SECURITY & PERF CHECKS OK`**
-  - `UI gzip`: `217 KB -> 130 KB (60%)`
-  - `image ETag/304`: `OK`
-  - `XSS/CSS injection checks` (شامل کشف و رفع نشت `javascript:` در `plans_html`): `OK`
-  - `fake photo upload rejected (400)`: `OK`
-  - `oversized POST (413)`: `OK`
-- **تست جریان کامل کاربر تازه (`flow_r4.py`)**: **`FLOW TEST COMPLETE. Issues found: 0`**.
+- `node --check ui_r6.js`: **موفق (۰ خطا)**.
+- **رگرسیون قالب `default`** نسبت به `19307d2`: `default exact match: True` (SHA: `bba7e3d35fc843ce`).
+- **تست اندپوینت `/api/export-html`**: `export-html OK: 6623 KB` با هدر `attachment; filename="default-sub.html"`.
