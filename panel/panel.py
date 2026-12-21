@@ -441,7 +441,33 @@ label .pro-r{padding:2px 8px;margin-inline-start:6px;font-size:11px}
 .plan{grid-template-columns:2fr 2fr 1fr 1fr auto auto!important}
 .plan .popbtn{background:rgba(255,255,255,.06)!important;color:#9db8b4!important;border:1px solid rgba(255,255,255,.16)!important;padding:11px 10px}
 .plan .popbtn.on{background:rgba(245,197,66,.2)!important;color:#f5c542!important;border-color:rgba(245,197,66,.6)!important}
-@media(max-width:600px){.pro-app{grid-template-columns:1fr auto}.pro-app input:nth-child(2){grid-column:1/-1}.plan{grid-template-columns:1fr 1fr!important}}
+.pro-raw-note{display:flex;align-items:center;gap:8px;padding:12px 14px;margin:0 0 14px;border-radius:14px;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.42);color:#fde68a;font-size:12.5px;line-height:1.8}
+.pro-pv-bar{display:flex;gap:6px;align-items:center;justify-content:center;padding:8px;background:rgba(4,20,29,.88);border-bottom:1px solid rgba(46,230,168,.18)}
+.pro-pv-bar button{background:rgba(255,255,255,.06);color:#cfe9ff;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:6px 12px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.pro-pv-bar button.active{background:linear-gradient(120deg,#2ee6a8,#38bdf8);color:#03202b;border-color:transparent}
+.preview{display:flex;flex-direction:column}.preview iframe{flex:1;width:100%!important;margin:0 auto;transition:max-width .25s ease}
+.preview.mob iframe{max-width:390px;border-inline:1px solid rgba(46,230,168,.25)!important}
+#proPvToggle{display:none;position:fixed;bottom:78px;inset-inline-end:14px;z-index:60;border:0;border-radius:999px;padding:11px 16px;background:linear-gradient(120deg,#38bdf8,#6366f1);color:#fff;font-family:inherit;font-weight:900;font-size:13px;box-shadow:0 10px 26px rgba(0,0,0,.45);cursor:pointer}
+.tpl-acts{display:flex;gap:6px;margin-inline-start:auto;flex-wrap:wrap}
+.tpl-acts button{margin-inline-start:0!important;font-size:12px;padding:6px 10px!important}
+.tpl-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tpl-tools .btn{flex:1;min-width:130px;padding:11px 14px;font-size:13px}
+@media(max-width:900px){
+ header{flex-wrap:wrap;padding:10px 14px;gap:8px}
+ header .logo{font-size:24px}header h1{font-size:16px}
+ header a,header .btn{padding:7px 12px!important;font-size:12px!important}
+ main{padding:12px;gap:14px;padding-bottom:130px}
+ #groupMenu{flex-wrap:nowrap!important;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;top:6px;padding:7px!important}
+ #groupMenu::-webkit-scrollbar{display:none}
+ #groupMenu button{flex:none!important;min-width:auto!important;white-space:nowrap;padding:9px 12px!important;font-size:12.5px!important}
+ .preview{position:relative!important;top:0!important;height:78vh!important}
+ #proPvToggle{display:inline-flex;align-items:center;gap:6px}
+ #saveBar{bottom:8px;inset-inline:8px;margin:0 8px;padding:9px}
+ #saveBar button{padding:11px 16px!important;font-size:13.5px!important}
+ body.mob-pv main>section{display:none}
+ body:not(.mob-pv) main>aside{display:none}
+}
+@media(max-width:600px){.pro-app{grid-template-columns:1fr auto}.pro-app input:nth-child(2){grid-column:1/-1}.plan{grid-template-columns:1fr 1fr!important}.row{grid-template-columns:1fr!important}.pro-pals{grid-template-columns:1fr 1fr}}
 '''
 PRO_HTML = r'''<div class="card" id="proPals"><h3>🪄 پالت‌های آماده یک‌کلیکی</h3>
 <p class="pro-hint">یک پالت را امتحان کنید تا کل صفحه با هم هماهنگ شود؛ فقط روی پیش‌نمایش اعمال می‌شود تا وقتی «ذخیره» بزنید.</p>
@@ -514,12 +540,59 @@ createTpl=async function(fromCurrent){const name=document.getElementById('newTpl
   document.getElementById('newTplName').value='';markDirty(false);toast('✅ قالب جدید ساخته و فعال شد');load();}
  catch(e){toast('❌ خطای ارتباط با سرور');}};
 importTpl=async function(input){if(!input.files[0])return;
- const name=prompt('اسم قالب واردشده:','imported');if(!name)return;
+ const name=prompt('اسم قالب واردشده (فقط حروف انگلیسی، عدد، - و _):','imported');if(!name)return;
  try{const config=JSON.parse(await input.files[0].text());
   const r=await(await fetch('/api/templates?token='+T,{method:'POST',body:JSON.stringify({action:'import',name,config})})).json();
   if(!r.ok){toast('❌ خطا: '+(r.error||'وارد نشد'));return;}
   markDirty(false);toast('✅ قالب وارد و فعال شد');load();}
  catch(e){toast('❌ فایل JSON نامعتبر است');}};
+renderTpls=async function(){const d=await(await fetch('/api/templates?token='+T)).json();
+ const listEl=document.getElementById('tplList');
+ if(!listEl)return;
+ listEl.innerHTML=d.templates.map(n=>
+  `<div class="sec"><span>${n===d.active?'✅':'🎨'}</span><span dir="ltr">${esc(n)}</span>
+  <div class="tpl-acts">
+  ${n!==d.active?`<button type="button" onclick="tplAct('activate','${esc(n)}')">فعال کن</button>`:''}
+  ${n!=='default'?`<button type="button" onclick="renameTpl('${esc(n)}')">تغییر نام</button>`:''}
+  ${n!=='default'&&n!==d.active?`<button type="button" onclick="if(confirm('قالب «${esc(n)}» حذف شود؟'))tplAct('delete','${esc(n)}')">حذف</button>`:''}
+  </div></div>`).join('');
+ const toolsId='proTplTools';
+ if(!document.getElementById(toolsId)&&listEl.parentElement){
+  const tw=document.createElement('div');tw.id=toolsId;tw.className='tpl-tools';
+  tw.innerHTML='<button type="button" class="btn ghost" onclick="copyTplJson()">📋 کپی JSON قالب</button>'
+   +'<button type="button" class="btn ghost" onclick="resetCurrentTpl()">🔄 بازنشانی به پیش‌فرض</button>';
+  listEl.parentElement.appendChild(tw);}
+};
+async function renameTpl(oldName){
+ const nw=(prompt('نام جدید قالب (انگلیسی، عدد، - و _):',oldName)||'').trim();
+ if(!nw||nw===oldName)return;
+ try{const r=await(await fetch('/api/templates?token='+T,{method:'POST',body:JSON.stringify({action:'rename',name:oldName,new_name:nw})})).json();
+  if(!r.ok){toast('❌ خطا: '+(r.error||'تغییر نام انجام نشد'));return;}
+  markDirty(false);toast('✅ نام قالب تغییر کرد');load();}
+ catch(e){toast('❌ خطای ارتباط با سرور');}}
+async function copyTplJson(){
+ try{const txt=JSON.stringify(cfg,null,1);
+  if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(txt);
+  else{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}
+  toast('📋 تنظیمات JSON در کلیپ‌بورد کپی شد');}
+ catch(e){toast('❌ کپی ممکن نشد');}}
+function resetCurrentTpl(){
+ if(!confirm('همه تغییرات ظاهری این قالب به پیش‌فرض برگردد؟ (برند، لینک‌ها و پلن‌ها حفظ می‌شوند)'))return;
+ const keep={brand_name:cfg.brand_name,bot_url:cfg.bot_url,channel_url:cfg.channel_url,plans:cfg.plans};
+ const def={accent1:'#2ee6a8',accent2:'#38bdf8',custom_css:'',section_order:['usage','chart','sublink','configs','plans','tutorial'],font_scale:100,card_radius:26,section_gap:18,bg_opacity:100,section_styles:{},hidden_sections:[],bg_color:'#04141d',card_color:'#0a3648',border_color:'#2ee6a8',border_width:1,text_color:'#f2f7f5',muted_color:'#9db8b4',hero_style:'text',tab_style:'gradient',logo_text:'EPN'};
+ cfg=Object.assign({},def,keep);
+ for(const k of BASE_FIELDS){const e=document.getElementById(k);if(e&&cfg[k]!=null)e.value=cfg[k];}
+ const bw=document.getElementById('border_width');if(bw)bw.value=cfg.border_width??1;
+ syncLabels();renderSections();renderPro();markDirty();livePreview();
+ toast('🔄 بازنشانی شد؛ برای اعمال روی سرور ذخیره را بزنید');}
+function syncRawBanner(){
+ const sec=document.querySelector('main>section');if(!sec)return;
+ let b=document.getElementById('proRawBanner');
+ if(cfg&&cfg.raw){
+  if(!b){b=document.createElement('div');b.id='proRawBanner';b.className='pro-raw-note';
+   b.textContent='ℹ️ این قالب خام مستقل (raw) است؛ تنظیمات ظاهری پنل روی آن اعمال نمی‌شود. برای ویرایش ظاهری، قالب دیگری را فعال کنید یا قالب جدید بسازید.';
+   const gm=document.getElementById('groupMenu');if(gm)gm.parentElement.insertBefore(b,gm.nextSibling);else sec.prepend(b);}
+ }else if(b)b.remove();}
 function proReset(p){delP(p);renderPro();livePreview();}
 function cColor(p,label,fb){const v=getP(p);
  return `<div><label>${label}</label><div class="pro-c ${v?'':'unset'}"><input type="color" value="${esc(v||fb)}" data-p="${p}"
@@ -769,6 +842,21 @@ async function proBgUpload(input){const f=input.files[0];if(!f)return;
  if(sb){const bd=document.createElement('span');bd.className='pro-dirty';bd.textContent='● تغییرات ذخیره نشده';sb.insertBefore(bd,sb.firstChild);}
  /* collapse heavy secondary cards by default on first paint */
  ['proComp','proBg','proApps','proTexts','proBlock'].forEach(id=>{const c=document.getElementById(id);if(c)c.classList.add('closed');});
+ /* preview viewport toggle (Desktop / Mobile 390px) */
+ const pvWrap=document.querySelector('.preview');
+ if(pvWrap&&!document.getElementById('proPvBar')){
+  const pb=document.createElement('div');pb.id='proPvBar';pb.className='pro-pv-bar';
+  pb.innerHTML='<button type="button" class="active" data-v="desk">💻 دسکتاپ</button><button type="button" data-v="mob">📱 موبایل (۳۹۰px)</button>';
+  pb.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
+   pb.querySelectorAll('button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');
+   pvWrap.classList.toggle('mob',btn.dataset.v==='mob');});
+  pvWrap.insertBefore(pb,pvWrap.firstChild);}
+ /* mobile floating toggle between settings & live preview */
+ if(!document.getElementById('proPvToggle')){
+  const mt=document.createElement('button');mt.id='proPvToggle';mt.type='button';mt.textContent='👁 پیش‌نمایش';
+  mt.onclick=()=>{const on=document.body.classList.toggle('mob-pv');
+   mt.textContent=on?'⚙️ تنظیمات':'👁 پیش‌نمایش';window.scrollTo({top:0,behavior:'smooth'});};
+  document.body.appendChild(mt);}
  showTab(curTab);
 })();
 
@@ -788,7 +876,7 @@ function _proOnEdit(e){const el=e.target;
  markDirty();livePreview();}
 document.querySelector('main>section').addEventListener('input',_proOnEdit);
 document.querySelector('main>section').addEventListener('change',_proOnEdit);
-const _proLoad=load;load=async function(){await _proLoad();renderPro();markDirty(false);};
+const _proLoad=load;load=async function(){await _proLoad();renderPro();syncRawBanner();markDirty(false);};
 '''
 
 def _inject(ui, marker, chunk, before=True):
@@ -921,7 +1009,8 @@ class H(BaseHTTPRequestHandler):
         if u.path == '/api/templates':
             try:
                 req = json.loads(body); act = req.get('action'); name = re.sub(r'[^\w\-]', '', req.get('name', ''))[:40]
-                if act == 'create' and name:
+                if act == 'create':
+                    if not name: raise ValueError('نام قالب باید با حروف انگلیسی، عدد، - یا _ باشد')
                     os.makedirs(os.path.join(tpl_dir(), name), exist_ok=True)
                     base = load_cfg() if req.get('from_current') else dict(DEFAULT)
                     json.dump(base, open(tpl_cfg_path(name), 'w'), ensure_ascii=False, indent=1)
@@ -934,7 +1023,8 @@ class H(BaseHTTPRequestHandler):
                         'font_scale': 105, 'section_gap': 16, 'custom_css': HENZO_CSS})
                     json.dump(base, open(tpl_cfg_path(name), 'w'), ensure_ascii=False, indent=1)
                     set_active(name); build(load_cfg())
-                elif act == 'import' and name:
+                elif act == 'import':
+                    if not name: raise ValueError('نام قالب نامعتبر است')
                     cfg_in = req.get('config') or {}
                     if not isinstance(cfg_in, dict): raise ValueError('config نامعتبر')
                     os.makedirs(os.path.join(tpl_dir(), name), exist_ok=True)
@@ -967,15 +1057,29 @@ class H(BaseHTTPRequestHandler):
                     base = dict(DEFAULT); base['raw'] = True
                     json.dump(base, open(tpl_cfg_path(name), 'w'), ensure_ascii=False, indent=1)
                     set_active(name); build(load_cfg())
-                elif act == 'activate' and os.path.isdir(os.path.join(tpl_dir(), name)):
+                elif act == 'activate':
+                    if not name or not os.path.isdir(os.path.join(tpl_dir(), name)):
+                        raise ValueError('قالب پیدا نشد')
                     set_active(name); build(load_cfg())
-                elif act == 'delete' and name and name != active_tpl() and name != 'default':
+                elif act == 'delete':
+                    if not name or name == active_tpl() or name == 'default':
+                        raise ValueError('امکان حذف قالب فعال یا default وجود ندارد')
                     import shutil; shutil.rmtree(os.path.join(tpl_dir(), name), ignore_errors=True)
-                elif act == 'rename' and name:
+                elif act == 'rename':
                     new = re.sub(r'[^\w\-]', '', req.get('new_name', ''))[:40]
-                    if new and os.path.isdir(os.path.join(tpl_dir(), name)):
-                        os.rename(os.path.join(tpl_dir(), name), os.path.join(tpl_dir(), new))
-                        if active_tpl() == name: set_active(new)
+                    if not name or name == 'default':
+                        raise ValueError('امکان تغییر نام قالب default وجود ندارد')
+                    if not new:
+                        raise ValueError('نام جدید باید با حروف انگلیسی، عدد، - یا _ باشد')
+                    if not os.path.isdir(os.path.join(tpl_dir(), name)):
+                        raise ValueError('قالب پیدا نشد')
+                    if os.path.exists(os.path.join(tpl_dir(), new)):
+                        raise ValueError('قالبی با این نام از قبل وجود دارد')
+                    was_active = (active_tpl() == name)
+                    os.rename(os.path.join(tpl_dir(), name), os.path.join(tpl_dir(), new))
+                    if was_active: set_active(new)
+                else:
+                    raise ValueError('عملیات نامعتبر است')
                 return self.send_b(json.dumps({'ok': True, **list_tpls()}, ensure_ascii=False), 'application/json')
             except Exception as e:
                 return self.send_b(json.dumps({'ok': False, 'error': str(e)}), 'application/json')
