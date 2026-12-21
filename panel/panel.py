@@ -2,7 +2,7 @@
 """Sanaei Template mini panel: edit the whole subscription template from a web UI.
 Stdlib only. Env: PANEL_TOKEN, PANEL_PORT (8899), THEME_DIR (/etc/x-ui/sub_templates/epn),
 APP_DIR (folder containing src/, images/, config.json)."""
-import base64, html, json, os, re, secrets
+import base64, gzip, html, json, os, re, secrets
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
@@ -31,8 +31,12 @@ def load_cfg():
     if os.path.exists(p): c.update(json.load(open(p)))
     return c
 def save_cfg(c):
-    os.makedirs(os.path.dirname(tpl_cfg_path(active_tpl())), exist_ok=True)
-    json.dump(c, open(tpl_cfg_path(active_tpl()), 'w'), ensure_ascii=False, indent=1)
+    p = tpl_cfg_path(active_tpl())
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    tmp = p + '.tmp'
+    with open(tmp, 'w') as f:
+        json.dump(c, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, p)
 
 def tpl_dir(): 
     d = os.path.join(APP, 'templates'); os.makedirs(d, exist_ok=True); return d
@@ -66,6 +70,37 @@ _HEX_RE = re.compile(r'#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA
 _VAR_RE = re.compile(r'var\(--[\w-]+\)')
 _DATA_IMG_RE = re.compile(r'data:image/(?:png|jpe?g|webp|gif|avif);base64,[A-Za-z0-9+/=]+')
 _URL_IMG_RE = re.compile(r'https://[\w\-.~:/?#\[\]@!$&*+,;=%]+')
+_SAFE_URL_RE = re.compile(r'(?:https?|tg)://[^\s"\'<>]+')
+_KEY_RE = re.compile(r'\w+')
+_STYLE_CLOSE_RE = re.compile(r'</style', re.I)
+MAX_BODY = 12 * 1024 * 1024  # 12 MB POST limit
+MAX_PHOTO = 5 * 1024 * 1024  # 5 MB photo upload limit
+
+def _safe_url(v, fb=''):
+    if not isinstance(v, str): return fb
+    v = v.strip()
+    return v if _SAFE_URL_RE.fullmatch(v) else fb
+
+def _safe_css(v):
+    if not isinstance(v, str): return ''
+    return _STYLE_CLOSE_RE.sub('</_style', v)
+
+_CACHE = {'src_mt': 0, 'src': '', 'img_mt': 0, 'img_files': []}
+def _read_src():
+    p = os.path.join(APP, 'src', 'sub.src.html')
+    mt = os.path.getmtime(p)
+    if _CACHE['src_mt'] != mt:
+        _CACHE['src'] = open(p).read()
+        _CACHE['src_mt'] = mt
+    return _CACHE['src']
+
+def _list_images():
+    d = os.path.join(APP, 'images')
+    mt = os.path.getmtime(d)
+    if _CACHE['img_mt'] != mt:
+        _CACHE['img_files'] = sorted(os.listdir(d))
+        _CACHE['img_mt'] = mt
+    return _CACHE['img_files']
 
 def _col(v):
     """Safe CSS color (#hex or var(--x)) or None. Blocks CSS injection."""
@@ -234,22 +269,24 @@ def plans_html(cfg):
         price = f"<span><b>{html.escape(p['price'])}</b></span>" if p.get('price') else ''
         out.append(f'<div class="plan{pop}"><div><b>{html.escape(p["name"])}</b>{badge}<br>'
                    f'<span>{html.escape(p["desc"])}</span></div>{price}'
-                   f'<a href="{html.escape(cfg["bot_url"])}" target="_blank">{html.escape(p["btn"])}</a></div>')
+                   f'<a href="{html.escape(_safe_url(cfg.get("bot_url"), "#"), quote=True)}" target="_blank">{html.escape(str(p.get("btn","")))}</a></div>')
     return '\n'.join(out)
 
 def render(cfg, write=True, img_fmt=None):
     """write=False: do not touch sub.html (previews). img_fmt: e.g. '/images/{}?token=..' to
     reference country photos by URL instead of embedding base64 (fast live preview)."""
     imgs = {}
+    img_files = _list_images()
+    img_dir = os.path.join(APP, 'images')
     for code, fa in CODES.items():
         arr = []
-        for f in sorted(os.listdir(os.path.join(APP, 'images'))):
+        for f in img_files:
             if f.startswith(code + '-') and f.endswith('.webp'):
                 arr.append(img_fmt.format(f) if img_fmt else 'data:image/webp;base64,' + base64.b64encode(
-                    open(os.path.join(APP, 'images', f), 'rb').read()).decode())
+                    open(os.path.join(img_dir, f), 'rb').read()).decode())
         if arr: imgs[fa] = arr
     imgs['بریتانیا'] = imgs.get('انگلیس', [])
-    s = open(os.path.join(APP, 'src', 'sub.src.html')).read()
+    s = _read_src()
     blocks = re.findall(r'<!--SECTION:(\w+)-->(.*?)<!--/SECTION-->', s, re.S)
     if blocks:
         bd = dict(blocks)
@@ -258,17 +295,17 @@ def render(cfg, write=True, img_fmt=None):
         s = re.sub(r'<!--SECTION:\w+-->.*?<!--/SECTION-->(?:\s*<!--SECTION:\w+-->.*?<!--/SECTION-->)*',
                    lambda m: joined, s, flags=re.S, count=1)
     s = s.replace('/*__COUNTRY_IMG__*/{}', json.dumps(imgs, ensure_ascii=False))
-    s = s.replace('__BRAND_NAME__', cfg.get('brand_name','EPN VPN'))
-    s = s.replace('>EPN</div>', '>' + html.escape(cfg.get('logo_text','EPN')) + '</div>')
-    s = s.replace('__BOT_URL__', cfg['bot_url']).replace('__CHANNEL_URL__', cfg['channel_url'])
-    s = s.replace('__ACCENT1__', cfg['accent1']).replace('__ACCENT2__', cfg['accent2'])
-    gen = [f"body{{font-size:{cfg.get('font_scale',100)}%}}",
-           f".card{{border-radius:{cfg.get('card_radius',26)}px}}",
-           f".wrap>*{{margin-bottom:{cfg.get('section_gap',18)}px}}"]
+    s = s.replace('__BRAND_NAME__', html.escape(str(cfg.get('brand_name','EPN VPN'))))
+    s = s.replace('>EPN</div>', '>' + html.escape(str(cfg.get('logo_text','EPN'))) + '</div>')
+    s = s.replace('__BOT_URL__', html.escape(_safe_url(cfg.get('bot_url'), '#'), quote=True)).replace('__CHANNEL_URL__', html.escape(_safe_url(cfg.get('channel_url'), '#'), quote=True))
+    s = s.replace('__ACCENT1__', _col(cfg.get('accent1')) or '#2ee6a8').replace('__ACCENT2__', _col(cfg.get('accent2')) or '#38bdf8')
+    gen = [f"body{{font-size:{int(_num(cfg.get('font_scale',100), 60, 180, 100))}%}}",
+           f".card{{border-radius:{int(_num(cfg.get('card_radius',26), 0, 60, 26))}px}}",
+           f".wrap>*{{margin-bottom:{int(_num(cfg.get('section_gap',18), 0, 60, 18))}px}}"]
 
-    gen.append(f"body{{background:{cfg.get('bg_color','#04141d')}}}")
-    gen.append(f".card{{background:{cfg.get('card_color','#0a3648')};border:{cfg.get('border_width',1)}px solid {cfg.get('border_color','#2ee6a8')}}}")
-    gen.append(f":root{{--text:{cfg.get('text_color','#f2f7f5')};--muted:{cfg.get('muted_color','#9db8b4')}}}")
+    gen.append(f"body{{background:{_col(cfg.get('bg_color')) or '#04141d'}}}")
+    gen.append(f".card{{background:{_col(cfg.get('card_color')) or '#0a3648'};border:{int(_num(cfg.get('border_width',1), 0, 8, 1))}px solid {_col(cfg.get('border_color')) or '#2ee6a8'}}}")
+    gen.append(f":root{{--text:{_col(cfg.get('text_color')) or '#f2f7f5'};--muted:{_col(cfg.get('muted_color')) or '#9db8b4'}}}")
     if cfg.get('hero_style') == 'orb':
         gen.append(".hero .big{width:230px;height:230px;margin:14px auto;border-radius:50%;display:grid;place-items:center;font-size:42px;color:#fff;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.35),transparent 42%),linear-gradient(150deg,var(--signal),var(--sky));-webkit-background-clip:initial;background-clip:initial;box-shadow:0 24px 50px rgba(0,0,0,.4)}")
     elif cfg.get('hero_style') == 'ring':
@@ -341,9 +378,11 @@ def render(cfg, write=True, img_fmt=None):
         gen.append(f"body.light .card{{background:{lcd}}}")
         gen.append(f"body.light .url,body.light .search{{background:rgba(255,255,255,.85);color:{ltx}}}")
     for k, st in (cfg.get('section_styles') or {}).items():
-        gen.append(f"[data-sec='{k}']{{width:{st.get('width',100)}%;margin-inline:auto;"
-                   f"padding:{st.get('padding',20)}px;font-size:{st.get('font',100)}%}}")
+        if not _KEY_RE.fullmatch(str(k)) or not isinstance(st, dict): continue
+        gen.append(f"[data-sec='{k}']{{width:{int(_num(st.get('width',100), 30, 100, 100))}%;margin-inline:auto;"
+                   f"padding:{int(_num(st.get('padding',20), 0, 80, 20))}px;font-size:{int(_num(st.get('font',100), 50, 200, 100))}%}}")
     for k in cfg.get('hidden_sections') or []:
+        if not _KEY_RE.fullmatch(str(k)): continue
         gen.append(f"[data-sec='{k}']{{display:none}}")
     gen += components_css(cfg) + background_css(cfg)  # optional; empty for old configs
 
@@ -373,13 +412,13 @@ def render(cfg, write=True, img_fmt=None):
         s = re.sub(r'(data-i18n="subtitle"[^>]*>)[^<]*', lambda m: m.group(1) + __import__('html').escape(cfg['subtitle']), s)
     blocks_html = ''.join(
         '<div class="card"><h2>%s</h2><p>%s</p>%s</div>' % (
-            __import__('html').escape(b.get('title','')),
-            __import__('html').escape(b.get('text','')),
-            ('<a class="btn" href="%s" target="_blank">%s</a>' % (__import__('html').escape(b.get('url',''), quote=True), __import__('html').escape(b.get('btn','مشاهده')))) if b.get('url') else '')
-        for b in (cfg.get('custom_blocks') or []))
+            html.escape(str(b.get('title',''))),
+            html.escape(str(b.get('text',''))),
+            ('<a class="btn" href="%s" target="_blank">%s</a>' % (html.escape(_safe_url(b.get('url')), quote=True), html.escape(str(b.get('btn','مشاهده'))))) if _safe_url(b.get('url')) else '')
+        for b in (cfg.get('custom_blocks') or []) if isinstance(b, dict))
     if blocks_html:
         s = s.replace('<div class="stickybar">', blocks_html + '<div class="stickybar">', 1)
-    s = s.replace('__CUSTOM_CSS__', '\n'.join(gen) + '\n' + cfg.get('custom_css', ''))
+    s = s.replace('__CUSTOM_CSS__', '\n'.join(gen) + '\n' + _safe_css(cfg.get('custom_css', '')))
     s = s.replace('__PLANS_HTML__', plans_html(cfg))
     if write: open(os.path.join(APP, 'sub.html'), 'w').write(s)
     return s
@@ -522,7 +561,11 @@ renderPlans=function(){document.getElementById('plans').innerHTML=(cfg.plans||[]
  <button type="button" onclick="cfg.plans.splice(${i},1);renderPlans();markDirty();livePreview()">✕</button></div>`).join('');};
 /* clearer status/error handling on template actions + save */
 let _dirty=false;
-function markDirty(on=true){_dirty=on;const bar=document.getElementById('saveBar');if(bar)bar.classList.toggle('dirty',on);}
+function markDirty(on=true){_dirty=on;const bar=document.getElementById('saveBar');
+ if(!bar)return;bar.classList.toggle('dirty',on);
+ const bd=bar.querySelector('.pro-dirty');
+ if(bd&&on&&cfg){const kb=Math.round(JSON.stringify(cfg).length/1024);
+  bd.textContent=kb>400?`● ذخیره نشده (حجم ${kb} KB ⚠️)`:'● تغییرات ذخیره نشده';}}
 save=async function(){collectBase();
  const r=await(await fetch('/api/config?token='+T,{method:'POST',body:JSON.stringify(cfg)})).json();
  if(r.ok){markDirty(false);const kb=r.bytes?' ('+Math.round(r.bytes/1024)+' KB)':'';
@@ -842,15 +885,33 @@ async function proBgUpload(input){const f=input.files[0];if(!f)return;
  if(sb){const bd=document.createElement('span');bd.className='pro-dirty';bd.textContent='● تغییرات ذخیره نشده';sb.insertBefore(bd,sb.firstChild);}
  /* collapse heavy secondary cards by default on first paint */
  ['proComp','proBg','proApps','proTexts','proBlock'].forEach(id=>{const c=document.getElementById(id);if(c)c.classList.add('closed');});
- /* preview viewport toggle (Desktop / Mobile 390px) */
+ /* preview viewport toggle (Desktop / Mobile 390px / Fullscreen tab) */
  const pvWrap=document.querySelector('.preview');
  if(pvWrap&&!document.getElementById('proPvBar')){
   const pb=document.createElement('div');pb.id='proPvBar';pb.className='pro-pv-bar';
-  pb.innerHTML='<button type="button" class="active" data-v="desk">💻 دسکتاپ</button><button type="button" data-v="mob">📱 موبایل (۳۹۰px)</button>';
+  pb.innerHTML='<button type="button" class="active" data-v="desk">💻 دسکتاپ</button><button type="button" data-v="mob">📱 موبایل (۳۹۰px)</button><button type="button" data-v="tab" title="باز کردن در تب جدید">↗ تمام‌صفحه</button>';
   pb.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
-   pb.querySelectorAll('button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');
+   if(btn.dataset.v==='tab'){window.open('/preview?token='+T+'&draft=1&v='+Date.now(),'_blank');return;}
+   pb.querySelectorAll('button[data-v="desk"],button[data-v="mob"]').forEach(x=>x.classList.remove('active'));btn.classList.add('active');
    pvWrap.classList.toggle('mob',btn.dataset.v==='mob');});
   pvWrap.insertBefore(pb,pvWrap.firstChild);}
+ /* Ctrl+S / Cmd+S shortcut to save */
+ document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save();}});
+ /* smart image cache-busting: only re-fetch uploaded photos */
+ const _photoVer={};
+ renderPhotos=function(){const q=document.getElementById('photoSearch').value.trim();
+  document.getElementById('photos').innerHTML=photoList
+  .filter(f=>!q||f.includes(q)||(NAMES[f.slice(0,2)]||'').includes(q))
+  .map(f=>`<figure><img loading="lazy" decoding="async" src="/images/${f}?token=${T}&v=${_photoVer[f]||1}">
+  <figcaption><span>${NAMES[f.slice(0,2)]||''} ${f}</span>
+  <label>تعویض<input type="file" accept="image/*" onchange="upload('${f}',this)"></label></figcaption></figure>`).join('');};
+ upload=async function(name,input){if(!input.files[0])return;const fd=new FormData();
+  fd.append('name',name);fd.append('file',input.files[0]);
+  try{const r=await(await fetch('/api/photo?token='+T,{method:'POST',body:fd})).json();
+   if(!r.ok){toast('❌ خطای آپلود: '+(r.error||'نامعتبر'));return;}
+   _photoVer[name]=Date.now();toast('✅ عکس '+name+' عوض شد؛ ذخیره را بزنید');renderPhotos();}
+  catch(e){toast('❌ آپلود ناموفق بود');}};
  /* mobile floating toggle between settings & live preview */
  if(!document.getElementById('proPvToggle')){
   const mt=document.createElement('button');mt.id='proPvToggle';mt.type='button';mt.textContent='👁 پیش‌نمایش';
@@ -952,9 +1013,23 @@ class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def auth(self, q):
         return TOKEN and secrets.compare_digest(q.get('token', [''])[0], TOKEN)
-    def send_b(self, body, ctype='text/html; charset=utf-8', code=200):
+    def send_b(self, body, ctype='text/html; charset=utf-8', code=200, cache=None, etag=None):
         b = body if isinstance(body, bytes) else body.encode()
+        if etag and self.headers.get('If-None-Match') == etag:
+            self.send_response(304); self.send_header('ETag', etag)
+            if cache: self.send_header('Cache-Control', cache)
+            self.end_headers(); return
+        ae = self.headers.get('Accept-Encoding', '')
+        use_gz = ('gzip' in ae and len(b) > 1024 and (ctype.startswith('text/') or 'json' in ctype))
+        if use_gz: b = gzip.compress(b, compresslevel=5)
         self.send_response(code); self.send_header('Content-Type', ctype)
+        self.send_header('X-Content-Type-Options', 'nosniff')
+        self.send_header('Referrer-Policy', 'no-referrer')
+        if ctype.startswith('text/html'):
+            self.send_header('X-Frame-Options', 'SAMEORIGIN')
+        if use_gz: self.send_header('Content-Encoding', 'gzip')
+        if cache: self.send_header('Cache-Control', cache)
+        if etag: self.send_header('ETag', etag)
         self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)
     def do_GET(self):
         u = urlparse(self.path); q = parse_qs(u.query)
@@ -978,16 +1053,23 @@ class H(BaseHTTPRequestHandler):
                 return self.send_b(open(pth).read(), 'application/json')
             return self.send_b('{}', 'application/json')
         if u.path == '/api/photos':
-            return self.send_b(json.dumps(sorted(os.listdir(os.path.join(APP, 'images')))), 'application/json')
+            return self.send_b(json.dumps(_list_images()), 'application/json')
         if u.path.startswith('/images/'):
             f = os.path.basename(u.path)
             p = os.path.join(APP, 'images', f)
-            if os.path.exists(p): return self.send_b(open(p, 'rb').read(), 'image/webp')
+            if os.path.exists(p) and f.endswith('.webp'):
+                st = os.stat(p)
+                etag = f'"{int(st.st_mtime)}-{st.st_size}"'
+                return self.send_b(open(p, 'rb').read(), 'image/webp', cache='private, max-age=3600', etag=etag)
         return self.send_b('not found', code=404)
     def do_POST(self):
         u = urlparse(self.path); q = parse_qs(u.query)
         if not self.auth(q): return self.send_b('unauthorized', code=401)
-        n = int(self.headers.get('Content-Length', 0)); body = self.rfile.read(n)
+        try: n = int(self.headers.get('Content-Length', 0))
+        except ValueError: return self.send_b(json.dumps({'ok': False, 'error': 'bad Content-Length'}), 'application/json', 400)
+        if n < 0 or n > MAX_BODY:
+            return self.send_b(json.dumps({'ok': False, 'error': 'حجم درخواست بیش از حد مجاز است (حداکثر ۱۲ MB)'}), 'application/json', 413)
+        body = self.rfile.read(n)
         if u.path == '/preview':
             tpl = re.sub(r'[^\w\-]', '', q.get('tpl', [''])[0])
             body, raw = preview_source(tpl)
@@ -1002,7 +1084,9 @@ class H(BaseHTTPRequestHandler):
                 return self.send_b(json.dumps({'ok': False, 'error': str(e)}), 'application/json', 400)
         if u.path == '/api/config':
             try:
-                cfg = json.loads(body); save_cfg(cfg)
+                cfg = json.loads(body)
+                if not isinstance(cfg, dict): raise ValueError('config باید یک شیء JSON باشد')
+                save_cfg(cfg)
                 return self.send_b(json.dumps({'ok': True, 'bytes': build(cfg)}), 'application/json')
             except Exception as e:
                 return self.send_b(json.dumps({'ok': False, 'error': str(e)}), 'application/json')
@@ -1108,10 +1192,22 @@ class H(BaseHTTPRequestHandler):
         if u.path == '/api/photo':
             m = re.search(rb'name="name"\r\n\r\n([^\r\n]+)', body)
             f = re.search(rb'name="file"; filename="[^"]*"\r\nContent-Type: [^\r\n]+\r\n\r\n(.*)\r\n--', body, re.S)
-            if not m or not f: return self.send_b('bad upload', code=400)
-            name = os.path.basename(m.group(1).decode())
-            if not re.fullmatch(r'[a-z]{2}-\d+\.webp', name): return self.send_b('bad name', code=400)
-            open(os.path.join(APP, 'images', name), 'wb').write(f.group(1))
+            if not m or not f:
+                return self.send_b(json.dumps({'ok': False, 'error': 'درخواست آپلود نامعتبر است'}), 'application/json', 400)
+            name = os.path.basename(m.group(1).decode(errors='ignore'))
+            if not re.fullmatch(r'[a-z]{2}-\d+\.webp', name):
+                return self.send_b(json.dumps({'ok': False, 'error': 'نام فایل مجاز نیست'}), 'application/json', 400)
+            data = f.group(1)
+            if len(data) > MAX_PHOTO:
+                return self.send_b(json.dumps({'ok': False, 'error': 'حجم عکس بیش از ۵ MB است'}), 'application/json', 413)
+            # validate image magic bytes (WebP, PNG, JPEG, GIF)
+            is_img = (data[:4] == b'RIFF' and data[8:12] == b'WEBP') or data[:8] == b'\x89PNG\r\n\x1a\n' or data[:3] == b'\xff\xd8\xff' or data[:4] == b'GIF8'
+            if not is_img:
+                return self.send_b(json.dumps({'ok': False, 'error': 'فایل انتخاب‌شده تصویر معتبر نیست'}), 'application/json', 400)
+            p = os.path.join(APP, 'images', name)
+            tmp = p + '.tmp'
+            open(tmp, 'wb').write(data); os.replace(tmp, p)
+            _CACHE['img_mt'] = 0  # invalidate image listing cache
             return self.send_b(json.dumps({'ok': True}), 'application/json')
         return self.send_b('not found', code=404)
 
