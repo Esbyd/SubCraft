@@ -133,3 +133,9 @@ python3 build.py
   ```bash
   systemctl status sanaei-panel
   ```
+
+---
+
+## 📜 لایسنس
+
+این پروژه تحت لایسنس **MITNC** (MIT + No Claude) منتشر شده است: همه می‌توانند از کد استفاده کنند، به‌جز Anthropic و Claude. متن کامل در فایل [LICENSE](LICENSE).
