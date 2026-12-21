@@ -2,7 +2,7 @@
 """Sanaei Template mini panel: edit the whole subscription template from a web UI.
 Stdlib only. Env: PANEL_TOKEN, PANEL_PORT (8899), THEME_DIR (/etc/x-ui/sub_templates/epn),
 APP_DIR (folder containing src/, images/, config.json)."""
-import base64, copy, gzip, html, json, os, py_compile, re, secrets
+import base64, copy, gzip, html, json, os, py_compile, re, secrets, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
@@ -1175,11 +1175,48 @@ def fill_sample(body):
     body = body.replace('{{ len .links }}','۵')
     return body
 
+_AUTH_LOCK = threading.Lock()
+_AUTH_FAILS = {}  # ip -> list[float] timestamps of failed auth attempts
+_AUTH_WINDOW = 60.0
+_AUTH_MAX_FAILS = 10
+
 class H(BaseHTTPRequestHandler):
+    server_version = 'SubCraft'
+    sys_version = ''
+    def version_string(self): return 'SubCraft'
     def log_message(self, *a): pass
+    def _client_ip(self):
+        return (self.client_address[0] if self.client_address else 'unknown')
+    def _token_from_req(self, q):
+        ah = self.headers.get('Authorization', '')
+        if ah.lower().startswith('bearer '):
+            return ah[7:].strip()
+        return q.get('token', [''])[0]
+    def _check_auth(self, q):
+        """Return 200 if authorized, 429 if rate-limited, or 401 if unauthorized.
+        Never locks out a caller presenting the valid token."""
+        tok = self._token_from_req(q)
+        ip = self._client_ip()
+        now = time.monotonic()
+        if TOKEN and tok and secrets.compare_digest(tok, TOKEN):
+            with _AUTH_LOCK: _AUTH_FAILS.pop(ip, None)
+            return 200
+        with _AUTH_LOCK:
+            hist = [t for t in _AUTH_FAILS.get(ip, ()) if now - t < _AUTH_WINDOW]
+            if len(hist) >= _AUTH_MAX_FAILS:
+                _AUTH_FAILS[ip] = hist
+                return 429
+            hist.append(now)
+            _AUTH_FAILS[ip] = hist
+        time.sleep(0.25)  # mild slowdown for invalid token guesses
+        return 401
     def auth(self, q):
-        return TOKEN and secrets.compare_digest(q.get('token', [''])[0], TOKEN)
-    def send_b(self, body, ctype='text/html; charset=utf-8', code=200, cache=None, etag=None):
+        return self._check_auth(q) == 200
+    def _deny(self, status):
+        if status == 429:
+            return self.send_b('too many attempts', code=429, extra_headers={'Retry-After': '60'})
+        return self.send_b('unauthorized', code=401)
+    def send_b(self, body, ctype='text/html; charset=utf-8', code=200, cache=None, etag=None, extra_headers=None):
         b = body if isinstance(body, bytes) else body.encode()
         if etag and self.headers.get('If-None-Match') == etag:
             self.send_response(304); self.send_header('ETag', etag)
@@ -1195,11 +1232,17 @@ class H(BaseHTTPRequestHandler):
             self.send_header('X-Frame-Options', 'SAMEORIGIN')
         if use_gz: self.send_header('Content-Encoding', 'gzip')
         if cache: self.send_header('Cache-Control', cache)
+        else:
+            self.send_header('Cache-Control', 'no-store')
+            self.send_header('Pragma', 'no-cache')
         if etag: self.send_header('ETag', etag)
+        if extra_headers:
+            for k, v in extra_headers.items(): self.send_header(k, v)
         self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)
     def do_GET(self):
         u = urlparse(self.path); q = parse_qs(u.query)
-        if not self.auth(q): return self.send_b('unauthorized', code=401)
+        st = self._check_auth(q)
+        if st != 200: return self._deny(st)
         if u.path == '/': return self.send_b(UI)
         if u.path == '/preview':
             tpl = re.sub(r'[^\w\-]', '', q.get('tpl', [''])[0])
@@ -1239,6 +1282,8 @@ class H(BaseHTTPRequestHandler):
             self.send_header('Content-Type', 'text/html; charset=utf-8')
             self.send_header('Content-Disposition', f'attachment; filename="{name}-sub.html"')
             self.send_header('X-Content-Type-Options', 'nosniff')
+            self.send_header('Referrer-Policy', 'no-referrer')
+            self.send_header('Cache-Control', 'no-store')
             if gz: self.send_header('Content-Encoding', 'gzip')
             self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b); return
         if u.path == '/api/photos':
@@ -1253,7 +1298,8 @@ class H(BaseHTTPRequestHandler):
         return self.send_b('not found', code=404)
     def do_POST(self):
         u = urlparse(self.path); q = parse_qs(u.query)
-        if not self.auth(q): return self.send_b('unauthorized', code=401)
+        st = self._check_auth(q)
+        if st != 200: return self._deny(st)
         try: n = int(self.headers.get('Content-Length', 0))
         except ValueError: return self.send_b(json.dumps({'ok': False, 'error': 'bad Content-Length'}), 'application/json', 400)
         if n < 0 or n > MAX_BODY:
