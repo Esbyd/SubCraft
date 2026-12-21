@@ -425,7 +425,8 @@ renderUsage(); renderExpire();
 var lastOnlineMs = {{ .lastOnline }};
 var subUrlVal = document.getElementById('subUrl').textContent.trim();
 try{ new QRCode(document.getElementById('qrcode'),{text:subUrlVal,width:150,height:150,correctLevel:QRCode.CorrectLevel.M}); }catch(e){}
-var apps=[
+var SC_OPTS=/*__SC_OPTS__*/{};
+var apps=(Array.isArray(SC_OPTS.apps)&&SC_OPTS.apps.length)?SC_OPTS.apps:[
  ['v2rayNG (اندروید)','v2rayng://install-config?url='],
  ['Hiddify','hiddify://install-config?url='],
  ['Streisand (آیفون)','streisand://import/'],
@@ -477,7 +478,7 @@ applyFavs();
 var themeBtn=document.getElementById('themeBtn');
 function setTheme(t){document.body.classList.toggle('light',t==='light');themeBtn.textContent=t==='light'?'🌙':'☀️';try{localStorage.setItem('epn-theme',t)}catch(e){}}
 themeBtn.onclick=function(){setTheme(document.body.classList.contains('light')?'dark':'light')};
-try{setTheme(localStorage.getItem('epn-theme')||'dark')}catch(e){}
+try{setTheme(localStorage.getItem('epn-theme')||SC_OPTS.default_mode||'dark')}catch(e){}
 var I18N={fa:{subtitle:'صفحه اشتراک شما — حجم، زمان و کانفیگ‌ها'},en:{subtitle:'Your subscription — traffic, time and configs'}};
 var lang='fa';
 document.getElementById('langBtn').onclick=function(){
@@ -495,11 +496,13 @@ renderUsage=function(){
   document.getElementById('ringFg').style.strokeDashoffset=(326.7*(1-pct/100)).toFixed(1);
   document.getElementById('ringPct').textContent=faNum(pct.toFixed(0))+'٪';
   var warn=document.getElementById('warnBox'), wt=document.getElementById('warnText');
-  var lowVol=totalByte>0&&(totalByte-used)/totalByte<0.2;
-  var lowTime=expireSec&&(expireSec*1000-Date.now())<3*86400000&&(expireSec*1000>Date.now());
+  var wVol=(typeof SC_OPTS.warn_volume_pct==='number')?SC_OPTS.warn_volume_pct:20;
+  var wDays=(typeof SC_OPTS.warn_days==='number')?SC_OPTS.warn_days:3;
+  var lowVol=wVol>0&&totalByte>0&&(totalByte-used)/totalByte<(wVol/100);
+  var lowTime=wDays>0&&expireSec&&(expireSec*1000-Date.now())<wDays*86400000&&(expireSec*1000>Date.now());
   if(lowVol||lowTime){
     warn.classList.add('show');
-    wt.textContent=lowVol?'حجم باقی‌مانده کمتر از ۲۰٪ است. برای قطع نشدن، همین حالا تمدید کنید.':'کمتر از ۳ روز تا انقضای اشتراک مانده است.';
+    wt.textContent=lowVol?'حجم باقی‌مانده کمتر از '+faNum(wVol)+'٪ است. برای قطع نشدن، همین حالا تمدید کنید.':'کمتر از '+faNum(wDays)+' روز تا انقضای اشتراک مانده است.';
   } else warn.classList.remove('show');
 };
 function renderCountdown(){

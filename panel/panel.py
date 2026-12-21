@@ -259,7 +259,7 @@ def render(cfg, write=True, img_fmt=None):
                    lambda m: joined, s, flags=re.S, count=1)
     s = s.replace('/*__COUNTRY_IMG__*/{}', json.dumps(imgs, ensure_ascii=False))
     s = s.replace('__BRAND_NAME__', cfg.get('brand_name','EPN VPN'))
-    s = s.replace('>EPN</div>', '>' + cfg.get('logo_text','EPN') + '</div>')
+    s = s.replace('>EPN</div>', '>' + html.escape(cfg.get('logo_text','EPN')) + '</div>')
     s = s.replace('__BOT_URL__', cfg['bot_url']).replace('__CHANNEL_URL__', cfg['channel_url'])
     s = s.replace('__ACCENT1__', cfg['accent1']).replace('__ACCENT2__', cfg['accent2'])
     gen = [f"body{{font-size:{cfg.get('font_scale',100)}%}}",
@@ -283,36 +283,81 @@ def render(cfg, write=True, img_fmt=None):
     if cs == 'glass':
         gen.append(".card{background:linear-gradient(165deg,rgba(255,255,255,.08),rgba(255,255,255,.02));backdrop-filter:blur(14px)}")
     elif cs == 'gradient':
-        gen.append(f".card{{background:linear-gradient(165deg,{cfg.get('card_color','#0a3648')},var(--ink))}}")
+        gen.append(f".card{{background:linear-gradient(165deg,{_col(cfg.get('card_color')) or '#0a3648'},var(--ink))}}")
     elif cs == 'outline':
         gen.append(".card{background:transparent}")
     if cfg.get('card_shadow') is not None:
-        gen.append(f".card{{box-shadow:0 {cfg['card_shadow']}px {int(cfg['card_shadow'])*2.4}px rgba(0,0,0,.45)}}")
-    # roadmap 7/8: header + feature toggles
+        sh = int(_num(cfg.get('card_shadow'), 0, 40, 18))
+        gen.append(f".card{{box-shadow:0 {sh}px {round(sh * 2.4, 1)}px rgba(0,0,0,.45)}}")
+    # roadmap 7/8: header + logo + feature toggles
+    logo_shape = cfg.get('logo_shape')
+    logo_size = cfg.get('logo_size')
+    logo_d = []
+    if logo_shape == 'circle': logo_d.append('border-radius:50%')
+    elif logo_shape == 'rounded': logo_d.append('border-radius:14px')
+    elif logo_shape == 'square': logo_d.append('border-radius:4px')
+    if logo_size is not None:
+        ls = int(_num(logo_size, 36, 96, 56))
+        logo_d += [f'width:{ls}px', f'height:{ls}px']
+    logo_img = _safe_img(cfg.get('logo_image'))
+    if logo_img:
+        logo_d += ['padding:0', 'overflow:hidden', 'background:transparent']
+        s = s.replace('>EPN</div>', f'><img src="{html.escape(logo_img, quote=True)}" alt="{html.escape(cfg.get("brand_name","EPN"), quote=True)}" style="width:100%;height:100%;object-fit:cover;display:block"></div>', 1)
+    if logo_d:
+        logo_d.append('flex:none')
+        gen.append('.logo{' + ';'.join(logo_d) + '}')
     if cfg.get('show_lang_btn') is False: gen.append("#langBtn{display:none}")
     if cfg.get('show_theme_btn') is False: gen.append("#themeBtn{display:none}")
     feats = cfg.get('features') or {}
     if feats.get('stickybar') is False: gen.append(".stickybar{display:none}")
     if feats.get('tabs') is False: gen.append(".tabs{display:none}")
     if feats.get('country_bg') is False: gen.append("#countryCard{display:none!important}")
+    if feats.get('route') is False: gen.append(".route{display:none}")
+    if feats.get('qr') is False: gen.append(".qrbox{display:none}")
     if cfg.get('motion') == 'off': gen.append("*{animation:none!important;transition:none!important}")
     elif cfg.get('motion') == 'soft': gen.append("*{animation-duration:.01s!important}")
     # roadmap 9: typography
     if cfg.get('font_family') == 'system':
         gen.append("body{font-family:system-ui,Tahoma,sans-serif}")
-    if cfg.get('heading_weight'):
-        gen.append(f"h1,h2{{font-weight:{cfg['heading_weight']}}}")
-    # roadmap 10: light palette
-    light = cfg.get('light') or {}
+    hw = str(cfg.get('heading_weight') or '')
+    if hw in ('600', '700', '800', '900'):
+        gen.append(f"h1,h2{{font-weight:{hw}}}")
+    # roadmap 10: light palette (only emitted when user configures light colors)
+    light = cfg.get('light') if isinstance(cfg.get('light'), dict) else {}
     if light:
-        gen.append("body.light{background:%s;color:%s}" % (light.get('bg','#e8f2f0'), light.get('text','#07293a')))
-        gen.append("body.light .card{background:%s}" % light.get('card','rgba(255,255,255,.72)'))
+        lbg = _col(light.get('bg')) or '#e8f2f0'
+        ltx = _col(light.get('text')) or '#07293a'
+        lmu = _col(light.get('muted')) or '#4c6a66'
+        lcd = _col(light.get('card')) or 'rgba(255,255,255,.72)'
+        gen.append(f"body.light{{background:{lbg};color:{ltx};--text:{ltx};--muted:{lmu}}}")
+        gen.append(f"body.light .card{{background:{lcd}}}")
+        gen.append(f"body.light .url,body.light .search{{background:rgba(255,255,255,.85);color:{ltx}}}")
     for k, st in (cfg.get('section_styles') or {}).items():
         gen.append(f"[data-sec='{k}']{{width:{st.get('width',100)}%;margin-inline:auto;"
                    f"padding:{st.get('padding',20)}px;font-size:{st.get('font',100)}%}}")
     for k in cfg.get('hidden_sections') or []:
         gen.append(f"[data-sec='{k}']{{display:none}}")
     gen += components_css(cfg) + background_css(cfg)  # optional; empty for old configs
+
+    # optional runtime options injected into sub.src.html (empty {} preserves default)
+    sc_opts = {}
+    if cfg.get('default_mode') in ('dark', 'light'):
+        sc_opts['default_mode'] = cfg['default_mode']
+    if cfg.get('warn_volume_pct') is not None:
+        sc_opts['warn_volume_pct'] = int(_num(cfg.get('warn_volume_pct'), 0, 99, 20))
+    if cfg.get('warn_days') is not None:
+        sc_opts['warn_days'] = int(_num(cfg.get('warn_days'), 0, 365, 3))
+    if isinstance(cfg.get('apps'), list):
+        safe_apps = []
+        for a in cfg['apps']:
+            if isinstance(a, (list, tuple)) and len(a) >= 2:
+                aname, ascheme = str(a[0]).strip(), str(a[1]).strip()
+                if aname and re.match(r'^[a-zA-Z][a-zA-Z0-9+.\-]*://', ascheme):
+                    safe_apps.append([aname, ascheme])
+        if safe_apps:
+            sc_opts['apps'] = safe_apps
+    if sc_opts:
+        s = s.replace('/*__SC_OPTS__*/{}', json.dumps(sc_opts, ensure_ascii=False))
 
     for key, val in (cfg.get('texts') or {}).items():
         s = re.sub(r'(data-t="' + re.escape(key) + r'"[^>]*>)[^<]*', lambda m: m.group(1) + __import__('html').escape(str(val)), s)
@@ -352,25 +397,59 @@ UI = '<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">\n<me
 
 # ---- SubCraft Pro: panel UI extension (injected into UI by markers) --------------
 PRO_CSS = r'''
-.pro-hint{color:#9fd8c9;font-size:12px;line-height:1.9;margin:-4px 0 6px}
-.pro-grp{border:1px solid rgba(56,189,248,.22);border-radius:14px;padding:2px 14px 14px;margin:12px 0}
-.pro-grp>b{display:block;margin-top:12px}
+.savebar{display:none!important}
+.pro-toolbar{display:flex;gap:8px;align-items:center;margin-bottom:14px}
+.pro-toolbar #panelSearch{margin-bottom:0!important;flex:1}
+.pro-toolbar button{flex:none;padding:11px 14px;border-radius:12px;border:1px solid rgba(56,189,248,.4);background:rgba(56,189,248,.12);color:#bfe9ff;font-family:inherit;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap}
+.pro-hint{color:#9fd8c9;font-size:12px;line-height:1.9;margin:-4px 0 8px}
+.pro-grp{border:1px solid rgba(56,189,248,.22);border-radius:14px;padding:2px 14px 14px;margin:12px 0;background:rgba(4,20,29,.22)}
+.pro-grp>b{display:block;margin-top:12px;font-size:13px;color:#e8f4f1}
 .pro-c{display:flex;gap:6px;align-items:center}.pro-c input[type=color]{flex:1}
-.pro-c.unset input[type=color]{opacity:.4}
-.pro-r{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:9px;padding:6px 10px;cursor:pointer;font-family:inherit}
-.pro-sel{width:100%;padding:12px;border-radius:12px;background:rgba(4,20,29,.8);color:#fff;border:1px solid #1f4d5a;font-family:inherit}
+.pro-c.unset input[type=color]{opacity:.45}
+.pro-r{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:9px;padding:6px 10px;cursor:pointer;font-family:inherit;font-size:12px}
+.pro-sel,select{width:100%;padding:10px 12px;border-radius:12px;background:rgba(4,20,29,.8);color:#fff;border:1px solid #1f4d5a;font-family:inherit;font-size:13px}
 label .pro-r{padding:2px 8px;margin-inline-start:6px;font-size:11px}
+.pro-chk{display:flex!important;align-items:center;gap:8px;cursor:pointer;margin:10px 0 4px!important;opacity:1!important}
+.pro-chk input[type=checkbox]{width:auto!important;margin:0;accent-color:#2ee6a8;cursor:pointer}
+.pro-follow .pro-grp.is-follow .pro-c.unset input[type=color]{opacity:.22;filter:grayscale(.4)}
+.pro-follow-note{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:999px;background:rgba(46,230,168,.16);color:#7ff0c8;font-size:11px;font-weight:700}
+.pro-app{display:grid;grid-template-columns:1fr 1.5fr auto;gap:7px;margin:8px 0;align-items:center}
+.pro-app button{background:rgba(244,63,94,.15);color:#fda4af;border:1px solid rgba(244,63,94,.4);border-radius:10px;padding:10px 12px;cursor:pointer}
+.pro-logo-pv{width:56px;height:56px;display:grid;place-items:center;border-radius:18px 18px 18px 4px;background:linear-gradient(140deg,#2ee6a8,#38bdf8);color:#03202b;font-weight:900;overflow:hidden;border:1px solid rgba(255,255,255,.2);flex:none}
+.pro-logo-pv img{width:100%;height:100%;object-fit:cover;display:block}
+.pro-logo-row{display:flex;align-items:center;gap:12px;margin:10px 0}
+.pro-logo-row .btns{display:flex;gap:8px;flex:1;flex-wrap:wrap}
+.pro-logo-row .btn{padding:10px 14px;font-size:13px;width:auto}
+@media(max-width:600px){.pro-app{grid-template-columns:1fr auto}.pro-app input:nth-child(2){grid-column:1/-1}}
 '''
-PRO_HTML = r'''<div class="card" id="proComp"><h3>🧩 رنگ و سبک اجزا</h3>
+PRO_HTML = r'''<div class="card" id="proExtra"><h3>✨ کارت، تایپوگرافی و حالت روشن/تیره</h3>
+<p class="pro-hint">همه تنظیمات این بخش اختیاری‌اند؛ اگر دست نخورند ظاهر پیش‌فرض قالب دقیقاً حفظ می‌شود.</p>
+<div id="proExtraBody"></div></div>
+<div class="card" id="proBrand"><h3>🏷 برند، لوگو و رفتار صفحه</h3>
+<div id="proBrandBody"></div></div>
+<div class="card" id="proApps"><h3>📱 اپلیکیشن‌های ایمپورت مستقیم</h3>
+<div id="proAppsBody"></div></div>
+<div class="card" id="proBlock"><h3>📣 بلوک سفارشی</h3>
+<div id="proBlockBody"></div></div>
+<div class="card" id="proComp"><h3>🧩 رنگ اجزا (دکمه، تب، نشان، نمودار)</h3>
 <p class="pro-hint">گزینه‌های کم‌رنگ = دست‌نخورده (ظاهر فعلی قالب). ↺ برمی‌گرداند به پیش‌فرض. پیش‌نمایش زنده است؛ روی سرور فقط با «ذخیره» اعمال می‌شود.</p>
 <div id="proCompBody"></div></div>
-<div class="card" id="proBg"><h3>🌌 طراح پس‌زمینه</h3><div id="proBgBody"></div></div>
+<div class="card" id="proBg"><h3>🌌 طراح پس‌زمینه و هاله متحرک</h3><div id="proBgBody"></div></div>
 '''
 PRO_JS = r'''
-/* ===== SubCraft Pro: live draft preview + components + background ===== */
+/* ===== SubCraft Pro: unified UI, live draft preview, full roadmap ===== */
 const BASE_FIELDS=['brand_name','bot_url','channel_url','accent1','accent2','custom_css','bg_color','card_color','border_color','text_color','muted_color','hero_style','tab_style','logo_text'];
+const DEF_APPS=[
+ ['v2rayNG (اندروید)','v2rayng://install-config?url='],
+ ['Hiddify','hiddify://install-config?url='],
+ ['Streisand (آیفون)','streisand://import/'],
+ ['V2Box (آیفون)','v2box://install-sub?url='],
+ ['sing-box','sing-box://import-remote-profile?url='],
+ ['NekoBox','nekobox://install-config?url=']];
 function collectBase(){for(const k of BASE_FIELDS){const e=document.getElementById(k);if(e)cfg[k]=e.value;}
  cfg.border_width=+document.getElementById('border_width').value;}
+/* replace Muse's old collectExtra (which didn't load back or preview) with a no-op */
+collectExtra=function(){};
 function getP(p){return p.split('.').reduce((o,k)=>o==null?undefined:o[k],cfg);}
 function setP(p,v){const ks=p.split('.');let o=cfg;
  for(const k of ks.slice(0,-1)){if(!o[k]||typeof o[k]!=='object'||Array.isArray(o[k]))o[k]={};o=o[k];}
@@ -379,35 +458,120 @@ function delP(p){const ks=p.split('.'),chain=[cfg];let o=cfg;
  for(const k of ks.slice(0,-1)){if(!o[k]||typeof o[k]!=='object')return;o=o[k];chain.push(o);}
  delete o[ks[ks.length-1]];
  for(let i=chain.length-1;i>0;i--){if(Object.keys(chain[i]).length)break;delete chain[i-1][ks[i-1]];}}
-const esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+/* safe escaping inside renderPlans */
+renderPlans=function(){document.getElementById('plans').innerHTML=(cfg.plans||[]).map((p,i)=>
+ `<div class="plan"><input value="${esc(p.name)}" onchange="cfg.plans[${i}].name=this.value">
+ <input value="${esc(p.desc)}" onchange="cfg.plans[${i}].desc=this.value">
+ <input value="${esc(p.price)}" placeholder="قیمت" onchange="cfg.plans[${i}].price=this.value">
+ <input value="${esc(p.btn)}" onchange="cfg.plans[${i}].btn=this.value">
+ <button type="button" onclick="cfg.plans.splice(${i},1);renderPlans();livePreview()">✕</button></div>`).join('');};
 function proReset(p){delP(p);renderPro();livePreview();}
 function cColor(p,label,fb){const v=getP(p);
  return `<div><label>${label}</label><div class="pro-c ${v?'':'unset'}"><input type="color" value="${esc(v||fb)}" data-p="${p}"
  oninput="setP(this.dataset.p,this.value);this.parentNode.classList.remove('unset')"><button type="button" class="pro-r" title="پیش‌فرض" onclick="proReset('${p}')">↺</button></div></div>`;}
-function cSelect(p,label,opts){const v=getP(p)??'';
+function cSelect(p,label,opts){const v=String(getP(p)??'');
  return `<label>${label}</label><select class="pro-sel" data-p="${p}" onchange="this.value?setP(this.dataset.p,this.value):delP(this.dataset.p);renderPro()">`
  +opts.map(([val,t])=>`<option value="${val}" ${val===v?'selected':''}>${t}</option>`).join('')+'</select>';}
 function cRange(p,label,min,max,fb,unit){const v=getP(p);
  return `<label>${label}: <b>${v??fb}</b>${unit} ${v!=null?`<button type="button" class="pro-r" onclick="proReset('${p}')">↺</button>`:''}</label>
  <input type="range" min="${min}" max="${max}" value="${v??fb}" data-p="${p}" oninput="setP(this.dataset.p,+this.value);this.previousElementSibling.querySelector('b').textContent=this.value">`;}
 function cCheck(p,label,def){const v=getP(p)??def;
- return `<label><input type="checkbox" style="width:auto" ${v?'checked':''} data-p="${p}"
- onchange="this.checked===${def}?delP(this.dataset.p):setP(this.dataset.p,this.checked);renderPro()"> ${label}</label>`;}
+ return `<label class="pro-chk"><input type="checkbox" ${v?'checked':''} data-p="${p}"
+ onchange="this.checked===${def}?delP(this.dataset.p):setP(this.dataset.p,this.checked);renderPro()"> <span>${label}</span></label>`;}
+function cText(p,label,ph,dir){const v=getP(p)??'';
+ return `<label>${label}</label><input ${dir?`dir="${dir}"`:''} placeholder="${esc(ph)}" value="${esc(v)}" data-p="${p}"
+ oninput="this.value?setP(this.dataset.p,this.value):delP(this.dataset.p)">`;}
 
 const PRO_COMP=[
- ['primary','دکمه اصلی (کپی لینک، نوار پایین)','#2ee6a8','#38bdf8','#03202b'],
- ['ghost','دکمه‌های فرعی (ربات، کانال، اپ‌ها)','#38bdf8','#2ee6a8','#bfe9ff'],
- ['copy','دکمه کپی کانفیگ','#f59e0b','#f97316','#2a1503'],
- ['plan','دکمه خرید + کادر پلن پیشنهادی','#a78bfa','#ec4899','#ffffff'],
- ['tab','تب فعال و کادر تب‌ها','#f59e0b','#6366f1','#ffffff'],
- ['badge','نشان‌ها (پیشنهاد ما، تعداد کانفیگ)','#f59e0b',null,'#2a1503'],
- ['heading','نوار کنار عنوان‌ها','#2ee6a8','#38bdf8',null],
- ['chart','نمودار مصرف (خط / نقطه)','#38bdf8','#22d3ee',null]];
+ ['primary','دکمه اصلی (کپی لینک، نوار پایین)','#2ee6a8','#38bdf8','#03202b',true],
+ ['ghost','دکمه‌های فرعی (ربات، کانال، اپ‌ها)','#38bdf8','#2ee6a8','#bfe9ff',true],
+ ['copy','دکمه کپی کانفیگ','#f59e0b','#f97316','#2a1503',true],
+ ['plan','دکمه خرید + کادر پلن پیشنهادی','#a78bfa','#ec4899','#ffffff',true],
+ ['tab','تب فعال و کادر تب‌ها','#f59e0b','#6366f1','#ffffff',true],
+ ['badge','نشان‌ها (پیشنهاد ما، تعداد کانفیگ)','#f59e0b',null,'#2a1503',true],
+ ['heading','نوار کنار عنوان‌ها','#2ee6a8','#38bdf8',null,false],
+ ['chart','نمودار مصرف (خط / نقطه)','#38bdf8','#22d3ee',null,true]];
+
+function renderProExtra(){const el=document.getElementById('proExtraBody');if(!el)return;
+ el.innerHTML=cSelect('card_style','سبک کارت‌ها',[['','پیش‌فرض قالب'],['glass','شیشه‌ای (Glass)'],['gradient','گرادیانی'],['outline','فقط حاشیه (شفاف)']])
+  +cRange('card_shadow','شدت سایه کارت‌ها',0,40,18,'px')
+  +'<div class="pro-grp"><b>🔤 تایپوگرافی</b>'
+  +cSelect('font_family','فونت صفحه',[['','وزیرمتن (پیش‌فرض)'],['system','فونت سیستمی']])
+  +cSelect('heading_weight','وزن عنوان‌ها',[['','پیش‌فرض'],['600','نیمه‌ضخیم (600)'],['700','ضخیم (700)'],['800','خیلی ضخیم (800)'],['900','سیاه (900)']])+'</div>'
+  +'<div class="pro-grp"><b>🌓 حالت روشن و تیره</b>'
+  +cSelect('default_mode','حالت پیش‌فرض برای کاربر جدید',[['','تیره (پیش‌فرض)'],['light','روشن'],['dark','تیره (صریح)']])
+  +'<p class="pro-hint" style="margin:8px 0 4px">پالت حالت روشن (اختیاری — اگر دست نخورد پیش‌فرض استفاده می‌شود):</p>'
+  +`<div class="row">${cColor('light.bg','پس‌زمینه روشن','#e8f2f0')}${cColor('light.card','کارت روشن','#ffffff')}</div>`
+  +`<div class="row">${cColor('light.text','متن روشن','#07293a')}${cColor('light.muted','متن کم‌رنگ روشن','#4c6a66')}</div></div>`;}
+
+function renderProBrand(){const el=document.getElementById('proBrandBody');if(!el)return;
+ const img=getP('logo_image')||'',sh=getP('logo_shape')||'',ls=getP('logo_size')||56;
+ const rad=sh==='circle'?'50%':sh==='rounded'?'14px':sh==='square'?'4px':'18px 18px 18px 4px';
+ el.innerHTML=cText('subtitle','زیرعنوان صفحه','صفحه اشتراک شما — حجم، زمان و کانفیگ‌ها','')
+  +`<div class="pro-grp"><b>🖼 لوگو</b><div class="pro-logo-row">
+   <div class="pro-logo-pv" style="border-radius:${rad};width:${ls}px;height:${ls}px">${img?`<img src="${esc(img)}" alt="">`:esc(cfg.logo_text||'EPN')}</div>
+   <div class="btns"><label class="btn ghost" style="margin:0;cursor:pointer">آپلود لوگو<input type="file" accept="image/*" style="display:none" onchange="proLogoUpload(this)"></label>
+   ${img?'<button type="button" class="pro-r" onclick="proReset(\'logo_image\')">حذف لوگو</button>':''}</div></div>`
+  +cText('logo_image','یا آدرس تصویر لوگو (https)','https://...','ltr')
+  +cSelect('logo_shape','شکل لوگو',[['','پیش‌فرض (سه‌گوش گرد)'],['circle','دایره'],['rounded','گوشه‌گرد'],['square','مربع']])
+  +cRange('logo_size','اندازه لوگو',36,96,56,'px')+'</div>'
+  +'<div class="pro-grp"><b>🎛 اجزای صفحه و دکمه‌های هدر</b>'
+  +cCheck('show_lang_btn','نمایش دکمه تغییر زبان (EN/فا)',true)
+  +cCheck('show_theme_btn','نمایش دکمه تغییر تم (🌙/☀️)',true)
+  +cCheck('features.stickybar','نمایش نوار چسبان پایین',true)
+  +cCheck('features.tabs','نمایش تب‌ها (اشتراک / اپ / کانفیگ)',true)
+  +cCheck('features.country_bg','نمایش کارت و پس‌زمینه کشورها',true)
+  +cCheck('features.route','نمایش خط مسیر «ایران ✈ ۲۵ کشور»',true)
+  +cCheck('features.qr','نمایش کد QR',true)
+  +cSelect('motion','شدت انیمیشن',[['','کامل (پیش‌فرض)'],['soft','ملایم'],['off','خاموش']])+'</div>'
+  +'<div class="pro-grp"><b>⚠️ آستانه هشدار تمدید</b>'
+  +'<p class="pro-hint" style="margin:6px 0 2px">مقدار ۰ = غیرفعال کردن آن هشدار.</p>'
+  +cRange('warn_volume_pct','هشدار کمبود حجم (کمتر از)',0,80,20,'%')
+  +cRange('warn_days','هشدار نزدیک انقضا (کمتر از)',0,30,3,' روز')+'</div>';}
+
+async function proLogoUpload(input){const f=input.files[0];if(!f)return;
+ try{const im=new Image();im.src=URL.createObjectURL(f);await im.decode();
+  const s=Math.min(1,256/Math.max(im.width,im.height)),c=document.createElement('canvas');
+  c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  let url=c.toDataURL('image/webp',.88);if(!url.startsWith('data:image/webp'))url=c.toDataURL('image/png');
+  setP('logo_image',url);renderPro();livePreview();toast('لوگو بارگذاری شد؛ برای انتشار ذخیره را بزنید');}
+ catch(e){toast('خواندن تصویر ممکن نشد');}}
+
+function renderProApps(){const el=document.getElementById('proAppsBody');if(!el)return;
+ const list=Array.isArray(cfg.apps)&&cfg.apps.length?cfg.apps:DEF_APPS;
+ const custom=Array.isArray(cfg.apps)&&cfg.apps.length>0;
+ el.innerHTML='<p class="pro-hint">'+(custom?'لیست سفارشی فعال است.':'در حال استفاده از لیست پیش‌فرض (۶ اپلیکیشن). با ویرایش یا افزودن، اختصاصی می‌شود.')+'</p>'
+  +list.map((a,i)=>`<div class="pro-app">
+   <input value="${esc(a[0])}" placeholder="نام اپ" oninput="proAppEdit(${i},0,this.value)">
+   <input dir="ltr" value="${esc(a[1])}" placeholder="scheme://..." oninput="proAppEdit(${i},1,this.value)">
+   <button type="button" onclick="proAppDel(${i})">✕</button></div>`).join('')
+  +`<div class="row" style="margin-top:10px"><button type="button" class="btn ghost" onclick="proAppAdd()">+ افزودن اپ</button>
+   ${custom?'<button type="button" class="btn ghost" onclick="proReset(\'apps\')">↺ بازگشت به پیش‌فرض</button>':'<div></div>'}</div>`;}
+function _ensureApps(){if(!Array.isArray(cfg.apps)||!cfg.apps.length)cfg.apps=DEF_APPS.map(x=>[...x]);}
+function proAppEdit(i,j,v){_ensureApps();cfg.apps[i][j]=v;livePreview();}
+function proAppAdd(){_ensureApps();cfg.apps.push(['اپ جدید','https://']);renderProApps();livePreview();}
+function proAppDel(i){_ensureApps();cfg.apps.splice(i,1);if(!cfg.apps.length)delete cfg.apps;renderProApps();livePreview();}
+
+function renderProBlock(){const el=document.getElementById('proBlockBody');if(!el)return;
+ const b=(cfg.custom_blocks&&cfg.custom_blocks[0])||{};
+ el.innerHTML='<p class="pro-hint">اگر عنوان یا متن را پر کنید، یک کارت اطلاعیه به پایین صفحه اضافه می‌شود.</p>'
+  +`<label>عنوان</label><input value="${esc(b.title||'')}" placeholder="مثلاً: اطلاعیه مهم" oninput="proBlk('title',this.value)">
+  <label>متن</label><textarea rows="2" placeholder="متن توضیح یا اطلاعیه..." oninput="proBlk('text',this.value)">${esc(b.text||'')}</textarea>
+  <div class="row"><div><label>لینک دکمه (اختیاری)</label><input dir="ltr" value="${esc(b.url||'')}" placeholder="https://t.me/..." oninput="proBlk('url',this.value)"></div>
+  <div><label>متن دکمه</label><input value="${esc(b.btn||'')}" placeholder="مشاهده" oninput="proBlk('btn',this.value)"></div></div>
+  ${cfg.custom_blocks&&cfg.custom_blocks.length?'<button type="button" class="btn ghost" style="margin-top:10px" onclick="delete cfg.custom_blocks;renderProBlock();livePreview()">حذف بلوک</button>':''}`;}
+function proBlk(k,v){const b=Object.assign({title:'',text:'',url:'',btn:'مشاهده'},(cfg.custom_blocks&&cfg.custom_blocks[0])||{});
+ b[k]=v;if(!b.title.trim()&&!b.text.trim()&&!b.url.trim())delete cfg.custom_blocks;else cfg.custom_blocks=[b];livePreview();}
+
 function renderPro(){
  const bodyC=document.getElementById('proCompBody'),bodyB=document.getElementById('proBgBody');if(!bodyC||!cfg)return;
+ renderProExtra();renderProBrand();renderProApps();renderProBlock();
+ const follow=!!getP('components_follow_accent');
+ bodyC.className=follow?'pro-follow':'';
  bodyC.innerHTML=cCheck('components_follow_accent','🎯 همه اجزا از «رنگ اصلی/دوم» پیروی کنند (هماهنگ‌سازی یک‌کلیکی)',false)
   +cRange('btn_radius','گردی دکمه‌ها',0,30,16,'px')
-  +PRO_COMP.map(([k,t,a,b,tx])=>`<div class="pro-grp"><b>${t}</b><div class="row">${cColor('components.'+k+'.c1',b?'رنگ ۱':'رنگ',a)}`
+  +PRO_COMP.map(([k,t,a,b,tx,isF])=>`<div class="pro-grp ${isF?'is-follow':''}"><b>${t}${(follow&&isF&&!getP('components.'+k+'.c1')&&!getP('components.'+k+'.c2'))?'<span class="pro-follow-note">از رنگ اصلی</span>':''}</b><div class="row">${cColor('components.'+k+'.c1',b?'رنگ ۱':'رنگ',a)}`
    +(b?cColor('components.'+k+'.c2','رنگ ۲',b):(tx?cColor('components.'+k+'.text','رنگ متن',tx):'<div></div>'))+'</div>'
    +(b&&tx?`<div class="row">${cColor('components.'+k+'.text','رنگ متن',tx)}<div></div></div>`:'')
    +(k==='heading'?cCheck('heading_bar','نمایش نوار کنار عنوان',true):'')+'</div>').join('');
@@ -440,6 +604,53 @@ async function proBgUpload(input){const f=input.files[0];if(!f)return;
   setP('background.image',url);renderPro();livePreview();toast('عکس پس‌زمینه اعمال شد؛ برای انتشار ذخیره را بزنید');}
  catch(e){toast('خواندن عکس ممکن نشد');}}
 
+/* UI/UX cleanup: hide legacy "کاستوم بیشتر" card (replaced by proExtra/proBrand/proBlock),
+   wrap search with expand/collapse-all, hide empty group headers during search */
+(function(){
+ document.querySelectorAll('.card').forEach(c=>{
+  const h=c.querySelector('h3');if(h&&h.textContent.trim().includes('کاستوم بیشتر'))c.remove();});
+ /* re-group cards cleanly into 4 logical groups */
+ const sec=document.querySelector('main>section');
+ const groups=[
+  ['🎨 ظاهر و رنگ',['لینک‌ها و رنگ‌ها','کاستوم پیشرفته','کارت، تایپوگرافی','رنگ اجزا','طراح پس‌زمینه']],
+  ['🧩 برند، چیدمان و بخش‌ها',['برند، لوگو','چیدمان بخش‌ها','اندازه و ظاهر','عکس کشورها']],
+  ['📝 محتوا، اپلیکیشن‌ها و پلن‌ها',['پلن‌های تمدید','اپلیکیشن‌های ایمپورت','بلوک سفارشی']],
+  ['📦 قالب‌ها',['قالب‌ها — ساخت']]];
+ sec.querySelectorAll('.groupHead').forEach(g=>g.remove());
+ const cards=[...sec.querySelectorAll('.card')],used=new Set();
+ const saveWrap=sec.querySelector('.savebar');
+ groups.forEach(([title,keys])=>{
+  const mine=cards.filter(c=>!used.has(c)&&keys.some(k=>(c.querySelector('h3')?.textContent||'').includes(k)));
+  if(!mine.length)return;
+  const hd=document.createElement('div');hd.className='groupHead';hd.textContent=title;sec.appendChild(hd);
+  mine.forEach(c=>{used.add(c);sec.appendChild(c);});});
+ const rest=cards.filter(c=>!used.has(c));
+ if(rest.length){const hd=document.createElement('div');hd.className='groupHead';hd.textContent='⚙️ بقیه تنظیمات';sec.appendChild(hd);rest.forEach(c=>sec.appendChild(c));}
+ if(saveWrap)sec.appendChild(saveWrap);
+ /* nicer titles for legacy cards */
+ sec.querySelectorAll('.card h3').forEach(h=>{
+  const t=h.textContent;
+  if(t.includes('کاستوم پیشرفته'))h.textContent='🎛 رنگ‌های پایه و سبک کلی';
+  if(t.includes('لینک‌ها و رنگ‌ها'))h.textContent='🔗 لینک‌ها، برند و پالت اصلی';});
+ /* search toolbar + collapse/expand all */
+ const ps=document.getElementById('panelSearch');
+ if(ps){const tb=document.createElement('div');tb.className='pro-toolbar';
+  ps.parentElement.insertBefore(tb,ps);tb.appendChild(ps);
+  const bt=document.createElement('button');bt.type='button';bt.textContent='بستن همه';
+  let allClosed=false;bt.onclick=()=>{allClosed=!allClosed;
+   sec.querySelectorAll('.card').forEach(c=>c.classList.toggle('closed',allClosed));
+   bt.textContent=allClosed?'باز کردن همه':'بستن همه';};
+  tb.appendChild(bt);
+  ps.oninput=()=>{const q=ps.value.trim();
+   sec.querySelectorAll('.card').forEach(c=>{const ok=!q||c.textContent.includes(q);
+    c.style.display=ok?'':'none';if(q&&ok)c.classList.remove('closed');});
+   sec.querySelectorAll('.groupHead').forEach(g=>{let n=g.nextElementSibling,any=false;
+    while(n&&!n.classList.contains('groupHead')){if(n.classList.contains('card')&&n.style.display!=='none')any=true;n=n.nextElementSibling;}
+    g.style.display=any?'':'none';});};}
+ /* collapse heavy secondary cards by default on first paint */
+ ['proComp','proBg','proApps','proBlock'].forEach(id=>{const c=document.getElementById(id);if(c)c.classList.add('closed');});
+})();
+
 /* live preview: push the unsaved cfg as a draft, reload iframe, keep scroll position */
 let _pvTimer=null,_pvScroll=0;
 function livePreview(){clearTimeout(_pvTimer);_pvTimer=setTimeout(async()=>{
@@ -452,7 +663,7 @@ refreshPreview=livePreview;
 document.getElementById('pv').addEventListener('load',function(){
  if(_pvScroll){try{this.contentWindow.scrollTo(0,_pvScroll)}catch(e){}_pvScroll=0;}});
 function _proOnEdit(e){const el=e.target;
- if(el.type==='file'||el.closest('#tplList,#presetGallery,#newTplName,#photoSearch,.photos'))return;livePreview();}
+ if(el.type==='file'||el.closest('#tplList,#presetGallery,#newTplName,#photoSearch,.photos,.pro-toolbar'))return;livePreview();}
 document.querySelector('main>section').addEventListener('input',_proOnEdit);
 document.querySelector('main>section').addEventListener('change',_proOnEdit);
 const _proLoad=load;load=async function(){await _proLoad();renderPro();};
