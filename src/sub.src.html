@@ -220,7 +220,7 @@ font-size:15px;padding:13px 6px;border-radius:13px;cursor:pointer;transition:.25
 <!--SECTION:usage-->
   <div class="card" data-sec="usage">
     
-    <div class="hero"><div class="big" id="heroRemained">{{ .remained }}</div><div class="cap">حجم باقی‌مانده اشتراک شما</div></div>
+    <div class="hero"><div class="big" id="heroRemained">{{ .remained }}</div><div class="cap" data-t="hero_cap">حجم باقی‌مانده اشتراک شما</div></div>
     <div class="route"><span>ایران</span><span class="line"></span><span class="plane">✈️</span><span class="line"></span><span>۲۵ کشور</span></div>
     <div class="status">
       <span class="pill {{ if .enabled }}on{{ else }}off{{ end }}"><span class="dot"></span>{{ if .enabled }}اشتراک فعال{{ else }}اشتراک غیرفعال{{ end }}</span>
