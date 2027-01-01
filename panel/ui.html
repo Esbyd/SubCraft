@@ -580,7 +580,8 @@ label .rbtn{padding:1px 6px;margin-inline-start:5px;font-size:10px}
       <button type="button" data-vp="mob" onclick="setVp('mob',this)">📱 موبایل</button>
       <button type="button" id="pvModeBtn" title="تغییر حالت روشن/تیره در پیش‌نمایش" onclick="togglePvMode()">☀️</button>
       <button type="button" title="بازخوانی پیش‌نمایش" onclick="livePreview(true)">↻</button>
-      <button type="button" title="باز کردن پیش‌نمایش تمام‌صفحه" onclick="window.open('/preview?token='+T+'&draft=1&v='+Date.now(),'_blank')">↗</button>
+      <select title="حالت اشتراک در پیش‌نمایش" aria-label="حالت اشتراک" style="width:auto;margin:0" onchange="pvState=this.value;livePreview(true)"><option value="">عادی</option><option value="ending">رو به اتمام</option><option value="expired">منقضی</option></select>
+      <button type="button" title="باز کردن پیش‌نمایش تمام‌صفحه" onclick="window.open('/preview?token='+T+'&draft=1&state='+pvState+'&v='+Date.now(),'_blank')">↗</button>
     </div>
     <div class="pv-canvas">
       <iframe id="pv" class="pv-frame" title="پیش‌نمایش زنده"></iframe>
@@ -712,6 +713,8 @@ function pickFile(p, input, mime){
 function renderExtras(){
   const grp = (t, body) => `<div class="grp"><div class="grp-t">${t}</div>${body}</div>`;
   document.getElementById('extrasBody').innerHTML =
+    grp('صفحه‌ی اشتراک', cCheck('extras.quick_summary','خلاصه و دکمه‌ی اتصال بالای صفحه',false)
+      + cCheck('extras.smart_connect','اولویت‌دادن به اپ مناسب گوشی کاربر',false)) +
     grp('تمدید', cCheck('extras.smart_renew','برجسته‌کردن پلن‌ها نزدیک پایان حجم یا زمان',false)
       + cCheck('extras.smart_hide_plans','پنهان‌کردن پلن‌ها تا نزدیک پایان',false)
       + cText('extras.renew_tg','آیدی تلگرام برای پیام آماده‌ی تمدید','username','ltr'))
@@ -1100,7 +1103,7 @@ async function updatePanel(btn){
 }
 
 /* Live Preview */
-let pvTimer = null, pvScroll = 0;
+let pvTimer = null, pvScroll = 0, pvState = '';
 function livePreview(now=false){
   clearTimeout(pvTimer);
   const run = async () => {
@@ -1110,12 +1113,12 @@ function livePreview(now=false){
       const r = await (await api('/api/draft', {method:'POST', body:JSON.stringify(cfg)})).json();
       if(!r.ok){ toast('❌ خطای پیش‌نمایش: ' + r.error); return; }
     }catch(e){ return; }
-    document.getElementById('pv').src = '/preview?token=' + encodeURIComponent(T) + '&draft=1&v=' + Date.now();
+    document.getElementById('pv').src = '/preview?token=' + encodeURIComponent(T) + '&draft=1&state=' + pvState + '&v=' + Date.now();
   };
   if(now) run(); else pvTimer = setTimeout(run, 360);
 }
 function previewTpl(name){
-  document.getElementById('pv').src = '/preview?token=' + encodeURIComponent(T) + '&tpl=' + encodeURIComponent(name) + '&v=' + Date.now();
+  document.getElementById('pv').src = '/preview?token=' + encodeURIComponent(T) + '&tpl=' + encodeURIComponent(name) + '&state=' + pvState + '&v=' + Date.now();
   toast('پیش‌نمایش قالب ' + name);
 }
 document.getElementById('pv').addEventListener('load', function(){

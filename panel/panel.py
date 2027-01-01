@@ -644,7 +644,7 @@ def draft_source(img_fmt=None):
     if cfg.get('raw'): return preview_source(active_tpl(), img_fmt)
     return render(cfg, write=False, img_fmt=img_fmt), False
 
-def fill_sample(body):
+def fill_sample(body, state=''):
     """Replace 3X-UI Go-template tags with fake data for previews."""
     import time as _t
     repl = {'.remained':'۱۷٫۶ GB','.used':'۱۲٫۴ GB','.total':'۳۰ GB','.download':'۱۱٫۱ GB','.upload':'۱٫۳ GB',
@@ -652,6 +652,12 @@ def fill_sample(body):
     '.subJsonUrl':'https://example.com/sub?format=json','.subClashUrl':'https://example.com/sub?format=clash',
     '.totalByte':'32212254720','.downloadByte':'11918534246','.uploadByte':'1395864371',
     '.expire':str(int(_t.time())+18*86400),'.lastOnline':str(int(_t.time()*1000)-3600000)}
+    if state == 'ending':
+        repl.update({'.remained':'۱٫۵ GB', '.used':'۲۸٫۵ GB', '.downloadByte':'29206009774', '.uploadByte':'1395864371',
+                     '.expire':str(int(_t.time())+2*86400)})
+    elif state == 'expired':
+        repl.update({'.remained':'۰ GB', '.used':'۳۰ GB', '.downloadByte':'30816390349', '.uploadByte':'1395864371',
+                     '.expire':str(int(_t.time())-86400)})
     for k,v in repl.items(): body = body.replace('{{ '+k+' }}', v)
     body = body.replace('{{ if .emails }}{{ index .emails 0 }}{{ else }}—{{ end }}','user-1234')
     body = body.replace('{{ if .subTitle }}EPN VPN{{ else }}EPN VPN{{ end }}','EPN VPN')
@@ -751,7 +757,7 @@ class H(BaseHTTPRequestHandler):
             if q.get('draft', [''])[0] == '1': body, raw = draft_source(img_fmt)
             else: body, raw = preview_source(tpl, img_fmt if tpl else None)
             if raw: return self.send_b(body)
-            body = fill_sample(body).replace('</body>', EDITOR + '</body>')
+            body = fill_sample(body, q.get('state', [''])[0]).replace('</body>', EDITOR + '</body>')
             return self.send_b(body)
         if u.path == '/api/config': return self.send_b(json.dumps(load_cfg(), ensure_ascii=False), 'application/json')
         if u.path == '/api/templates':

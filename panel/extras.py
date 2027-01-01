@@ -9,7 +9,7 @@ import re
 _DATE = re.compile(r'\d{4}-\d{2}-\d{2}')
 _FONT = re.compile(r'data:(?:font/(?:woff2?|ttf|otf)|application/(?:octet-stream|font-woff2?|x-font-ttf));base64,[A-Za-z0-9+/=]+'
                    r'|https://[\w\-.~:/?&=%+@]+\.(?:woff2?|ttf|otf)')
-BOOL = ('smart_renew', 'smart_hide_plans', 'onboarding')
+BOOL = ('smart_renew', 'smart_hide_plans', 'onboarding', 'quick_summary', 'smart_connect')
 TEXT = ('ann_text', 'qr_caption', 'onboard_1', 'onboard_2', 'onboard_3')
 DATES = ('ann_start', 'ann_end', 'season_start', 'season_end')
 COLORS = ('ann_color', 'qr_color', 'chart_color')
@@ -50,6 +50,10 @@ body.sc-yalda{background:linear-gradient(160deg,#3b0a1a,#7f1d1d 55%,#1e1b4b)!imp
 body.sc-nowruz::after,body.sc-yalda::after{position:fixed;top:8px;left:50%;font-size:26px;pointer-events:none}
 body.sc-nowruz::after{content:'🌱🌷'}
 body.sc-yalda::after{content:'🍉🕯️'}
+.sc-sum{padding:16px;margin-bottom:18px}
+.sc-sum .sc-row{display:flex;justify-content:space-around;gap:12px;text-align:center;margin-bottom:12px}
+.sc-sum b{display:block;font-size:22px}
+.sc-sum .btn{display:block;width:100%;box-sizing:border-box;text-align:center;border:0;border-radius:14px;padding:12px;background:var(--signal,#2ee6a8);color:#03202b!important;font-weight:800;text-decoration:none}
 """
 
 JS = r"""
@@ -132,6 +136,29 @@ function chart(){
  }
 }
 if(box&&(X.chart_type||X.chart_color||X.chart_days)){chart();new MutationObserver(chart).observe(box,{childList:true})}
+
+var best=null;
+if(X.smart_connect||X.quick_summary){
+ var ua=navigator.userAgent;
+ var ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+ var want=ios?['streisand:','v2box:','hiddify:','sing-box:']:/Android/.test(ua)?['v2rayng:','hiddify:','nekobox:','sing-box:']:['hiddify:','sing-box:'];
+ var links=[].slice.call(document.querySelectorAll('#appBtns a'));
+ for(var i=0;i<want.length&&!best;i++)best=links.filter(function(l){return l.getAttribute('href').toLowerCase().indexOf(want[i])===0})[0]||null;
+ if(best&&X.smart_connect)best.parentNode.insertBefore(best,best.parentNode.firstChild);
+}
+if(wrap&&X.quick_summary){
+ var sum=el('div','card sc-sum'),row=el('div','sc-row');
+ var days=!expireSec?'نامحدود':expireSec<0?faNum(Math.round(-expireSec/86400))+' روز از اولین اتصال':
+  expireSec*1000<=Date.now()?'منقضی شده':faNum(Math.ceil((expireSec*1000-Date.now())/86400000))+' روز';
+ [['حجم باقی‌مانده',tot>0?$('#remainedTxt').textContent.trim():'نامحدود'],['زمان باقی‌مانده',days]].forEach(function(p){
+  var d=el('div','',p[0]);var v=el('b','',p[1]);v.dir='auto';if(/[GMKT]B/.test(p[1]))v.dir='ltr';d.appendChild(v);row.appendChild(d)});
+ var go;
+ if(best){go=el('a','btn','اتصال با '+best.textContent);go.href=best.getAttribute('href')}
+ else{go=el('button','btn','کپی لینک اشتراک');go.onclick=function(){copyText(subUrlVal,go)}}
+ sum.appendChild(row);sum.appendChild(go);
+ var at=$('#mainTabs')||$('[data-sec="usage"]');
+ if(at)at.parentNode.insertBefore(sum,at);
+}
 
 if(X.onboarding&&!get('sc-seen')){
  var m=el('div','sc-modal'),c=el('div'),ol=el('ol');
