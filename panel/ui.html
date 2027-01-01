@@ -470,6 +470,7 @@ label .rbtn{padding:1px 6px;margin-inline-start:5px;font-size:10px}
     </div>
 
     <!-- TAB: style -->
+<div id="contrastBox" class="hint" role="status" hidden></div>
     <div class="tab-pane" data-pane="style">
       <div class="card" id="cPals" data-search="پالت آماده تم رنگ سریع adamak henzo ocean obsidian sunset">
         <div class="card-h">پالت‌های آماده یک‌کلیکی</div>
@@ -478,6 +479,10 @@ label .rbtn{padding:1px 6px;margin-inline-start:5px;font-size:10px}
       <div class="card" id="cBase" data-search="رنگ اصلی دوم پس‌زمینه کارت حاشیه متن حجم گوی حلقه تب لوگو css سفارشی">
         <div class="card-h">رنگ‌های پایه و سبک کلی</div>
         <div class="card-b" id="baseBody"></div>
+      </div>
+      <div class="card closed" id="cSeason" data-search="مناسبتی نوروز یلدا زبان نمودار">
+        <div class="card-h">مناسبت، زبان و نمودار</div>
+        <div class="card-b" id="seasonBody"></div>
       </div>
       <div class="card closed" id="cCard" data-search="سبک کارت شیشه‌ای سایه blur عرض صفحه راست‌چین فونت تایپوگرافی وزن عنوان حالت روشن تیره">
         <div class="card-h">کارت، عرض صفحه، فونت و حالت روشن/تیره</div>
@@ -499,6 +504,10 @@ label .rbtn{padding:1px 6px;margin-inline-start:5px;font-size:10px}
         <div class="card-h">برند، لوگو، لینک‌ها و رفتار صفحه</div>
         <div class="card-b" id="brandBody"></div>
       </div>
+      <div class="card closed" id="cIdent" data-search="favicon آیکون فونت qr عنوان تب">
+        <div class="card-h">آیکون، فونت و QR</div>
+        <div class="card-b" id="identBody"></div>
+      </div>
       <div class="card" id="cLayout" data-search="چیدمان بخش ترتیب کشیدن اندازه فونت گردی فاصله عرض بخش مخفی">
         <div class="card-h">چیدمان بخش‌ها و اندازه صفحه</div>
         <div class="card-b" id="layoutBody"></div>
@@ -517,6 +526,14 @@ label .rbtn{padding:1px 6px;margin-inline-start:5px;font-size:10px}
       <div class="card" id="cPlans" data-search="پلن تمدید خرید قیمت پیشنهاد ویژه">
         <div class="card-h">پلن‌های تمدید و خرید</div>
         <div class="card-b"><div id="plansBody"></div><button type="button" class="btn ghost" style="margin-top:8px" onclick="addPlan()">+ افزودن پلن جدید</button></div>
+      </div>
+      <div class="card closed" id="cRenew" data-search="تمدید پیام تلگرام اطلاعیه">
+        <div class="card-h">تمدید و اطلاعیه</div>
+        <div class="card-b" id="renewBody"></div>
+      </div>
+      <div class="card closed" id="cSubPage" data-search="خلاصه اتصال وضعیت گروه کشور راهنما">
+        <div class="card-h">صفحه‌ی اشتراک و راهنما</div>
+        <div class="card-b" id="subPageBody"></div>
       </div>
       <div class="card closed" id="cApps" data-search="اپلیکیشن اپ v2rayng hiddify streisand v2box ایمپورت مستقیم">
         <div class="card-h">اپلیکیشن‌های ایمپورت مستقیم</div>
@@ -537,10 +554,6 @@ label .rbtn{padding:1px 6px;margin-inline-start:5px;font-size:10px}
       <div class="card closed" id="cBlock" data-search="بلوک سفارشی اطلاعیه کارت پایین">
         <div class="card-h">بلوک سفارشی (اطلاعیه)</div>
         <div class="card-b" id="blockBody"></div>
-      </div>
-      <div class="card closed" id="cExtras" data-search="تمدید اطلاعیه favicon فونت qr مناسبتی زبان نمودار راهنما">
-        <div class="card-h">قابلیت‌های بیشتر</div>
-        <div class="card-b" id="extrasBody"></div>
       </div>
     </div>
 
@@ -664,6 +677,7 @@ function histStep(step){
 function changed(rerender=false){
   pushHist(); markDirty(true);
   if(rerender) renderAll();
+  renderContrast();
   livePreview();
 }
 function resetKey(p){ delP(p); changed(true); }
@@ -699,8 +713,13 @@ function cText(p, label, ph='', dir=''){
 function cDate(p, label){
   return `<label>${label}</label><input type="date" value="${esc(getP(p)||'')}" onchange="this.value?setP('${p}',this.value):delP('${p}');changed()">`;
 }
+function filePreview(v){
+  if(!v) return '';
+  if(/^(data:image\/|https:\/\/[^"]+\.(png|webp|jpe?g|gif))/i.test(v)) return `<img src="${esc(v)}" alt="پیش‌نمایش" style="display:block;width:44px;height:44px;object-fit:contain;margin:6px 0;border-radius:8px;background:#fff">`;
+  return '<p class="hint">✅ فایل بارگذاری شده</p>';
+}
 function cFile(p, label, accept, mime){
-  return `<label>${label}</label><input type="file" accept="${accept}" onchange="pickFile('${p}',this,'${mime}')">`
+  return `<label>${label}</label><input type="file" accept="${accept}" onchange="pickFile('${p}',this,'${mime}')">` + filePreview(getP(p))
     + (getP(p) ? `<button type="button" class="btn danger" onclick="delP('${p}');changed(true)">حذف</button>` : '');
 }
 function pickFile(p, input, mime){
@@ -712,21 +731,60 @@ function pickFile(p, input, mime){
 }
 function renderExtras(){
   const grp = (t, body) => `<div class="grp"><div class="grp-t">${t}</div>${body}</div>`;
-  document.getElementById('extrasBody').innerHTML =
-    grp('صفحه‌ی اشتراک', cCheck('extras.quick_summary','خلاصه و دکمه‌ی اتصال بالای صفحه',false)
-      + cCheck('extras.smart_connect','اولویت‌دادن به اپ مناسب گوشی کاربر',false)) +
+  const put = (id, html) => { document.getElementById(id).innerHTML = html; };
+  put('renewBody',
     grp('تمدید', cCheck('extras.smart_renew','برجسته‌کردن پلن‌ها نزدیک پایان حجم یا زمان',false)
       + cCheck('extras.smart_hide_plans','پنهان‌کردن پلن‌ها تا نزدیک پایان',false)
       + cText('extras.renew_tg','آیدی تلگرام برای پیام آماده‌ی تمدید','username','ltr'))
-    + grp('اطلاعیه‌ی زمان‌دار', cText('extras.ann_text','متن') + cDate('extras.ann_start','از تاریخ') + cDate('extras.ann_end','تا تاریخ') + cColor('extras.ann_color','رنگ','#b45309'))
-    + grp('برند', cText('extras.tab_title','عنوان تب') + cFile('extras.favicon','Favicon','image/png,image/webp','')
-      + cFile('extras.home_icon','آیکون صفحه‌ی اصلی گوشی','image/png','') + cFile('extras.font_url','فونت (woff2)','.woff2','font/woff2'))
-    + grp('QR', cColor('extras.qr_color','رنگ','#000000') + cFile('extras.qr_logo','لوگوی وسط','image/png,image/webp','') + cText('extras.qr_caption','متن زیر QR'))
-    + grp('قالب مناسبتی', cSelect('extras.season','مناسبت',[['','هیچ'],['nowruz','نوروز'],['yalda','یلدا']]) + cDate('extras.season_start','از تاریخ') + cDate('extras.season_end','تا تاریخ'))
+    + grp('اطلاعیه‌ی زمان‌دار', cText('extras.ann_text','متن') + cDate('extras.ann_start','از تاریخ') + cDate('extras.ann_end','تا تاریخ') + cColor('extras.ann_color','رنگ','#b45309')));
+  put('subPageBody',
+    cCheck('extras.quick_summary','خلاصه و دکمه‌ی اتصال بالای صفحه',false)
+    + cCheck('extras.smart_connect','اولویت‌دادن به اپ مناسب گوشی کاربر',false)
+    + cCheck('extras.status_colors','وضعیت رنگی (سبز، زرد، قرمز)',false)
+    + cCheck('extras.group_countries','گروه‌بندی کانفیگ‌ها بر اساس کشور',false)
+    + grp('راهنمای اولین ورود', cCheck('extras.onboarding','نمایش راهنما',false) + cText('extras.onboard_1','قدم ۱') + cText('extras.onboard_2','قدم ۲') + cText('extras.onboard_3','قدم ۳')));
+  put('identBody',
+    cText('extras.tab_title','عنوان تب') + cFile('extras.favicon','Favicon','image/png,image/webp','')
+    + cFile('extras.home_icon','آیکون صفحه‌ی اصلی گوشی','image/png','') + cFile('extras.font_url','فونت (woff2)','.woff2','font/woff2')
+    + grp('QR', cColor('extras.qr_color','رنگ','#000000') + cFile('extras.qr_logo','لوگوی وسط','image/png,image/webp','') + cText('extras.qr_caption','متن زیر QR')));
+  put('seasonBody',
+    grp('قالب مناسبتی', cSelect('extras.season','مناسبت',[['','هیچ'],['nowruz','نوروز'],['yalda','یلدا']]) + cDate('extras.season_start','از تاریخ') + cDate('extras.season_end','تا تاریخ'))
     + grp('زبان و نمودار', cSelect('extras.default_lang','زبان پیش‌فرض',[['','فارسی'],['en','English']])
       + cSelect('extras.chart_type','نوع نمودار',[['','خطی'],['bar','میله‌ای']]) + cSelect('extras.chart_days','بازه',[['','۷ روز'],['5','۵ روز'],['3','۳ روز']])
-      + cColor('extras.chart_color','رنگ نمودار','#2ee6a8'))
-    + grp('راهنمای اولین ورود', cCheck('extras.onboarding','نمایش راهنما',false) + cText('extras.onboard_1','قدم ۱') + cText('extras.onboard_2','قدم ۲') + cText('extras.onboard_3','قدم ۳'));
+      + cColor('extras.chart_color','رنگ نمودار','#2ee6a8')));
+}
+/* contrast:start */
+function contrastRatio(a, b){
+  const lum = h => {
+    let x = String(h).replace('#','');
+    if(x.length === 3) x = x.replace(/./g, '$&$&');
+    if(!/^[0-9a-f]{6}$/i.test(x)) return null;
+    const c = [0,2,4].map(i => { const v = parseInt(x.substr(i,2),16)/255; return v <= 0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4); });
+    return 0.2126*c[0] + 0.7152*c[1] + 0.0722*c[2];
+  };
+  const p = lum(a), q = lum(b);
+  return p === null || q === null ? null : (Math.max(p,q)+0.05) / (Math.min(p,q)+0.05);
+}
+function contrastIssues(c){
+  const light = c.light || {}, ex = c.extras || {};
+  const bg = c.bg_color || '#04141d';
+  const card = c.card_style === 'outline' ? bg : (c.card_color || '#0a3648');
+  const pairs = [
+    ['متن روی کارت', c.text_color || '#f2f7f5', card, 4.5],
+    ['متن کم‌رنگ روی کارت', c.muted_color || '#9db8b4', card, 4.5],
+    ['متن روی پس‌زمینه', c.text_color || '#f2f7f5', bg, 4.5],
+    ['متن حالت روشن', light.text || '#07293a', light.bg || '#e8f2f0', 4.5],
+    ['رنگ QR روی سفید', ex.qr_color || '#000000', '#ffffff', 4.5],
+    ['متن سفید اطلاعیه', '#ffffff', ex.ann_color || '#b45309', 4.5]
+  ];
+  return pairs.map(([name,f,b,min]) => ({name, ratio: contrastRatio(f,b), min}))
+    .filter(x => x.ratio !== null && x.ratio < x.min);
+}
+/* contrast:end */
+function renderContrast(){
+  const box = document.getElementById('contrastBox'), list = contrastIssues(cfg);
+  box.hidden = !list.length;
+  box.innerHTML = list.map(x => `⚠️ خوانایی کم: ${x.name} (${x.ratio.toFixed(1)}:1، حداقل ${x.min}:1)`).join('<br>');
 }
 function renderPals(){
   document.getElementById('palsBody').innerHTML = FULL_PALETTES.map(p =>
@@ -1212,7 +1270,7 @@ document.addEventListener('keydown', e => {
 function renderAll(){
   document.body.classList.toggle('is-raw', !!(cfg && cfg.raw));
   renderPals(); renderBase(); renderCard(); renderComp(); renderBg();
-  renderBrand(); renderLayout(); renderPlans(); renderApps(); renderTexts(); renderTut(); renderCountryTxt(); renderBlock(); renderExtras();
+  renderBrand(); renderLayout(); renderPlans(); renderApps(); renderTexts(); renderTut(); renderCountryTxt(); renderBlock(); renderExtras(); renderContrast();
 }
 async function load(){
   try{

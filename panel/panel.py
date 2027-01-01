@@ -567,7 +567,7 @@ def render(cfg, write=True, img_fmt=None):
     s = s.replace('__CUSTOM_CSS__', '\n'.join(gen) + '\n' + _safe_css(cfg.get('custom_css', '')))
     s = s.replace('__PLANS_HTML__', plans_html(cfg))
     import extras
-    s = extras.apply(s, cfg, _safe_img, _col)
+    s = extras.apply(s, cfg, _safe_img, _col, CODES)
     if write: open(os.path.join(APP, 'sub.html'), 'w').write(s)
     return s
 

@@ -9,7 +9,7 @@ import re
 _DATE = re.compile(r'\d{4}-\d{2}-\d{2}')
 _FONT = re.compile(r'data:(?:font/(?:woff2?|ttf|otf)|application/(?:octet-stream|font-woff2?|x-font-ttf));base64,[A-Za-z0-9+/=]+'
                    r'|https://[\w\-.~:/?&=%+@]+\.(?:woff2?|ttf|otf)')
-BOOL = ('smart_renew', 'smart_hide_plans', 'onboarding', 'quick_summary', 'smart_connect')
+BOOL = ('smart_renew', 'smart_hide_plans', 'onboarding', 'quick_summary', 'smart_connect', 'status_colors', 'group_countries')
 TEXT = ('ann_text', 'qr_caption', 'onboard_1', 'onboard_2', 'onboard_3')
 DATES = ('ann_start', 'ann_end', 'season_start', 'season_end')
 COLORS = ('ann_color', 'qr_color', 'chart_color')
@@ -50,6 +50,12 @@ body.sc-yalda{background:linear-gradient(160deg,#3b0a1a,#7f1d1d 55%,#1e1b4b)!imp
 body.sc-nowruz::after,body.sc-yalda::after{position:fixed;top:8px;left:50%;font-size:26px;pointer-events:none}
 body.sc-nowruz::after{content:'🌱🌷'}
 body.sc-yalda::after{content:'🍉🕯️'}
+.sc-st{border:2px solid;border-radius:14px;padding:10px 14px;margin-bottom:14px;text-align:center;font-weight:800}
+.sc-st.ok{border-color:#22c55e;background:rgba(34,197,94,.14)}
+.sc-st.low{border-color:#eab308;background:rgba(234,179,8,.14)}
+.sc-st.off{border-color:#ef4444;background:rgba(239,68,68,.14)}
+.sc-grp{margin-bottom:8px}
+.sc-grp>summary{cursor:pointer;padding:10px 4px;font-weight:800}
 .sc-sum{padding:16px;margin-bottom:18px}
 .sc-sum .sc-row{display:flex;justify-content:space-around;gap:12px;text-align:center;margin-bottom:12px}
 .sc-sum b{display:block;font-size:22px}
@@ -160,6 +166,47 @@ if(wrap&&X.quick_summary){
  if(at)at.parentNode.insertBefore(sum,at);
 }
 
+if(wrap&&X.status_colors){
+ var dead=!!$('.pill.off')||(tot>0&&used>=tot)||(expireSec>0&&expireSec*1000<=Date.now());
+ var kind=dead?'off':ending?'low':'ok';
+ var st=el('div','sc-st '+kind,{ok:'🟢 وضعیت: فعال',low:'🟡 وضعیت: رو به اتمام',off:'🔴 وضعیت: غیرفعال یا تمام‌شده'}[kind]);
+ var ref=$('.sc-sum')||$('#mainTabs')||$('[data-sec="usage"]');
+ if(ref)ref.parentNode.insertBefore(st,ref);
+}
+
+var list=$('#cfgList');
+if(list&&X.group_countries){
+ var codes=X.codes||{},other='سایر';
+ var country=function(name){
+  var m=name.match(/\uD83C[\uDDE6-\uDDFF]\uD83C[\uDDE6-\uDDFF]/);
+  if(m){var c=String.fromCharCode(m[0].charCodeAt(1)-0xDDE6+97,m[0].charCodeAt(3)-0xDDE6+97);if(c==='gb')c='uk';return codes[c]?m[0]+' '+codes[c]:m[0]}
+  for(var k in codes)if(name.indexOf(codes[k])!==-1){var cc=(k==='uk'?'gb':k).toUpperCase();
+   return String.fromCharCode(0xD83C,0xDDE6+cc.charCodeAt(0)-65,0xD83C,0xDDE6+cc.charCodeAt(1)-65)+' '+codes[k]}
+  return other;
+ };
+ var groups={},open={};
+ var regroup=function(){
+  [].slice.call(list.querySelectorAll('.cfg')).forEach(function(c){
+   var key=country(c.querySelector('.name').textContent),g=groups[key];
+   if(!g){g=groups[key]=el('details','sc-grp');g.appendChild(el('summary'));g.onclick=function(e){if(e.target.tagName==='SUMMARY')open[key]=!g.open}}
+   list.appendChild(g);g.appendChild(c);
+  });
+  filter();
+ };
+ var filter=function(){
+  var q=$('#search').value.trim();
+  Object.keys(groups).forEach(function(key){
+   var g=groups[key],n=[].filter.call(g.querySelectorAll('.cfg'),function(c){return c.style.display!=='none'}).length;
+   g.firstChild.textContent=key+' ('+faNum(n)+')';g.style.display=n?'':'none';
+   g.open=q?n>0:!!(open[key]||g.querySelector('.fav.on'));
+  });
+ };
+ var sortFavs=applyFavs;
+ applyFavs=function(){sortFavs();regroup()};
+ $('#search').addEventListener('input',filter);
+ regroup();
+}
+
 if(X.onboarding&&!get('sc-seen')){
  var m=el('div','sc-modal'),c=el('div'),ol=el('ol');
  c.appendChild(el('b','','شروع سریع'));
@@ -172,9 +219,11 @@ if(X.onboarding&&!get('sc-seen')){
 """
 
 
-def apply(page, cfg, safe_img, col):
+def apply(page, cfg, safe_img, col, codes=None):
     raw = cfg.get('extras') if isinstance(cfg.get('extras'), dict) else {}
     o = clean(raw, safe_img, col)
+    if o.get('group_countries'):
+        o['codes'] = codes or {}
     head = ''
     title = str(raw.get('tab_title') or '').strip()[:80]
     if title:
