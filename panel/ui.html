@@ -1118,14 +1118,15 @@ async function downloadBackupZip(){
   }catch(e){ toast('❌ خطا در دریافت بکاپ'); }
 }
 async function restoreBackupZip(input){
-  if(!input.files[0] || !confirm('بکاپ ZIP روی قالب‌های فعلی بازیابی شود؟')) return;
+  if(!input.files[0]) return;
+  if(!confirm('بکاپ ZIP روی قالب‌های فعلی بازیابی شود؟')){ input.value = ''; return; }
   try{
     const buf = await input.files[0].arrayBuffer();
     const r = await (await api('/api/restore-zip', {method:'POST', body:buf})).json();
     if(!r.ok){ toast('❌ خطا: ' + (r.error||'بازیابی نشد')); return; }
     markDirty(false); toast('✅ بازیابی شد (' + r.files + ' فایل)'); load();
   }catch(e){ toast('❌ فایل ZIP نامعتبر است'); }
-  input.value = '';
+  finally{ input.value = ''; }
 }
 async function restoreHist(name, id){
   if(!confirm('نسخه ' + id + ' بازگردانی شود؟')) return;
