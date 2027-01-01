@@ -92,8 +92,8 @@ _STYLE_CLOSE_RE = re.compile(r'</style', re.I)
 MAX_BODY = 12 * 1024 * 1024  # 12 MB POST limit
 MAX_PHOTO = 5 * 1024 * 1024  # 5 MB photo upload limit
 MAX_HIST = 5  # keep last 5 config snapshots per template
-MAX_ZIP_FILES = 200
-MAX_ZIP_BYTES = 30 * 1024 * 1024  # 30 MB uncompressed limit
+MAX_ZIP_FILES = 500
+MAX_ZIP_BYTES = 60 * 1024 * 1024  # 30 MB uncompressed limit
 
 def _hist_dir(name):
     return os.path.join(tpl_dir(), name, 'history')
@@ -118,6 +118,18 @@ def _list_history(name):
         out.append({'id': f[:-5], 'bytes': os.path.getsize(p)})
     return out
 
+MAX_RESTORE = 40 * 1024 * 1024  # compressed backup upload limit
+PHOTO_DIR = 'user.photos'  # the dot keeps it apart from template names
+_PHOTO_NAME = re.compile(r'[a-z]{2}-\d+\.webp')
+
+def _is_image(data):
+    return (data[:4] == b'RIFF' and data[8:12] == b'WEBP') or data[:8] == b'\x89PNG\r\n\x1a\n' or data[:3] == b'\xff\xd8\xff' or data[:4] == b'GIF8'
+
+def _user_photos():
+    d = os.path.join(APP, 'user_images')
+    if not os.path.isdir(d): return []
+    return [(n, os.path.join(d, n)) for n in sorted(os.listdir(d)) if _PHOTO_NAME.fullmatch(n)]
+
 def _build_backup_zip():
     buf = io.BytesIO()
     base = tpl_dir()
@@ -128,7 +140,15 @@ def _build_backup_zip():
                 full = os.path.join(root, fn)
                 rel = os.path.relpath(full, base).replace('\\', '/')
                 zf.write(full, rel)
-    return buf.getvalue()
+        for n, full in _user_photos():
+            zf.write(full, PHOTO_DIR + '/' + n)
+    data = buf.getvalue()
+    with zipfile.ZipFile(io.BytesIO(data)) as zf:
+        infos = zf.infolist()
+    # never hand out a backup that this panel would refuse to restore
+    if len(data) > MAX_RESTORE or len(infos) > MAX_ZIP_FILES or sum(i.file_size for i in infos) > MAX_ZIP_BYTES:
+        raise ValueError('حجم بکاپ از سقف قابل بازیابی بیشتر است؛ عکس‌های حجیم را کوچک‌تر کنید')
+    return data
 
 def _safe_zip_rel(name):
     n = name.replace('\\', '/')
@@ -136,11 +156,13 @@ def _safe_zip_rel(name):
     parts = [p for p in n.split('/') if p]
     if not parts: return None
     if len(parts) == 1 and parts[0] == 'active.txt': return 'active.txt'
+    if parts[0] == PHOTO_DIR:
+        return '/'.join(parts) if len(parts) == 2 and _PHOTO_NAME.fullmatch(parts[1]) else None
     if not re.fullmatch(r'[\w\-]{1,40}', parts[0]): return None
     return '/'.join(parts)
 
 def _restore_backup_zip(raw_bytes):
-    if len(raw_bytes) > MAX_BODY: raise ValueError('حجم فایل ZIP بیش از ۱۲ MB است')
+    if len(raw_bytes) > MAX_RESTORE: raise ValueError('حجم فایل ZIP بیش از ۴۰ MB است')
     base = tpl_dir()
     tmp = os.path.join(APP, '.restore-tmp')
     shutil.rmtree(tmp, ignore_errors=True)
@@ -151,7 +173,7 @@ def _restore_backup_zip(raw_bytes):
             infos = [i for i in zf.infolist() if not i.is_dir()]
             if len(infos) > MAX_ZIP_FILES: raise ValueError('تعداد فایل‌های داخل ZIP بیش از حد مجاز است')
             total = sum(i.file_size for i in infos)
-            if total > MAX_ZIP_BYTES: raise ValueError('حجم بازشده ZIP بیش از ۳۰ MB است')
+            if total > MAX_ZIP_BYTES: raise ValueError('حجم بازشده ZIP بیش از ۶۰ MB است')
             for info in infos:
                 # reject symlinks
                 if (info.external_attr >> 16) & 0o120000 == 0o120000:
@@ -163,8 +185,20 @@ def _restore_backup_zip(raw_bytes):
                 with zf.open(info, 'r') as src_f, open(dst, 'wb') as out_f:
                     shutil.copyfileobj(src_f, out_f)
                 restored += 1
+        # validate photos before anything is changed
+        photos = os.path.join(tmp, PHOTO_DIR)
+        names = os.listdir(photos) if os.path.isdir(photos) else []
+        for n in names:
+            with open(os.path.join(photos, n), 'rb') as fh:
+                data = fh.read(MAX_PHOTO + 1)
+            if len(data) > MAX_PHOTO or not _is_image(data): raise ValueError(f'عکس نامعتبر در ZIP: {n}')
+        for n in names:
+            for sub in ('user_images', 'images'):
+                os.makedirs(os.path.join(APP, sub), exist_ok=True)
+                shutil.copy2(os.path.join(photos, n), os.path.join(APP, sub, n))
         # merge restored templates safely into tpl_dir()
         for item in os.listdir(tmp):
+            if item == PHOTO_DIR: continue
             srcp = os.path.join(tmp, item)
             dstp = os.path.join(base, item)
             if os.path.isdir(srcp):
@@ -811,7 +845,9 @@ class H(BaseHTTPRequestHandler):
             if gz: self.send_header('Content-Encoding', 'gzip')
             self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b); return
         if u.path == '/api/backup-zip':
-            data = _build_backup_zip()
+            try: data = _build_backup_zip()
+            except ValueError as e:
+                return self.send_b(json.dumps({'ok': False, 'error': str(e)}, ensure_ascii=False), 'application/json', 413)
             self.send_response(200)
             self.send_header('Content-Type', 'application/zip')
             self.send_header('Content-Disposition', 'attachment; filename="subcraft-templates-backup.zip"')
@@ -841,8 +877,9 @@ class H(BaseHTTPRequestHandler):
         if st != 200: return self._deny(st)
         try: n = int(self.headers.get('Content-Length', 0))
         except ValueError: return self.send_b(json.dumps({'ok': False, 'error': 'bad Content-Length'}), 'application/json', 400)
-        if n < 0 or n > MAX_BODY:
-            return self.send_b(json.dumps({'ok': False, 'error': 'حجم درخواست بیش از حد مجاز است (حداکثر ۱۲ MB)'}), 'application/json', 413)
+        limit = MAX_RESTORE if u.path == '/api/restore-zip' else MAX_BODY
+        if n < 0 or n > limit:
+            return self.send_b(json.dumps({'ok': False, 'error': 'حجم درخواست بیش از حد مجاز است (حداکثر ' + str(limit // (1024 * 1024)) + ' MB)'}), 'application/json', 413)
         body = self.rfile.read(n)
         if u.path == '/preview':
             tpl = re.sub(r'[^\w\-]', '', q.get('tpl', [''])[0])

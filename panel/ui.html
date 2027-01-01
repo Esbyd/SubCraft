@@ -1106,11 +1106,16 @@ async function downloadSubHtml(){
   a.download = d.active + '-sub.html'; a.click();
   toast('⬇ دانلود ' + d.active + '-sub.html شروع شد');
 }
-function downloadBackupZip(){
-  const a = document.createElement('a');
-  a.href = '/api/backup-zip?token=' + encodeURIComponent(T);
-  a.download = 'subcraft-templates-backup.zip'; a.click();
-  toast('🗜 دانلود بکاپ ZIP شروع شد');
+async function downloadBackupZip(){
+  try{
+    const res = await api('/api/backup-zip');
+    if(!res.ok){ const r = await res.json(); toast('❌ ' + (r.error||'بکاپ ساخته نشد')); return; }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(await res.blob());
+    a.download = 'subcraft-templates-backup.zip'; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    toast('🗜 دانلود بکاپ ZIP شروع شد');
+  }catch(e){ toast('❌ خطا در دریافت بکاپ'); }
 }
 async function restoreBackupZip(input){
   if(!input.files[0] || !confirm('بکاپ ZIP روی قالب‌های فعلی بازیابی شود؟')) return;
