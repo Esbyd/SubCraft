@@ -27,6 +27,15 @@ if [ -n "${PANEL_TOKEN:-}" ]; then
 elif [ -f "$SVC" ]; then
   TOKEN=$(grep -oP 'PANEL_TOKEN=\K.*' "$SVC" | head -n1 || true)
 fi
+# Secret 12-char base path like Sanaei (reuse on reinstall)
+if [ -n "${PANEL_PATH:-}" ]; then
+  PPATH="$PANEL_PATH"
+elif [ -f "$SVC" ]; then
+  PPATH=$(grep -oP 'PANEL_PATH=\K.*' "$SVC" | head -n1 || true)
+fi
+if ! printf '%s' "${PPATH:-}" | grep -qE '^[A-Za-z0-9]{12}$'; then
+  PPATH=$(python3 -c 'import secrets,string; print("".join(secrets.choice(string.ascii_letters+string.digits) for _ in range(12)))')
+fi
 if [ -z "${TOKEN:-}" ]; then
   TOKEN=$(python3 -c 'import secrets; print(secrets.token_urlsafe(18))')
 fi
@@ -71,6 +80,7 @@ Environment=APP_DIR=$APP
 Environment=THEME_DIR=$THEME
 Environment=PANEL_TOKEN=$TOKEN
 Environment=PANEL_PORT=$PORT
+Environment=PANEL_PATH=$PPATH
 ExecStart=/usr/bin/python3 $APP/panel/panel.py
 Restart=always
 RestartSec=3
@@ -89,4 +99,4 @@ echo ""
 echo "✅ SubCraft installed cleanly!"
 echo "   Service: $(systemctl is-active sanaei-panel || echo unknown)"
 echo "   3X-UI:   Settings > Subscription > Sub Theme Directory = $THEME"
-echo "🎨 Panel:   http://$IP:$PORT/?token=$TOKEN"
+echo "🎨 Panel:   http://$IP:$PORT/$PPATH/?token=$TOKEN"

@@ -9,6 +9,20 @@ from urllib.parse import urlparse, parse_qs
 APP = os.environ.get('APP_DIR', os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 THEME_DIR = os.environ.get('THEME_DIR', '/etc/x-ui/sub_templates/epn')
 TOKEN = os.environ.get('PANEL_TOKEN', '')
+# Secret base path like Sanaei: exactly 12 alphanumerics, e.g. /aB3xY9kLmN2p/ ; empty = root (legacy)
+BASE_PATH = os.environ.get('PANEL_PATH', '').strip('/')
+if BASE_PATH and not re.fullmatch(r'[A-Za-z0-9]{12}', BASE_PATH): BASE_PATH = ''
+def _route(path):
+    if not BASE_PATH: return path
+    pre = '/' + BASE_PATH
+    if path == pre: return '/'
+    if path.startswith(pre + '/'): return path[len(pre):]
+    return None
+def _prefix(body):
+    if not BASE_PATH: return body
+    for a in ('/api/', '/assets/', '/images/', '/preview'):
+        body = body.replace("'"+a, "'/"+BASE_PATH+a).replace('"'+a, '"/'+BASE_PATH+a).replace('`'+a, '`/'+BASE_PATH+a)
+    return body
 PORT = int(os.environ.get('PANEL_PORT', '8899'))
 CODES = {'de':'آلمان','nl':'هلند','us':'آمریکا','uk':'انگلیس','fr':'فرانسه','fi':'فنلاند',
 'tr':'ترکیه','ae':'امارات','ch':'سوئیس','pl':'لهستان','it':'ایتالیا','bg':'بلغارستان',
@@ -737,14 +751,17 @@ class H(BaseHTTPRequestHandler):
         self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)
     def do_GET(self):
         u = urlparse(self.path); q = parse_qs(u.query)
+        route = _route(u.path)
+        if route is None: return self.send_b('not found', code=404)
+        u = u._replace(path=route)
         st = self._check_auth(q)
         if st != 200: return self._deny(st)
         if u.path == '/':
             tok = q.get('token', [''])[0]
             if not tok:
-                body = _load_panel_file('ui.html')
+                body = _prefix(_load_panel_file('ui.html'))
             else:
-                body = _load_panel_file('ui.html').replace('/assets/vazirmatn.css', '/assets/vazirmatn.css?token=' + tok)
+                body = _prefix(_load_panel_file('ui.html')).replace('/assets/vazirmatn.css', '/assets/vazirmatn.css?token=' + tok)
             return self.send_b(body)
         if u.path == '/assets/vazirmatn.css':
             css_p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'vazirmatn.css')
@@ -753,7 +770,7 @@ class H(BaseHTTPRequestHandler):
             return self.send_b(VAZIR_CSS, 'text/css; charset=utf-8', cache='private, max-age=604800', etag=etag)
         if u.path == '/preview':
             tpl = re.sub(r'[^\w\-]', '', q.get('tpl', [''])[0])
-            img_fmt = '/images/{}?token=' + q.get('token', [''])[0]
+            img_fmt = ('/' + BASE_PATH if BASE_PATH else '') + '/images/{}?token=' + q.get('token', [''])[0]
             if q.get('draft', [''])[0] == '1': body, raw = draft_source(img_fmt)
             else: body, raw = preview_source(tpl, img_fmt if tpl else None)
             if raw: return self.send_b(body)
@@ -817,6 +834,9 @@ class H(BaseHTTPRequestHandler):
         return self.send_b('not found', code=404)
     def do_POST(self):
         u = urlparse(self.path); q = parse_qs(u.query)
+        route = _route(u.path)
+        if route is None: return self.send_b('not found', code=404)
+        u = u._replace(path=route)
         st = self._check_auth(q)
         if st != 200: return self._deny(st)
         try: n = int(self.headers.get('Content-Length', 0))
@@ -1018,5 +1038,5 @@ class H(BaseHTTPRequestHandler):
 
 if __name__ == '__main__':
     if not TOKEN: TOKEN = secrets.token_urlsafe(18); print('PANEL_TOKEN=' + TOKEN)
-    print(f'panel on :{PORT}  theme_dir={THEME_DIR}')
+    print(f'panel on :{PORT}/'+(BASE_PATH+'/' if BASE_PATH else '')+f'  theme_dir={THEME_DIR}')
     ThreadingHTTPServer(('0.0.0.0', PORT), H).serve_forever()
