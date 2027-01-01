@@ -116,7 +116,7 @@ body.is-dirty .icon-btn.primary{box-shadow:0 0 0 2px rgba(251,191,36,.55),0 8px 
   display:flex;flex-direction:column;
   padding:12px;gap:6px;overflow-y:auto;
 }
-.rail-search{position:relative;margin-bottom:6px}
+.rail-search{position:sticky;top:0;z-index:5;background:var(--bg,#0b1220);padding:6px 0;margin-bottom:6px}
 .rail-search input{
   width:100%;padding:9px 30px 9px 26px;border-radius:var(--r-sm);
   border:1px solid var(--line);background:var(--surface-2);color:var(--text);
@@ -1237,7 +1237,11 @@ function clearSearch(){
 function hideTip(){ try{ localStorage.setItem('subcraft-hide-guide','1'); }catch(e){} document.getElementById('quickTip').style.display='none'; }
 
 document.querySelectorAll('.nav-btn').forEach(b=>b.onclick=()=>{ clearSearch(); showTab(b.dataset.sec); });
-document.querySelectorAll('.card-h').forEach(h=>h.onclick=()=>h.parentElement.classList.toggle('closed'));
+// Remember card open/closed state (Claude suggestion 3)
+try{const saved=JSON.parse(localStorage.getItem('sc-cards')||'{}');
+document.querySelectorAll('.card[id]').forEach(c=>{if(c.id in saved)c.classList.toggle('closed',!!saved[c.id])});}catch(e){}
+function saveCards(){try{const o={};document.querySelectorAll('.card[id]').forEach(c=>o[c.id]=c.classList.contains('closed'));localStorage.setItem('sc-cards',JSON.stringify(o))}catch(e){}}
+document.querySelectorAll('.card-h').forEach(h=>h.onclick=()=>{h.parentElement.classList.toggle('closed');saveCards()});
 document.getElementById('qClr').onclick = clearSearch;
 document.getElementById('qInput').oninput = function(){
   const q = this.value.trim().toLowerCase();
