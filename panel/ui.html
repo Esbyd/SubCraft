@@ -538,6 +538,10 @@ label .rbtn{padding:1px 6px;margin-inline-start:5px;font-size:10px}
         <div class="card-h">بلوک سفارشی (اطلاعیه)</div>
         <div class="card-b" id="blockBody"></div>
       </div>
+      <div class="card closed" id="cExtras" data-search="تمدید اطلاعیه favicon فونت qr مناسبتی زبان نمودار راهنما">
+        <div class="card-h">قابلیت‌های بیشتر</div>
+        <div class="card-b" id="extrasBody"></div>
+      </div>
     </div>
 
     <!-- TAB: templates -->
@@ -691,6 +695,36 @@ function cText(p, label, ph='', dir=''){
 }
 
 /* Section renders */
+function cDate(p, label){
+  return `<label>${label}</label><input type="date" value="${esc(getP(p)||'')}" onchange="this.value?setP('${p}',this.value):delP('${p}');changed()">`;
+}
+function cFile(p, label, accept, mime){
+  return `<label>${label}</label><input type="file" accept="${accept}" onchange="pickFile('${p}',this,'${mime}')">`
+    + (getP(p) ? `<button type="button" class="btn danger" onclick="delP('${p}');changed(true)">حذف</button>` : '');
+}
+function pickFile(p, input, mime){
+  const f = input.files[0]; if(!f) return;
+  if(f.size > 1.5*1024*1024){ toast('❌ حداکثر حجم فایل ۱٫۵ مگابایت است'); return; }
+  const r = new FileReader();
+  r.onload = () => { let u = r.result; if(mime) u = u.replace(/^data:[^;]*;/, 'data:'+mime+';'); setP(p,u); changed(true); };
+  r.readAsDataURL(f);
+}
+function renderExtras(){
+  const grp = (t, body) => `<div class="grp"><div class="grp-t">${t}</div>${body}</div>`;
+  document.getElementById('extrasBody').innerHTML =
+    grp('تمدید', cCheck('extras.smart_renew','برجسته‌کردن پلن‌ها نزدیک پایان حجم یا زمان',false)
+      + cCheck('extras.smart_hide_plans','پنهان‌کردن پلن‌ها تا نزدیک پایان',false)
+      + cText('extras.renew_tg','آیدی تلگرام برای پیام آماده‌ی تمدید','username','ltr'))
+    + grp('اطلاعیه‌ی زمان‌دار', cText('extras.ann_text','متن') + cDate('extras.ann_start','از تاریخ') + cDate('extras.ann_end','تا تاریخ') + cColor('extras.ann_color','رنگ','#b45309'))
+    + grp('برند', cText('extras.tab_title','عنوان تب') + cFile('extras.favicon','Favicon','image/png,image/webp','')
+      + cFile('extras.home_icon','آیکون صفحه‌ی اصلی گوشی','image/png','') + cFile('extras.font_url','فونت (woff2)','.woff2','font/woff2'))
+    + grp('QR', cColor('extras.qr_color','رنگ','#000000') + cFile('extras.qr_logo','لوگوی وسط','image/png,image/webp','') + cText('extras.qr_caption','متن زیر QR'))
+    + grp('قالب مناسبتی', cSelect('extras.season','مناسبت',[['','هیچ'],['nowruz','نوروز'],['yalda','یلدا']]) + cDate('extras.season_start','از تاریخ') + cDate('extras.season_end','تا تاریخ'))
+    + grp('زبان و نمودار', cSelect('extras.default_lang','زبان پیش‌فرض',[['','فارسی'],['en','English']])
+      + cSelect('extras.chart_type','نوع نمودار',[['','خطی'],['bar','میله‌ای']]) + cSelect('extras.chart_days','بازه',[['','۷ روز'],['5','۵ روز'],['3','۳ روز']])
+      + cColor('extras.chart_color','رنگ نمودار','#2ee6a8'))
+    + grp('راهنمای اولین ورود', cCheck('extras.onboarding','نمایش راهنما',false) + cText('extras.onboard_1','قدم ۱') + cText('extras.onboard_2','قدم ۲') + cText('extras.onboard_3','قدم ۳'));
+}
 function renderPals(){
   document.getElementById('palsBody').innerHTML = FULL_PALETTES.map(p =>
     `<button type="button" class="pal" onclick="applyPal('${p.id}')"><div class="sw" style="background:${p.sw}"></div><b>${p.name}</b><small>${p.desc}</small></button>`
@@ -1175,7 +1209,7 @@ document.addEventListener('keydown', e => {
 function renderAll(){
   document.body.classList.toggle('is-raw', !!(cfg && cfg.raw));
   renderPals(); renderBase(); renderCard(); renderComp(); renderBg();
-  renderBrand(); renderLayout(); renderPlans(); renderApps(); renderTexts(); renderTut(); renderCountryTxt(); renderBlock();
+  renderBrand(); renderLayout(); renderPlans(); renderApps(); renderTexts(); renderTut(); renderCountryTxt(); renderBlock(); renderExtras();
 }
 async function load(){
   try{

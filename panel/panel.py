@@ -552,6 +552,8 @@ def render(cfg, write=True, img_fmt=None):
         s = s.replace('<div class="stickybar">', blocks_html + '<div class="stickybar">', 1)
     s = s.replace('__CUSTOM_CSS__', '\n'.join(gen) + '\n' + _safe_css(cfg.get('custom_css', '')))
     s = s.replace('__PLANS_HTML__', plans_html(cfg))
+    import extras
+    s = extras.apply(s, cfg, _safe_img, _col)
     if write: open(os.path.join(APP, 'sub.html'), 'w').write(s)
     return s
 
@@ -958,7 +960,7 @@ class H(BaseHTTPRequestHandler):
             except Exception as e:
                 return self.send_b(json.dumps({'ok': False, 'error': str(e)}), 'application/json')
         if u.path == '/api/update':
-            import io, tarfile, urllib.request, shutil, subprocess
+            import io, sys, tarfile, urllib.request, shutil, subprocess
             tmp = os.path.join(APP, '.update-tmp')
             try:
                 url = 'https://github.com/Esbyd/SubCraft/archive/refs/heads/main.tar.gz'
@@ -970,14 +972,12 @@ class H(BaseHTTPRequestHandler):
                 root = os.path.join(tmp, os.listdir(tmp)[0])
                 cand = os.path.join(root, 'panel', 'panel.py')
                 if not os.path.exists(cand): raise ValueError('بسته آپدیت ناقص است')
-                py_compile.compile(cand, doraise=True)
-                for item in ['panel', 'src', 'images', 'presets', 'build.py', 'install.sh', 'README.md']:
-                    srcp = os.path.join(root, item); dst = os.path.join(APP, item)
-                    if os.path.isdir(srcp):
-                        shutil.rmtree(dst, ignore_errors=True); shutil.copytree(srcp, dst)
-                    elif os.path.exists(srcp): shutil.copy2(srcp, dst)
-                _CACHE['src_mt'] = 0; _CACHE['img_mt'] = 0
-                build(load_cfg())
+                sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+                import updater
+                def verify():
+                    _CACHE['src_mt'] = 0; _CACHE['img_mt'] = 0
+                    build(load_cfg())
+                updater.apply_update(root, APP, verify)
                 subprocess.Popen(['systemd-run', '--on-active=2s', 'systemctl', 'restart', 'sanaei-panel'],
                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 return self.send_b(json.dumps({'ok': True}), 'application/json')
@@ -1003,6 +1003,9 @@ class H(BaseHTTPRequestHandler):
             p = os.path.join(APP, 'images', name)
             tmp = p + '.tmp'
             open(tmp, 'wb').write(data); os.replace(tmp, p)
+            keep = os.path.join(APP, 'user_images'); os.makedirs(keep, exist_ok=True)
+            import shutil
+            shutil.copy2(p, os.path.join(keep, name))
             _CACHE['img_mt'] = 0  # invalidate image listing cache
             return self.send_b(json.dumps({'ok': True}), 'application/json')
         return self.send_b('not found', code=404)

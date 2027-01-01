@@ -43,12 +43,8 @@ if [ -d "$APP/templates" ]; then
   cp -a "$APP/templates" "$TMP/templates_backup"
 fi
 
-for item in panel src images presets build.py install.sh README.md; do
-  if [ -e "$TMP/$item" ]; then
-    rm -rf "$APP/$item"
-    cp -a "$TMP/$item" "$APP/$item"
-  fi
-done
+# Keeps uploaded photos, backs up current files, rolls back on failure
+python3 "$TMP/panel/updater.py" "$TMP" "$APP"
 
 if [ -d "$TMP/templates_backup" ]; then
   rm -rf "$APP/templates"
